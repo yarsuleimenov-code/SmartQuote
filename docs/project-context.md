@@ -48,7 +48,7 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - Normalized Formula Sprint registries are stored under `docs/formula-spec/normalized/`; the review workbook is `outputs/masterdata-normalization/SmartQuote_Masterdata_Normalization.xlsx`.
 - `js/calculationContract.js` provides the versioned Formula Sprint input/output boundary and normalized Formula ID trace while preserving the UAT-approved calculation outputs.
 - The next masterdata sprint keeps two operational screens: Variables for concise active parameter control and References for business lookup tables. A separate System Registry is not planned because it has no current broker or operations value.
-- Operational masterdata mapping is generated from the normalized registries in `js/operationalMasterdata.js` and `docs/operational-masterdata-mapping.csv`. Variables exposes 52 business-owned values, including primary labor/time and access inputs, while retaining all 116 records for Formula Trace; References exposes all 40 records in six operational groups, including Fuel Prices.
+- Operational masterdata mapping is generated from the normalized registries in `js/operationalMasterdata.js` and `docs/operational-masterdata-mapping.csv`. Variables exposes 53 business-owned values, including primary labor/time and access inputs, while retaining all 116 records for Formula Trace; References exposes all 40 records in six operational groups, including Fuel Prices.
 - Cost Breakdown v2 is the current admin/CFO explanation screen. It uses a Price Storyline, visual price composition, reconciliation, collapsible route-stage details, operational analysis, human-readable Formula Trace, and hidden Developer Payload.
 - Lifecycle Map is a modern architecture reference for Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed.
 - Vehicle depreciation / amortization is visible as audit/reference data only and does not affect AS-IS pricing.
@@ -96,16 +96,18 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 
 ## Next Business Handoff Priorities
 
-1. Keep documentation synchronized to current HEAD `1e9ea9c Add vehicle depreciation audit and special warnings`.
-2. QA Cost Breakdown v2 across desktop, tablet, and mobile widths before new UI work.
-3. Audit Estimate Document as a customer-facing artifact and decide whether a v2 wireframe is needed.
-4. If Formula Sprint starts, select exactly one Formula ID block, define UAT cases, bump formulaVersion for price-impact changes, and avoid unrelated UI changes.
-5. Keep broad governed editing, benchmark preview, backend migration, ZIP price activation, and Save Variables deferred until separate approval.
+1. Treat current committed HEAD `c2a4ee9 Sync docs and fix responsive shell layout` as the committed recovery checkpoint.
+2. Resolve documentation/test drift before creating a new restoration checkpoint.
+3. Run the Sales Workflow QA Pack across Quick Quote, Full Quote, Drafts, Estimates, Cost Breakdown, Estimate Document, and responsive navigation.
+4. Fix only P0/P1 workflow or customer-safety issues that do not change `js/calculator.js`, pricing formulas, calculation outputs, or storage contracts.
+5. If Formula Sprint starts later, select exactly one Formula ID block, define UAT cases, bump formulaVersion for price-impact changes, and avoid unrelated UI changes.
+6. Keep broad governed editing, benchmark preview, backend migration, ZIP price activation, and Save Variables deferred until separate approval.
 
 The implementation order from the June 19 Calculator meeting is documented in:
 
 - `docs/calculator-meeting-ui-sprint-plan.md`.
 - `docs/formula-spec/CEO_DECISION_REGISTER.xlsx`.
+- `docs/sales-workflow-qa-pack.md`.
 
 ## Work Style
 

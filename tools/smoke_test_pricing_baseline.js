@@ -82,15 +82,30 @@ if (!Array.isArray(fuelPrices) || fuelPrices.length !== 2) {
 const quote = JSON.parse(JSON.stringify(context.window.CalculatorMockData));
 const result = context.window.PricingCalculator.calculateQuote(quote);
 
-if (result.totals.finalPrice !== 1460) {
-  throw new Error(`Expected baseline demo final price to remain 1460, got ${result.totals.finalPrice}.`);
+if (currentVariables.settings.coiFee !== 35) {
+  throw new Error(`Expected active baseline COI fee to remain 35, got ${currentVariables.settings.coiFee}.`);
+}
+
+if (result.totals.accessFees !== 139) {
+  throw new Error(`Expected baseline demo access fees to remain 139, got ${result.totals.accessFees}.`);
+}
+
+if (result.totals.rawPrice !== 1460.46) {
+  throw new Error(`Expected baseline demo raw price to remain 1460.46, got ${result.totals.rawPrice}.`);
+}
+
+if (result.totals.finalPrice !== 1470) {
+  throw new Error(`Expected baseline demo final price to remain 1470, got ${result.totals.finalPrice}.`);
 }
 
 console.log(JSON.stringify({
   formulaVersion: currentVariables.formulaVersion,
   variablesVersion: currentVariables.variablesVersion,
+  coiFee: currentVariables.settings.coiFee,
   buckets: requiredBuckets,
   baselineVehicleCount: vehicles.length,
   baselineFuelTypes: fuelPrices.map((fuel) => fuel.fuelType),
+  accessFees: result.totals.accessFees,
+  rawPrice: result.totals.rawPrice,
   demoFinalPrice: result.totals.finalPrice,
 }, null, 2));

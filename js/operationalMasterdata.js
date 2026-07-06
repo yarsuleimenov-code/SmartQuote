@@ -237,7 +237,7 @@
       "section": "Access and Service",
       "activeKey": "coiFee",
       "presentation": "",
-      "exampleValue": "25",
+      "exampleValue": "35",
       "unit": "USD/point",
       "readiness": "Ready",
       "visibleInVariables": true

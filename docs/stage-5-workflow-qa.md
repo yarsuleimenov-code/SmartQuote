@@ -21,7 +21,7 @@ Quick Quote -> New Calculation -> Generate Estimate -> Estimate Document -> Cost
 |---|---|---|---|---|
 | Quick Quote | Opens and calculates a quote | Quote total updates; blank item stays $0 | Passed | Covered by `smoke_test_calculator.js` and workflow smoke blank check |
 | Quick Quote | Conservative default crew | Quick Quote uses 2-person assumption | Passed | Covered by `smoke_test_calculator.js` |
-| New Calculation | Opens and calculates accepted baseline quote | Demo final price remains accepted baseline | Passed | `smoke_test_calculator.js`: final price 1460 |
+| New Calculation | Opens and calculates accepted baseline quote | Demo final price remains accepted baseline | Passed | `smoke_test_calculator.js`: final price 1470 after approved COI Fee baseline update to `$35` |
 | New Calculation | Empty item quote | Empty and name-only items stay $0 | Passed | `smoke_test_calculator.js` |
 | Items | Add/edit/remove item workflow | Item mutation does not break calculation | Passed | Existing UI logic reviewed; calculator smoke covers item calculation behavior |
 | Fuel Prices | Fuel values affect calculation | Diesel and Regular fuel changes increase quote | Passed | `smoke_test_fuel_pricing.js` |

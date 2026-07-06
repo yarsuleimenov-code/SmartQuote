@@ -6,7 +6,7 @@ SmartQuote is a working business MVP prototype for Zaberman LLC broker pricing. 
 
 Current implementation baseline:
 
-- Current committed checkpoint: `1e9ea9c Add vehicle depreciation audit and special warnings`.
+- Current committed checkpoint: `c2a4ee9 Sync docs and fix responsive shell layout`.
 - Working tree is expected to be clean before Formula Sprint work starts.
 - Stage 6 Storage Reliability and Backup UX MVP completed.
 - Quick Quote -> Full Quote catalog transfer slice completed.
@@ -28,7 +28,7 @@ Current implementation baseline:
   - Broad editing remains disabled until versioning and benchmark preview are separately approved.
 - P0 operational masterdata mapping is implemented:
   - `tools/build_operational_masterdata.js` generates the mapping from normalized variable/reference registries.
-  - `variables.html` renders 52 business-owned values with only `Variable ID | Name | Active Value | Unit` plus search and section filtering; active values use gray, blue-text read-only cells. The full 116-variable registry remains available for Formula Trace and Formula Sprint governance.
+  - `variables.html` renders 53 business-owned values with only `Variable ID | Name | Active Value | Unit` plus search and section filtering; active values use gray, blue-text read-only cells. The full 116-variable registry remains available for Formula Trace and Formula Sprint governance.
   - Variables retains primary labor/time and access inputs for approval: pickup coefficient `1.0`, delivery coefficient `0.8`, Direct Fixed Fee `$300`, Free Floor Count `3`, and COI Fee `$35`. Only COI is active in the current AS-IS calculator; the other new values do not affect price until their Formula Sprint contracts are activated.
   - Pickup Time Curve is presented through business control points rather than `Loading Formula A/B`: anchor `35 cu ft / 40 min`, transition `80 cu ft / 73.13 min`, post-transition `0.5 min/cu ft`, and minimum pickup loading `40 min`. Legacy A/B remains internal for UAT compatibility.
   - `variables.html` includes a read-only Pickup Time Curve matrix with volume bands, control points, and example minutes; it explains the active curve without introducing a matrix-based pricing model.
@@ -52,9 +52,13 @@ Current implementation baseline:
   - Formula Trace is human-readable for CFO/CEO review; Developer Payload is hidden by default.
 - Lifecycle Map was redesigned as a modern Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed reference page.
 - Vehicle depreciation / amortization and special requirement warnings are audit-only and do not affect AS-IS pricing.
+- Sales Workflow QA Pack is the current safe high-value validation step:
+  - `docs/sales-workflow-qa-pack.md` covers Quick Quote -> Full Quote -> Draft -> Estimate -> Cost Breakdown -> Estimate Document.
+  - It validates broker workflow, warnings, snapshots, and customer-safe output without starting Formula Sprint or changing pricing formulas.
 
 Checkpoint history:
 
+- `c2a4ee9 Sync docs and fix responsive shell layout`.
 - `1e9ea9c Add vehicle depreciation audit and special warnings`.
 - `592156e Redesign lifecycle reference map`.
 - `4849cd3 Finalize cost breakdown v2 layout`.
@@ -461,38 +465,182 @@ Stage 6 Storage Reliability MVP:
 
 ## Next Recommended Step
 
-Current stage: safe post-pause recovery and visual QA before any new Formula Sprint work.
+Current stage: Sales Workflow QA before any new Formula Sprint work.
 
 Business reason:
 
 - The calculator is calculation-stable and workflow-smoke-stable.
 - Quote Draft and Quick Quote must remain compact broker input screens.
 - Cost Breakdown v2 is now the correct location for route-stage, capacity, warning, vehicle-fit, and formula-trace analysis.
-- Documentation must reflect HEAD `1e9ea9c` before a new agent or Formula Sprint change starts.
-- The next work should be either safe UI polish or one explicitly approved Formula ID block.
+- Documentation reflects the post-pause checkpoint before a new Formula Sprint change starts.
+- The next work should validate the broker sales workflow with real scenarios before selecting any Formula ID block.
 
 Required order:
 
-1. Keep documentation synchronized to HEAD `1e9ea9c`.
-2. QA Cost Breakdown v2 on desktop, tablet, and mobile widths for overflow, readability, stacked bar, collapsible sections, long names, many items, warnings, and Formula Trace.
-3. Audit Estimate Document as a customer-facing artifact.
-4. If UI issues are found, fix them as safe UI polish only.
-5. Do not start Formula Sprint until a single Formula ID block, UAT cases, and formulaVersion bump are explicitly approved.
+1. Run `docs/sales-workflow-qa-pack.md` starting with SWF-01, SWF-02, SWF-04, SWF-05, SWF-08, and SWF-18.
+2. Classify findings as P0 / P1 / P2 / P3.
+3. Fix P0 broker-flow blockers first.
+4. Batch P1 confusing or risky estimate-generation issues into the next broker-flow slice.
+5. Do not start Formula Sprint until workflow QA is stable and a single Formula ID block, UAT cases, and formulaVersion bump are explicitly approved.
 6. Keep Save Variables disabled and do not change `js/calculator.js` or pricing formulas.
 
 Current short status:
 
-- Current HEAD: `1e9ea9c Add vehicle depreciation audit and special warnings`.
+- Current HEAD: `c2a4ee9 Sync docs and fix responsive shell layout`.
 - Current MVP capabilities: Quick Quote, Full Quote, Drafts, Estimates, Cost Breakdown v2, Estimate Document, Variables, References, Formula Catalog, ZIP Coverage, Lifecycle Map, storage backup/import.
 - Active formula version: AS-IS calculator baseline plus test-mode `formula-sprint-fvp-v1` for `TBE-FEE-002`; all other TO-BE outputs are audit-only unless explicitly activated.
-- Open UI backlog: Cost Breakdown v2 responsive QA, Estimate Document audit, minor Variables/References polish if business users request it.
+- Open UI backlog: Sales Workflow QA findings, responsive navigation verification, and minor Variables/References polish if business users request it.
 - Formula Program status: prepared but not broadly activated; proceed one Formula ID block at a time.
-- Recommended next step: finish Cost Breakdown v2 QA and Estimate Document audit before any Formula Sprint implementation.
+- Recommended next step: execute the Sales Workflow QA Pack before any Formula Sprint implementation.
 
 Detailed plan:
 
 - `docs/calculator-meeting-ui-sprint-plan.md`
 - `docs/formula-spec/CEO_DECISION_REGISTER.xlsx`
+- `docs/sales-workflow-qa-pack.md`
+
+## Current Project Status
+
+Audit date: 2026-07-06.
+
+Executive Summary:
+
+- SmartQuote is a working test-mode MVP for broker quote creation, local drafts, estimate snapshots, Cost Breakdown v2, customer Estimate Document, Variables, References, Formula Catalog, Lifecycle Map, and ZIP Coverage.
+- Current committed recovery checkpoint is `c2a4ee9 Sync docs and fix responsive shell layout`.
+- Working tree is not clean: `docs/current-handoff.md` is modified, `docs/sales-workflow-qa-pack.md` is untracked, and `outputs/timesheet_review/` is untracked.
+- Calculation logic remains AS-IS baseline plus the already active test-mode `TBE-FEE-002` FVP block. No new Formula Sprint should start from this audit.
+- Recommended safe next step is Sales Workflow QA, not formula work.
+
+Current State:
+
+- Branch: `main`, aligned with `origin/main` at `c2a4ee9`.
+- Architecture: static frontend, local JavaScript calculator, browser/localStorage persistence, generated formula/masterdata artifacts, optional Google Sheets audit/backup integration.
+- Source of truth remains runtime first, then runtime contracts, generated artifacts, normalized formula sources, approval workbooks, and historical docs.
+- Variables shows 53 business-visible values from a 116-variable normalized registry; References shows 40 records in six operational groups.
+- Formula Catalog shows 225 formulas: 79 AS-IS baseline and 146 TO-BE Formula Sprint candidates.
+
+Completed Features:
+
+- Quick Quote with item catalog and Full Quote transfer.
+- Full Quote broker workflow with estimate generation.
+- Multiple local drafts and frozen estimate snapshots.
+- My Drafts and My Estimates with supported local actions and backup controls.
+- Cost Breakdown v2 with storyline, reconciliation, route stages, operational analysis, warnings, capacity/fit shell, Formula Trace, and hidden Developer Payload.
+- Customer-safe Estimate Document from saved snapshot.
+- Variables, References, Formula Catalog, Lifecycle Map, and ZIP Coverage admin/reference screens.
+- Stage 6 storage backup/import MVP and local storage health warnings.
+- Formula Sprint Foundation and active test-mode `TBE-FEE-002` FVP order-level pricing.
+
+Open Work:
+
+- Execute Sales Workflow QA Pack and classify findings P0/P1/P2/P3.
+- Decide whether `docs/sales-workflow-qa-pack.md` should be committed as part of the new recovery point.
+- Audit Estimate Document with real customer-safe scenarios after workflow QA.
+- Confirm whether visible Variables count `53` is accepted as the documented operational screen count.
+
+Technical Debt:
+
+- Test-mode localStorage remains the main persistence layer.
+- Node.js is not available on system PATH in this environment; bundled Codex Node is required for smoke tests.
+- Mixed calculator workflow keys and pricing admin storage buckets remain intentional MVP debt.
+- Vehicle `calculationMpg` still exists to preserve UAT baseline while business MPG is displayed.
+- Generated artifacts require generator discipline and must not be manually edited.
+
+Risks:
+
+- Working tree is not clean, so `c2a4ee9` is the committed checkpoint but not the full current workspace state.
+- Formula registry marks TO-BE formulas as approved for Formula Sprint, but only `TBE-FEE-002` is active in test mode; treating all TO-BE rows as executable would be incorrect.
+- Estimate snapshots are browser-local; users can lose data without backup/export.
+- Enabling Save Variables, ZIP coefficient pricing, Direct/floor/crate pricing, or backend workflows without approval would create uncontrolled price behavior.
+
+Recommended Next Steps:
+
+1. Resolve documentation/test drift and decide whether the QA Pack is part of the recovery checkpoint.
+2. Run Sales Workflow QA Pack first batch: SWF-01, SWF-02, SWF-04, SWF-05, SWF-08, SWF-18.
+3. Fix only P0 blockers and P1 customer-safety/workflow issues that do not touch pricing formulas.
+4. Re-run smoke tests and record known exceptions.
+5. Create a new committed restoration point only after approval to commit.
+
+## Immediate Priorities (P0)
+
+| Order | Task | Goal | Expected Result | Dependencies | Risk | Effort |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | Resolve checkpoint documentation drift | Make README, handoff, and context match HEAD | All current docs point to `c2a4ee9` and current QA sequence | None | Low | S |
+| 2 | Decide QA Pack commit scope | Make recovery point reproducible | `docs/sales-workflow-qa-pack.md` is either committed or explicitly excluded | Owner approval to commit later | Medium if left untracked | S |
+| 3 | Reconcile baseline smoke expectation | Clarify accepted baseline price | Done: approved COI Fee `$35` baseline yields demo final price `$1470` | Business/dev approval complete; no formula change | Low | S |
+| 4 | Run Sales Workflow QA first batch | Validate broker journey without formula changes | P0/P1 issue list for core flow | Manual/browser QA | Medium | M |
+
+## Recommended UI Program
+
+| Screen | Status | Readiness | Known Problems | Recommended Improvement |
+| --- | --- | --- | --- | --- |
+| Quick Quote | Implemented | High for fast lead pricing | Needs scenario QA for catalog transfer and mobile use | Run SWF-01/SWF-02; keep compact |
+| Full Quote | Implemented | High for MVP broker workflow | Warning enforcement is presentation-only | Run SWF-03/SWF-04/SWF-09/SWF-14 |
+| Drafts | Implemented | Medium-high | Browser-local persistence only | Validate save/load, search/filter/sort, backup awareness |
+| Estimates | Implemented | Medium-high | Future invoice/order/eBOL actions intentionally absent | Validate frozen snapshots and supported actions only |
+| Cost Breakdown | Implemented v2 | Medium-high | Needs responsive/manual QA; formula trace is mixed baseline/contract-only | Run draft/estimate breakdown QA and keep internal-only |
+| Estimate Document | Implemented | Medium-high | Needs customer-safety audit with real scenarios | Confirm no margin, fuel internals, ops cost, Formula Trace, or developer payload |
+| Variables | Read-only implemented | Medium | Save disabled; 53 visible values must be treated as active display, not governed editing | Keep read-only until governance/preview/approval exists |
+| References | Implemented for local admin/reference | Medium | Governance incomplete; vehicle editing is local MVP | Keep as lookup/admin surface; do not activate new rates without approval |
+| Formula Catalog | Generated read-only | High for reference | Not executable; TO-BE rows can be misread as active | Keep read-only and label audit/planning status clearly |
+| Lifecycle Map | Reference implemented | Medium | Future lifecycle screens are not production workflows | Use as architecture reference only |
+| ZIP Coverage | Implemented test directory | Medium | Coefficients captured locally but inactive | Keep warnings non-blocking; do not activate ZIP pricing |
+
+## Formula Program
+
+- Readiness: prepared for controlled one-block Formula Sprint, not ready for broad activation.
+- Active Formula ID: `TBE-FEE-002` only, in test mode as `formula-sprint-fvp-v1`.
+- Baseline Formula IDs: 79 AS-IS formulas remain implemented/baseline.
+- TO-BE Formula IDs: 146 remain Formula Sprint candidates; route, handling, capacity, and vehicle-fit outputs are contract/audit-only unless separately approved.
+- Open CEO approvals: CEO-001 through CEO-020 remain governance decisions in `docs/formula-spec/tobe_ceo_approval.csv` and `docs/formula-spec/CEO_DECISION_REGISTER.xlsx`; do not treat them as implemented runtime behavior.
+- Forbidden before approval: changes to `js/calculator.js`, new price-impact formulas, Save Variables, ZIP coefficient pricing, Direct/floor/crate pricing, broad formula refactor, storage contract changes, and Formula Sprint batching.
+
+## Technical Debt
+
+- Local browser storage is not production persistence.
+- Google Sheets/admin layers are backup/audit experiments, not runtime source of truth.
+- System Node.js missing from PATH makes smoke testing environment-dependent.
+- Baseline smoke now records the approved COI Fee `$35` runtime value and demo final price `$1470`.
+- Generated JavaScript artifacts must be regenerated from source registries, not hand-edited.
+
+## Roadmap
+
+| Priority | Order | Task | Goal | Expected Result | Dependencies | Risk | Effort |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| P0 | 1 | Documentation and checkpoint sync | Establish reliable recovery state | Docs match HEAD and known working tree state | Current audit | Low | S |
+| P0 | 2 | Smoke expectation reconciliation | Restore trustworthy regression gate | Done: baseline test follows approved COI Fee `$35` and final price `$1470` | Business/dev approval complete | Low | S |
+| P0 | 3 | Sales Workflow QA first batch | Validate broker path without formula changes | Prioritized issue list | Manual QA | Medium | M |
+| P0 | 4 | Fix P0 workflow blockers | Keep business testing usable | Broker can generate/recover valid estimate | QA findings | Medium | M |
+| P1 | 5 | Estimate Document customer-safety polish | Prevent internal leakage | Customer output remains safe and clear | QA findings | Medium | S-M |
+| P1 | 6 | Cost Breakdown responsive QA/polish | Improve admin review confidence | No critical overflow or unreadable sections | Browser QA | Low-Medium | M |
+| P1 | 7 | Quick Quote / Full Quote UX polish | Reduce broker friction | Cleaner transfer, warnings, long-item handling | QA findings | Low-Medium | M |
+| P1 | 8 | Variables/References clarity polish | Reduce admin confusion | Read-only/governance boundaries are obvious | No Save Variables activation | Low | S |
+| P2 | 9 | Backend/shared persistence planning | Prepare production migration | Backend scope and contracts approved | Product decision | High | L |
+| P2 | 10 | Governed variable/reference activation | Controlled pricing administration | Preview, approval, versioning, snapshots | Backend/audit model | High | L |
+| P2 | 11 | Formula Sprint next block | Controlled price-impact change | One Formula ID implemented with UAT | CEO approval and tests | High | M-L |
+
+Next safe step:
+
+- Finish documentation sync, then run Sales Workflow QA Pack first batch.
+
+Next step after it:
+
+- Fix only confirmed P0/P1 workflow or customer-facing issues that do not change pricing logic.
+
+Do not change before separate approval:
+
+- `js/calculator.js`.
+- Pricing formulas or calculation outputs.
+- Storage contracts or estimate snapshot immutability.
+- Formula Sprint beyond `TBE-FEE-002`.
+- Save Variables, ZIP coefficient pricing, Direct/floor/crate pricing, backend/shared admin workflows.
+
+## Documentation Drift
+
+- `README.md` and `docs/project-context.md` referenced old checkpoint `1e9ea9c`; current committed HEAD is `c2a4ee9`.
+- `docs/current-handoff.md`, `docs/project-context.md`, and `docs/operational-masterdata-mapping.md` referenced 52 business-visible Variables; current smoke test and runtime artifact expose 53.
+- `docs/sales-workflow-qa-pack.md` is referenced by handoff/context but is currently untracked in git.
+- Resolved: `smoke_test_pricing_baseline.js` now treats approved COI Fee `$35`, access fees `$139`, raw price `$1460.46`, and final price `$1470` as the active runtime baseline. Historical COI Fee `$25` is not active.
 
 ## Business Feedback Backlog
 

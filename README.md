@@ -26,7 +26,7 @@ Current implemented baseline:
 Current checkpoint:
 
 ```text
-main -> 1e9ea9c Add vehicle depreciation audit and special warnings
+main -> c2a4ee9 Sync docs and fix responsive shell layout
 ```
 
 Active formula version:
@@ -37,9 +37,15 @@ Active formula version:
 
 Recommended next step:
 
-1. QA Cost Breakdown v2 across desktop, tablet, and mobile widths.
-2. Audit the customer-facing Estimate Document.
-3. Start Formula Sprint only after an explicit Formula ID block approval.
+1. Run the Sales Workflow QA Pack for the broker path: Quick Quote -> Full Quote -> Draft -> Estimate -> Cost Breakdown -> Estimate Document.
+2. Fix only P0/P1 workflow or customer-safety issues that do not change pricing formulas.
+3. Start Formula Sprint only after a separate explicit Formula ID block approval.
+
+Current recovery note:
+
+- `c2a4ee9` is the current committed recovery checkpoint.
+- Any new recovery point should be created only after documentation drift is resolved, smoke-test expectations are reconciled, and the working tree is intentionally staged/committed.
+- Formula Sprint remains paused unless separately approved.
 
 ---
 
