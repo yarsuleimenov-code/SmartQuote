@@ -96,7 +96,7 @@ assert(legacy.totals.insurance === 40, "FVP-008: legacy Full Coverage must retai
 
 const contracted = context.window.PricingCalculator.calculateQuote(multiFvpQuote);
 const fvpTrace = contracted.calculationContract.trace.find((row) => row.formulaId === "TBE-FEE-002");
-assert(contracted.calculationContract.formulaVersion === "formula-sprint-fvp-v1", "Expected new Formula Sprint formula version.");
+assert(contracted.calculationContract.formulaVersion === "route-pair-revenue-allocation-v1", "Expected Route Economics formula version.");
 assert(fvpTrace?.status === "Implemented / Formula Sprint", "Expected implemented FVP trace row.");
 assert(fvpTrace?.value?.totalCost === 52.5, "Expected FVP trace total to match protection cost.");
 
@@ -107,7 +107,7 @@ const frozenSnapshot = clone({
 context.window.CalculatorVariables.protectionPlans["Full Coverage"].rate = 0.1;
 const recalculated = context.window.PricingCalculator.calculateQuote(multiFvpQuote);
 assert(frozenSnapshot.result.totals.insurance === 52.5, "FVP-007: frozen snapshot must retain original protection cost.");
-assert(frozenSnapshot.formulaVersion === "formula-sprint-fvp-v1", "FVP-007: frozen snapshot must retain Formula Sprint version.");
+assert(frozenSnapshot.formulaVersion === "route-pair-revenue-allocation-v1", "FVP-007: frozen snapshot must retain active formula version.");
 assert(recalculated.totals.insurance === 165, "FVP-007: live draft may recalculate with changed runtime rates.");
 
 console.log(JSON.stringify({

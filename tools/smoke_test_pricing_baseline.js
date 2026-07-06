@@ -42,6 +42,8 @@ const requiredBuckets = [
   "currentVariables",
   "variablesVersions",
   "vehicles",
+  "routeEconomics",
+  "routeEconomicsSeedVersion",
   "fuelPrices",
   "drafts",
   "estimates",
@@ -59,7 +61,7 @@ const versions = JSON.parse(localStorage.getItem("variablesVersions"));
 const vehicles = JSON.parse(localStorage.getItem("vehicles"));
 const fuelPrices = JSON.parse(localStorage.getItem("fuelPrices"));
 
-if (currentVariables.formulaVersion !== "formula-sprint-fvp-v1") {
+if (currentVariables.formulaVersion !== "route-pair-revenue-allocation-v1") {
   throw new Error(`Unexpected formulaVersion ${currentVariables.formulaVersion}.`);
 }
 
@@ -91,11 +93,11 @@ if (result.totals.accessFees !== 139) {
 }
 
 if (result.totals.rawPrice !== 1460.46) {
-  throw new Error(`Expected baseline demo raw price to remain 1460.46, got ${result.totals.rawPrice}.`);
+  throw new Error(`Expected shadow-mode demo raw price to keep production value 1460.46, got ${result.totals.rawPrice}.`);
 }
 
 if (result.totals.finalPrice !== 1470) {
-  throw new Error(`Expected baseline demo final price to remain 1470, got ${result.totals.finalPrice}.`);
+  throw new Error(`Expected shadow-mode demo final price to keep production value 1470, got ${result.totals.finalPrice}.`);
 }
 
 console.log(JSON.stringify({

@@ -186,11 +186,11 @@ if (nameOnlyResult.totals.finalPrice !== 0 || nameOnlyResult.totals.operationalC
 }
 
 if (excelTableResult.totals.finalPrice !== 1140) {
-  throw new Error(`Expected Excel table benchmark to be 1140, got ${excelTableResult.totals.finalPrice}.`);
+  throw new Error(`Expected shadow-mode table benchmark to keep production price 1140, got ${excelTableResult.totals.finalPrice}.`);
 }
 
 if (onePersonBookshelfResult.totals.finalPrice !== 320) {
-  throw new Error(`Expected one-person bookshelf benchmark to be 320, got ${onePersonBookshelfResult.totals.finalPrice}.`);
+  throw new Error(`Expected shadow-mode one-person bookshelf benchmark to keep production price 320, got ${onePersonBookshelfResult.totals.finalPrice}.`);
 }
 
 if (quickTwoPersonBookshelfResult.crew.pickup !== 2 || quickTwoPersonBookshelfResult.crew.delivery !== 2) {

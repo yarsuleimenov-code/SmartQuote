@@ -73,6 +73,37 @@ The calculator continues to use legacy A/B constants internally for UAT compatib
 5. People and Operations
 6. Quality and Control
 
+## Route Economics References
+
+`References -> Route Pairs` is now an active editable pricing reference for the MVP Route Economics formula.
+
+Active business entity:
+
+- `RoutePair`: `ny-ca`, `NY ↔ CA`;
+- `RouteDirection`: `ny-ca-outbound`, NY -> CA;
+- `RouteDirection`: `ca-ny-return`, CA -> NY.
+
+Editable price-impact fields:
+
+| Field | Active MVP value | Unit | Source |
+| --- | ---: | --- | --- |
+| NY -> CA planned utilization | 90 | % | `PricingConfig.routeEconomics` |
+| CA -> NY planned utilization | 67 | % | `PricingConfig.routeEconomics` |
+| NY -> CA revenue allocation | 65 | % | `PricingConfig.routeEconomics` |
+| CA -> NY revenue allocation | 35 | % | `PricingConfig.routeEconomics` |
+| Fallback planned utilization | 75 | % | `PricingConfig.routeEconomics` |
+| Round-trip Interstate Manager Fee | 250 | USD | `PricingConfig.routeEconomics` |
+| One-way Interstate Manager Fee | 166 | USD | `PricingConfig.routeEconomics` |
+| Activation mode | SHADOW | enum | `PricingConfig.routeEconomics` |
+| Informational delta threshold | 10 | % | `PricingConfig.routeEconomics` |
+| Review delta threshold | 20 | % | `PricingConfig.routeEconomics` |
+
+Validation:
+
+- active direction utilization must be greater than `0%` and less than or equal to `100%`;
+- two active directions in a Route Pair must have revenue allocation total `100%` within `0.01%`;
+- invalid active configuration is rejected before save.
+
 ## Operational Visibility
 
 The mapping retains all 40 normalized references for Formula Sprint traceability. The operational References screen intentionally hides system registries, formula audit data, aliases, and workflow schemas when they do not provide daily operational value.

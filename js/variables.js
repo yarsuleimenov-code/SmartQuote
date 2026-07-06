@@ -163,7 +163,7 @@
   ];
 
   window.CalculatorVariables = {
-    formulaVersion: "formula-sprint-fvp-v1",
+    formulaVersion: "route-pair-revenue-allocation-v1",
     variablesVersion: "baseline-2026-06-02",
     updatedAt: "2026-06-26T00:00:00.000+05:00",
     updatedBy: "System",
@@ -229,6 +229,59 @@
     protectionPlans: {
       "Basic Liability": { rate: 0, fixedFee: 0 },
       "Full Coverage": { rate: 0.025, fixedFee: 15 },
+    },
+    routeEconomics: {
+      routeEconomicsConfigVersion: "route-economics-seed-2026-07-06-v1",
+      routeEconomicsMode: "ROUTE_PAIR_REVENUE_ALLOCATION",
+      routeEconomicsActivationMode: "SHADOW",
+      fallbackPlannedUtilization: 0.75,
+      priceImpactThresholds: {
+        informationalMaxDeltaPercent: 0.1,
+        reviewRequiredMaxDeltaPercent: 0.2,
+      },
+      routePairs: [
+        {
+          id: "ny-ca",
+          name: "NY ↔ CA",
+          originMarket: "NY",
+          destinationMarket: "CA",
+          targetMarginRate: null,
+          roundTripManagerFee: 250,
+          oneWayManagerFee: 166,
+          active: true,
+          updatedAt: "2026-07-06T00:00:00.000+05:00",
+          updatedBy: "System",
+          changeNotes: "Approved editable MVP defaults for NY ↔ CA route economics.",
+          directions: [
+            {
+              id: "ny-ca-outbound",
+              routePairId: "ny-ca",
+              originMarket: "NY",
+              destinationMarket: "CA",
+              distanceMiles: 2800,
+              plannedUtilization: 0.9,
+              revenueAllocationShare: 0.65,
+              active: true,
+              updatedAt: "2026-07-06T00:00:00.000+05:00",
+              updatedBy: "System",
+              changeNotes: "Approved editable MVP default.",
+            },
+            {
+              id: "ca-ny-return",
+              routePairId: "ny-ca",
+              originMarket: "CA",
+              destinationMarket: "NY",
+              distanceMiles: 2800,
+              plannedUtilization: 0.67,
+              revenueAllocationShare: 0.35,
+              active: true,
+              updatedAt: "2026-07-06T00:00:00.000+05:00",
+              updatedBy: "System",
+              changeNotes: "Approved editable MVP default.",
+            },
+          ],
+        },
+      ],
     },
     fuelPrices: [
       {

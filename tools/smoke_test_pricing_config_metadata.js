@@ -19,7 +19,7 @@ const context = {
 vm.runInNewContext(fs.readFileSync(path.join(root, "js", "variables.js"), "utf8"), context);
 vm.runInNewContext(fs.readFileSync(path.join(root, "js", "pricingConfig.js"), "utf8"), context);
 
-if (context.window.CalculatorVariables.formulaVersion !== "formula-sprint-fvp-v1") {
+if (context.window.CalculatorVariables.formulaVersion !== "route-pair-revenue-allocation-v1") {
   throw new Error(`Expected deployed formula version, got ${context.window.CalculatorVariables.formulaVersion}.`);
 }
 if (context.window.CalculatorVariables.settings.marginRate !== 0.31) {

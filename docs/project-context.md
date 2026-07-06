@@ -65,7 +65,7 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - If both total weight and effective volume are `0`, item reference price is `0`.
 - `Item Ref. Price` must not be reused as customer/legal Declared Value.
 - Broker-facing Insurance language is now Protection Plan. `RV` maps to legacy Basic Liability behavior, `FVP` maps to legacy Full Coverage behavior, and `DV` is future-ready data capture only.
-- Formula Sprint `TBE-FEE-002` is active in test mode: FVP cost is `SUM(FVP declared value) x rate + fixed fee once per order`. The formula version is `formula-sprint-fvp-v1`; RV remains included and DV remains future-ready without new price logic.
+- Formula Sprint `TBE-FEE-002` remains active: FVP cost is `SUM(FVP declared value) x rate + fixed fee once per order`. The active formula version is now `route-pair-revenue-allocation-v1`, which adds editable NY <-> CA Route Economics defaults while preserving the FVP once-per-order rule.
 - DV must not use `Item Ref. Price` as Declared Value; new protection pricing logic is deferred.
 - Quote Draft does not show a separate Crate checkbox; custom crate handling should be captured through Packaging = Custom Crate while legacy `crated` data remains compatible.
 - Estimate Document is customer-facing and must stay free of margin, operational cost, fuel internals, vehicle cost internals, and management/dispatch details.

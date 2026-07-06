@@ -108,6 +108,37 @@ CalculatorVariables runtime
 PricingCalculator.calculateQuote()
 ```
 
+Current Route Economics MVP:
+
+```text
+References -> Route Pairs
+↓
+PricingConfig.routeEconomics
+↓
+routeEconomicsMode = ROUTE_PAIR_REVENUE_ALLOCATION
+↓
+PricingCalculator.calculateQuote()
+```
+
+Approved editable defaults:
+
+- Route Pair: `NY ↔ CA`;
+- NY -> CA planned utilization: `90%`;
+- CA -> NY planned utilization: `67%`;
+- NY -> CA revenue allocation: `65%`;
+- CA -> NY revenue allocation: `35%`;
+- formula version: `route-pair-revenue-allocation-v1`;
+- config version: `route-economics-seed-2026-07-06-v1`.
+- activation mode: `SHADOW` until UAT approval.
+
+Activation behavior:
+
+```text
+OFF    = previous production price only
+SHADOW = previous production price + Route Economics candidate audit
+ACTIVE = Route Economics candidate becomes customer price
+```
+
 ---
 
 ## Customer Data
@@ -175,6 +206,10 @@ Origin Zone
 Destination Zone
 Route Type
 Operational Region
+Route Pair ID
+Route Direction ID
+Planned Commercial Capacity
+Direction Unit Revenue
 ```
 
 ---

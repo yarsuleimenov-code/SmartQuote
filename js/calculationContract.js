@@ -381,6 +381,7 @@
       vehicles: vehicleSeedVersion,
       fuelPrices: fuelVersion || variablesSnapshot?.variablesVersion || "runtime-unversioned",
       distanceMatrix: variablesSnapshot?.variablesVersion || "runtime-unversioned",
+      routeEconomics: variablesSnapshot?.routeEconomics?.routeEconomicsConfigVersion || "runtime-unversioned",
       zipCoverage: window.CoverageZipDataVersion || "runtime-unversioned",
     };
   }
@@ -388,6 +389,8 @@
   function traceRows(input, result, normalizedInputs, classification, handling, capacityFit, protection) {
     const totals = result?.totals || {};
     const stages = result?.stageBreakdown || {};
+    const routeEconomics = result?.routeEconomics || result?.routeEconomicsAudit?.candidateRouteEconomics || null;
+    const routeEconomicsAudit = result?.routeEconomicsAudit || null;
     const baselineRows = [
       { formulaId: "RTE-001", outputPath: "pickupZone", value: result?.pickupZone },
       { formulaId: "RTE-002", outputPath: "deliveryZone", value: result?.deliveryZone },
@@ -403,6 +406,39 @@
       status: "Implemented / Baseline",
       inputRecordId: input.localId || input.estimateId || null,
     }));
+
+    const routeEconomicsRows = routeEconomics ? [
+      { formulaId: "RE-001", outputPath: "routeEconomics.routePairId", value: routeEconomics.routePairId },
+      { formulaId: "RE-002", outputPath: "routeEconomics.routeDirectionId", value: routeEconomics.routeDirectionId },
+      { formulaId: "RE-003", outputPath: "routeEconomics.plannedUtilization", value: routeEconomics.plannedUtilization },
+      { formulaId: "RE-004", outputPath: "routeEconomics.calculatedCapacity", value: routeEconomics.calculatedCapacity },
+      { formulaId: "RE-005", outputPath: "routeEconomics.plannedCommercialCapacity", value: routeEconomics.plannedCommercialCapacity },
+      { formulaId: "RE-006", outputPath: "routeEconomics.revenueAllocationShare", value: routeEconomics.revenueAllocationShare },
+      { formulaId: "RE-007", outputPath: "routeEconomics.routePairOperationalCost", value: routeEconomics.routePairOperationalCost },
+      { formulaId: "RE-008", outputPath: "routeEconomics.routePairRequiredRevenue", value: routeEconomics.routePairRequiredRevenue },
+      { formulaId: "RE-009", outputPath: "routeEconomics.directionRequiredRevenue", value: routeEconomics.directionRequiredRevenue },
+      { formulaId: "RE-010", outputPath: "routeEconomics.directionUnitRevenue", value: routeEconomics.directionUnitRevenue },
+      { formulaId: "RE-011", outputPath: "routeEconomics.orderInterstateRevenue", value: routeEconomics.orderInterstateRevenue },
+      { formulaId: "RE-012", outputPath: "routeEconomics.source", value: routeEconomics.source },
+      { formulaId: "RE-013", outputPath: "routeEconomics.routeEconomicsConfigVersion", value: routeEconomics.routeEconomicsConfigVersion },
+    ].map((row) => ({
+      ...row,
+      status: result?.routeEconomics ? "Implemented / Route Pair Revenue Allocation" : "Shadow / Route Pair Revenue Allocation",
+      inputRecordId: input.localId || input.estimateId || null,
+    })) : [];
+
+    const routeEconomicsShadowRows = routeEconomicsAudit ? [
+      { formulaId: "RE-SHADOW-001", outputPath: "routeEconomicsAudit.activationMode", value: routeEconomicsAudit.activationMode },
+      { formulaId: "RE-SHADOW-002", outputPath: "routeEconomicsAudit.currentPrice", value: routeEconomicsAudit.currentPrice },
+      { formulaId: "RE-SHADOW-003", outputPath: "routeEconomicsAudit.candidatePrice", value: routeEconomicsAudit.candidatePrice },
+      { formulaId: "RE-SHADOW-004", outputPath: "routeEconomicsAudit.priceDelta", value: routeEconomicsAudit.priceDelta },
+      { formulaId: "RE-SHADOW-005", outputPath: "routeEconomicsAudit.priceDeltaPercent", value: routeEconomicsAudit.priceDeltaPercent },
+      { formulaId: "RE-SHADOW-006", outputPath: "routeEconomicsAudit.warnings", value: routeEconomicsAudit.warnings },
+    ].map((row) => ({
+      ...row,
+      status: "Shadow / No customer price impact",
+      inputRecordId: input.localId || input.estimateId || null,
+    })) : [];
 
     const formulaSprintRows = [
       { formulaId: "TBE-FEE-002", outputPath: "calculationContract.protectionPricing", value: protection },
@@ -448,7 +484,7 @@
       inputRecordId: input.localId || input.estimateId || null,
     }));
 
-    return baselineRows.concat(formulaSprintRows, contractOnlyRows);
+    return baselineRows.concat(routeEconomicsRows, routeEconomicsShadowRows, formulaSprintRows, contractOnlyRows);
   }
 
   function finalize(input, result) {
@@ -473,6 +509,8 @@
         itemHandlingFeasibility: handling,
         capacityVehicleFit: capacityFit,
         protectionPricing: protection,
+        routeEconomics: clone(result?.routeEconomics || null),
+        routeEconomicsAudit: clone(result?.routeEconomicsAudit || null),
         trace: traceRows(input, result, normalizedInputs, classification, handling, capacityFit, protection),
       },
     };

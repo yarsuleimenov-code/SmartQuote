@@ -79,6 +79,134 @@
     return number(isVolume ? vehicle.fuelPerMilePerCuFt : vehicle.fuelPerMilePerLb);
   }
 
+  function readRouteEconomics() {
+    return window.PricingConfig?.readRouteEconomics?.() || window.CalculatorVariables.routeEconomics || null;
+  }
+
+  function marketFromZone(zoneName) {
+    const zone = String(zoneName || "");
+    if (zone === "NY Area") return "NY";
+    if (zone === "CA North" || zone === "CA South") return "CA";
+    return "";
+  }
+
+  function findRouteEconomicsContext(pickupZone, deliveryZone) {
+    const routeEconomics = readRouteEconomics();
+    if (routeEconomics?.routeEconomicsMode !== "ROUTE_PAIR_REVENUE_ALLOCATION") return null;
+
+    const originMarket = marketFromZone(pickupZone);
+    const destinationMarket = marketFromZone(deliveryZone);
+    if (!originMarket || !destinationMarket) return null;
+
+    const routePairs = Array.isArray(routeEconomics.routePairs) ? routeEconomics.routePairs : [];
+    const matches = [];
+    for (const routePair of routePairs.filter((pair) => pair.active !== false)) {
+      const directions = Array.isArray(routePair.directions) ? routePair.directions.filter((direction) => direction.active !== false) : [];
+      const direction = directions.find((entry) => entry.originMarket === originMarket && entry.destinationMarket === destinationMarket);
+      if (direction) {
+        matches.push({
+          routeEconomics,
+          routePair,
+          direction,
+          activeDirections: directions,
+        });
+      }
+    }
+    if (matches.length > 1) {
+      throw new Error(`Ambiguous Route Economics match for ${originMarket} -> ${destinationMarket}.`);
+    }
+    return matches[0] || null;
+  }
+
+  function tripCostForDirection(direction, interstateVehicle, isVolume, interstateTeam, settings, fallbackDistance) {
+    const distanceMiles = number(direction?.distanceMiles, fallbackDistance);
+    const capacityBasis = isVolume ? number(interstateVehicle.volume) : number(interstateVehicle.payload);
+    const vehicleCost = capacityBasis * distanceMiles * number(isVolume ? interstateVehicle.maintenancePerMilePerCuFt : interstateVehicle.maintenancePerMilePerLb);
+    const fuel = capacityBasis * distanceMiles * fuelCostPerUnitMile(interstateVehicle, isVolume);
+    const driver = settings.interstateDriverCostPerMile * distanceMiles * interstateTeam;
+    return {
+      directionId: direction?.id || "",
+      distanceMiles,
+      capacityBasis,
+      vehicleCost,
+      fuel,
+      driver,
+      total: vehicleCost + fuel + driver,
+    };
+  }
+
+  function routeEconomicsInterstateRevenue({ measure, amount, interstateDistance, interstateVehicle, interstateTeam, routeContext, settings }) {
+    if (!routeContext) return null;
+
+    const isVolume = measure === "volume";
+    const fallbackUtilization = number(routeContext.routeEconomics.fallbackPlannedUtilization, 1);
+    const directionUtilization = number(routeContext.direction.plannedUtilization, fallbackUtilization);
+    const plannedUtilization = directionUtilization > 0 && directionUtilization <= 1 ? directionUtilization : fallbackUtilization;
+    const activeDirections = routeContext.activeDirections.length ? routeContext.activeDirections : [routeContext.direction];
+    const managerFee = activeDirections.length > 1
+      ? number(routeContext.routePair.roundTripManagerFee)
+      : number(routeContext.routePair.oneWayManagerFee);
+    const tripCosts = activeDirections.map((direction) => tripCostForDirection(direction, interstateVehicle, isVolume, interstateTeam, settings, interstateDistance));
+    const routePairOperationalCost = tripCosts.reduce((sum, cost) => sum + cost.total, 0) + managerFee;
+    const hasRouteMarginOverride = routeContext.routePair.targetMarginRate !== null
+      && routeContext.routePair.targetMarginRate !== undefined
+      && routeContext.routePair.targetMarginRate !== "";
+    const marginRate = hasRouteMarginOverride && Number.isFinite(Number(routeContext.routePair.targetMarginRate))
+      ? number(routeContext.routePair.targetMarginRate)
+      : settings.marginRate;
+    const routePairMargin = routePairOperationalCost * marginRate;
+    const routePairRequiredRevenue = routePairOperationalCost + routePairMargin;
+    const revenueAllocationShare = number(routeContext.direction.revenueAllocationShare);
+    const directionRequiredRevenue = routePairRequiredRevenue * revenueAllocationShare;
+    const capacityBasis = isVolume ? number(interstateVehicle.volume) : number(interstateVehicle.payload);
+    const plannedCommercialCapacity = capacityBasis * plannedUtilization;
+    if (!(plannedCommercialCapacity > 0)) return null;
+
+    const directionUnitRevenue = directionRequiredRevenue / plannedCommercialCapacity;
+    const orderInterstateRevenue = directionUnitRevenue * amount;
+    const selectedTripCost = tripCosts.find((cost) => cost.directionId === routeContext.direction.id) || tripCosts[0];
+    const orderOperationalFuel = (selectedTripCost.fuel / plannedCommercialCapacity) * amount;
+    const orderOperationalVehicleCost = (selectedTripCost.vehicleCost / plannedCommercialCapacity) * amount;
+    const orderOperationalDriver = (selectedTripCost.driver / plannedCommercialCapacity) * amount;
+    const orderManagerFeeShare = ((managerFee * revenueAllocationShare) / plannedCommercialCapacity) * amount;
+    const orderRouteShare = orderInterstateRevenue - orderOperationalFuel - orderOperationalVehicleCost - orderOperationalDriver - orderManagerFeeShare;
+
+    return {
+      mode: routeContext.routeEconomics.routeEconomicsMode,
+      measure,
+      source: "PricingConfig.routeEconomics",
+      routeEconomicsConfigVersion: routeContext.routeEconomics.routeEconomicsConfigVersion,
+      routePairId: routeContext.routePair.id,
+      routePairName: routeContext.routePair.name,
+      routeDirectionId: routeContext.direction.id,
+      originMarket: routeContext.direction.originMarket,
+      destinationMarket: routeContext.direction.destinationMarket,
+      formulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
+      plannedUtilization,
+      fallbackPlannedUtilization: fallbackUtilization,
+      revenueAllocationShare,
+      calculatedCapacity: capacityBasis,
+      capacityUnit: isVolume ? "cu ft" : "lb",
+      plannedCommercialCapacity,
+      routePairOperationalCost,
+      routePairMargin,
+      routePairRequiredRevenue,
+      directionRequiredRevenue,
+      directionUnitRevenue,
+      orderInterstateRevenue,
+      managerFee,
+      managerFeeApplication: activeDirections.length > 1 ? "roundTrip" : "oneWay",
+      tripCosts,
+      orderOperationalComponents: {
+        fuel: orderOperationalFuel,
+        vehicleCost: orderOperationalVehicleCost,
+        driver: orderOperationalDriver,
+        managerFee: orderManagerFeeShare,
+        routeMarginAndBalancing: orderRouteShare,
+      },
+    };
+  }
+
   function itemWarning(item, volume, totalWeight) {
     const rules = window.CalculatorVariables.warningRules;
     const dimensionSumFt = (number(item.length) + number(item.width) + number(item.height)) / 12;
@@ -188,7 +316,7 @@
     return settings.loadingThresholdMinutes + 0.5 * (volume - settings.loadingVolumeThresholdCuFt);
   }
 
-  function calculateExcelStageCosts({ measure, amount, pickupDistance, deliveryDistance, interstateDistance, pickupVehicle, deliveryVehicle, interstateVehicle, pickupTeam, deliveryTeam, interstateTeam, insurance }) {
+  function calculateExcelStageCosts({ measure, amount, pickupDistance, deliveryDistance, interstateDistance, pickupVehicle, deliveryVehicle, interstateVehicle, pickupTeam, deliveryTeam, interstateTeam, insurance, routeContext }) {
     const settings = window.CalculatorVariables.settings;
     const isVolume = measure === "volume";
     const pickupLoadMinutes = isVolume ? pickupLoadingMinutes(amount) : amount * settings.packagingLoadingUnloadingPerLbMinute;
@@ -224,9 +352,20 @@
       deliveryWarehouse +
       deliveryTruck;
 
-    const interstateCost = interstateMaintenance + interstateFuel + interstateDriver;
+    const routeEconomics = routeEconomicsInterstateRevenue({
+      measure,
+      amount,
+      pickupDistance,
+      deliveryDistance,
+      interstateDistance,
+      interstateVehicle,
+      interstateTeam,
+      routeContext,
+      settings,
+    });
+    const interstateCost = routeEconomics ? routeEconomics.orderInterstateRevenue : interstateMaintenance + interstateFuel + interstateDriver;
     const serviceCost = pickupCost + deliveryCost + interstateCost + damageSurcharge + insurance;
-    const stageMargin = (pickupCost + deliveryCost + interstateCost) * settings.marginRate;
+    const stageMargin = (pickupCost + deliveryCost + (routeEconomics ? 0 : interstateCost)) * settings.marginRate;
     const priceExcludingBrokerFee = serviceCost + stageMargin;
     const pickupLabor =
       Math.max(pickupLoadMinutes, settings.minLoadingMinutes) * settings.wagePerMinute * pickupTeam +
@@ -252,11 +391,18 @@
         interstate: {
           total: money(interstateCost),
           components: {
-            fuel: money(interstateFuel),
-            vehicleCost: money(interstateMaintenance),
-            driver: money(interstateDriver),
-            routeShare: 0,
+            fuel: money(routeEconomics?.orderOperationalComponents?.fuel ?? interstateFuel),
+            vehicleCost: money(routeEconomics?.orderOperationalComponents?.vehicleCost ?? interstateMaintenance),
+            driver: money(routeEconomics?.orderOperationalComponents?.driver ?? interstateDriver),
+            managerFee: money(routeEconomics?.orderOperationalComponents?.managerFee ?? 0),
+            routeShare: money(routeEconomics?.orderOperationalComponents?.routeMarginAndBalancing ?? 0),
           },
+          routeEconomics: routeEconomics ? {
+            mode: routeEconomics.mode,
+            routePairId: routeEconomics.routePairId,
+            routeDirectionId: routeEconomics.routeDirectionId,
+            routeEconomicsConfigVersion: routeEconomics.routeEconomicsConfigVersion,
+          } : null,
         },
         delivery: {
           total: money(deliveryCost),
@@ -272,7 +418,78 @@
       serviceCost,
       stageMargin,
       priceExcludingBrokerFee,
+      measure,
+      routeEconomics,
     };
+  }
+
+  function selectedCostsPricing({ selectedCosts, hasBillableItems, quote, settings, storage, accessFees, optionFees, quoteAdjustment }) {
+    const excelServiceCost = selectedCosts ? selectedCosts.serviceCost : 0;
+    const brokeredPrice = selectedCosts ? selectedCosts.priceExcludingBrokerFee / (1 - settings.brokerFeeRate) : 0;
+    const operationalCost = quote.options.exclusiveDelivery ? excelServiceCost * settings.exclusiveDeliveryMultiplier : excelServiceCost;
+    const additionalCharges = storage + accessFees + optionFees;
+    const rawPrice = hasBillableItems ? brokeredPrice + additionalCharges + quoteAdjustment : 0;
+    const finalPrice = hasBillableItems ? roundUp(rawPrice, settings.rounding) : 0;
+    return {
+      excelServiceCost,
+      brokeredPrice,
+      operationalCost,
+      additionalCharges,
+      rawPrice,
+      finalPrice,
+      roundingDelta: finalPrice - rawPrice,
+    };
+  }
+
+  function routeEconomicsActivationMode(routeContext) {
+    const mode = routeContext?.routeEconomics?.routeEconomicsActivationMode || "SHADOW";
+    return ["OFF", "SHADOW", "ACTIVE"].includes(mode) ? mode : "SHADOW";
+  }
+
+  function shadowSeverity(deltaPercent, thresholds = {}) {
+    const absoluteDelta = Math.abs(number(deltaPercent));
+    const informationalMax = Number.isFinite(Number(thresholds.informationalMaxDeltaPercent))
+      ? Number(thresholds.informationalMaxDeltaPercent)
+      : 0;
+    const reviewMax = Number.isFinite(Number(thresholds.reviewRequiredMaxDeltaPercent))
+      ? Number(thresholds.reviewRequiredMaxDeltaPercent)
+      : informationalMax;
+    if (absoluteDelta <= informationalMax) return "informational";
+    if (absoluteDelta <= reviewMax) return "review_required";
+    return "high_impact_review";
+  }
+
+  function financialWarnings(routeEconomics, currentPricing, candidatePricing, thresholds) {
+    if (!routeEconomics) return [];
+    const warnings = [];
+    const components = routeEconomics.orderOperationalComponents || {};
+    const orderCostFloor = number(components.fuel) + number(components.vehicleCost) + number(components.driver) + number(components.managerFee);
+    if (routeEconomics.orderInterstateRevenue < orderCostFloor) {
+      warnings.push({
+        code: "DIRECTION_COST_FLOOR",
+        level: "financial_warning",
+        message: "Direction order revenue is below variable cost plus mandatory allocated costs.",
+        orderInterstateRevenue: money(routeEconomics.orderInterstateRevenue),
+        orderCostFloor: money(orderCostFloor),
+      });
+    }
+    if (candidatePricing.finalPrice < currentPricing.finalPrice && routeEconomics.routePairMargin < 0) {
+      warnings.push({
+        code: "PRICE_DOWN_NEGATIVE_ROUTE_MARGIN",
+        level: "financial_warning",
+        message: "Candidate price is lower while Route Pair margin is negative.",
+      });
+    }
+    const deltaPercent = currentPricing.finalPrice > 0
+      ? (candidatePricing.finalPrice - currentPricing.finalPrice) / currentPricing.finalPrice
+      : 0;
+    warnings.push({
+      code: "PRICE_DELTA_THRESHOLD",
+      level: shadowSeverity(deltaPercent, thresholds),
+      message: "Candidate price delta threshold classification.",
+      priceDeltaPercent: deltaPercent,
+    });
+    return warnings;
   }
 
   function calculateQuote(quote) {
@@ -299,8 +516,12 @@
 
     const pickupDistance = distance ? window.CalculatorVariables.distanceMatrix[pickupZone]?.[pickupZone] || 0 : 0;
     const deliveryDistance = distance ? window.CalculatorVariables.distanceMatrix[deliveryZone]?.[deliveryZone] || 0 : 0;
-    const volumeCosts = hasBillableItems && distance
-      ? calculateExcelStageCosts({
+    const matchedRouteContext = distance ? findRouteEconomicsContext(pickupZone, deliveryZone) : null;
+    const activationMode = routeEconomicsActivationMode(matchedRouteContext);
+
+    function selectedCostsFor(routeContext) {
+      const volumeCosts = hasBillableItems && distance
+        ? calculateExcelStageCosts({
           measure: "volume",
           amount: effectiveVolume,
           pickupDistance,
@@ -313,10 +534,11 @@
           deliveryTeam,
           interstateTeam: 1,
           insurance,
+          routeContext,
         })
-      : null;
-    const weightCosts = hasBillableItems && distance
-      ? calculateExcelStageCosts({
+        : null;
+      const weightCosts = hasBillableItems && distance
+        ? calculateExcelStageCosts({
           measure: "weight",
           amount: totalWeight,
           pickupDistance,
@@ -329,25 +551,95 @@
           deliveryTeam,
           interstateTeam: 1,
           insurance,
+          routeContext,
         })
-      : null;
-    const selectedCosts = [volumeCosts, weightCosts].filter(Boolean).sort((a, b) => b.priceExcludingBrokerFee - a.priceExcludingBrokerFee)[0];
+        : null;
+      return [volumeCosts, weightCosts].filter(Boolean).sort((a, b) => b.priceExcludingBrokerFee - a.priceExcludingBrokerFee)[0];
+    }
+
+    const productionSelectedCosts = selectedCostsFor(null);
+    const candidateSelectedCosts = matchedRouteContext && activationMode !== "OFF" ? selectedCostsFor(matchedRouteContext) : null;
+    const selectedCosts = activationMode === "ACTIVE" && candidateSelectedCosts ? candidateSelectedCosts : productionSelectedCosts;
     const routeCost = selectedCosts ? selectedCosts.pickupCost + selectedCosts.deliveryCost + selectedCosts.interstateCost : 0;
     const laborCost = selectedCosts ? selectedCosts.pickupCost + selectedCosts.deliveryCost : 0;
     const accessFees = hasBillableItems ? accessCost(quote.access) : 0;
     const optionFees = hasBillableItems && quote.options.priorityDate ? settings.priorityDateFee : 0;
-    const excelServiceCost = selectedCosts ? selectedCosts.serviceCost : 0;
-    const brokeredPrice = selectedCosts ? selectedCosts.priceExcludingBrokerFee / (1 - settings.brokerFeeRate) : 0;
-    const operationalCost = quote.options.exclusiveDelivery ? excelServiceCost * settings.exclusiveDeliveryMultiplier : excelServiceCost;
-    const additionalCharges = storage + accessFees + optionFees;
     const specialLabor = specialLaborAdjustment(quote.options);
     const appliedExtraLaborCost = hasBillableItems ? specialLabor.extraLaborCost : 0;
     const appliedLegacyManualAdjustment = hasBillableItems ? specialLabor.legacyManualAdjustment : 0;
     const quoteAdjustment = appliedExtraLaborCost + appliedLegacyManualAdjustment;
-    const rawPrice = hasBillableItems ? brokeredPrice + additionalCharges + quoteAdjustment : 0;
+    const selectedPricing = selectedCostsPricing({
+      selectedCosts,
+      hasBillableItems,
+      quote,
+      settings,
+      storage,
+      accessFees,
+      optionFees,
+      quoteAdjustment,
+    });
+    const currentPricing = selectedCostsPricing({
+      selectedCosts: productionSelectedCosts,
+      hasBillableItems,
+      quote,
+      settings,
+      storage,
+      accessFees,
+      optionFees,
+      quoteAdjustment,
+    });
+    const candidatePricing = candidateSelectedCosts ? selectedCostsPricing({
+      selectedCosts: candidateSelectedCosts,
+      hasBillableItems,
+      quote,
+      settings,
+      storage,
+      accessFees,
+      optionFees,
+      quoteAdjustment,
+    }) : null;
+    const additionalCharges = selectedPricing.additionalCharges;
+    const rawPrice = selectedPricing.rawPrice;
+    const operationalCost = selectedPricing.operationalCost;
     const margin = Math.max(0, rawPrice - operationalCost - additionalCharges - quoteAdjustment);
-    const finalPrice = hasBillableItems ? roundUp(rawPrice, settings.rounding) : 0;
-    const roundingDelta = finalPrice - rawPrice;
+    const finalPrice = selectedPricing.finalPrice;
+    const roundingDelta = selectedPricing.roundingDelta;
+    const routeEconomicsShadow = candidateSelectedCosts && candidatePricing ? {
+      activationMode,
+      currentFormulaVersion: "formula-sprint-fvp-v1",
+      candidateFormulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
+      currentPrice: money(currentPricing.finalPrice),
+      candidatePrice: money(candidatePricing.finalPrice),
+      priceDelta: money(candidatePricing.finalPrice - currentPricing.finalPrice),
+      priceDeltaPercent: currentPricing.finalPrice > 0
+        ? (candidatePricing.finalPrice - currentPricing.finalPrice) / currentPricing.finalPrice
+        : 0,
+      routePairId: candidateSelectedCosts.routeEconomics?.routePairId || null,
+      routeDirectionId: candidateSelectedCosts.routeEconomics?.routeDirectionId || null,
+      plannedUtilization: candidateSelectedCosts.routeEconomics?.plannedUtilization || null,
+      revenueAllocation: candidateSelectedCosts.routeEconomics?.revenueAllocationShare || null,
+      selectedBasis: candidateSelectedCosts.measure,
+      routePairOperationalCost: candidateSelectedCosts.routeEconomics?.routePairOperationalCost || 0,
+      routePairRequiredRevenue: candidateSelectedCosts.routeEconomics?.routePairRequiredRevenue || 0,
+      directionRequiredRevenue: candidateSelectedCosts.routeEconomics?.directionRequiredRevenue || 0,
+      routePairMargin: candidateSelectedCosts.routeEconomics?.routePairMargin || 0,
+      warnings: financialWarnings(
+        candidateSelectedCosts.routeEconomics,
+        currentPricing,
+        candidatePricing,
+        matchedRouteContext?.routeEconomics?.priceImpactThresholds,
+      ),
+      candidateRouteEconomics: candidateSelectedCosts.routeEconomics || null,
+    } : {
+      activationMode,
+      currentFormulaVersion: "formula-sprint-fvp-v1",
+      candidateFormulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
+      currentPrice: money(currentPricing.finalPrice),
+      candidatePrice: null,
+      priceDelta: null,
+      priceDeltaPercent: null,
+      warnings: [],
+    };
     const effectiveCostPerCuFt = hasBillableItems && totalVolume > 0 ? finalPrice / totalVolume : 0;
     const itemReferenceAllocationMethod = totalWeight > 0 ? "weight" : effectiveVolume > 0 ? "effectiveVolume" : "none";
     const pricedItems = calculatedItems.map((item) => ({
@@ -404,9 +696,13 @@
         rawPrice: money(rawPrice),
         roundingDelta: money(roundingDelta),
         finalPrice: money(finalPrice),
+        selectedCostBasis: selectedCosts?.measure || "none",
+        routeEconomicsActivationMode: activationMode,
       },
       warnings: calculatedItems.filter((item) => item.warning !== "OK").map((item) => `${item.name}: ${item.warning}`),
       stageBreakdown: selectedCosts?.stageBreakdown || null,
+      routeEconomics: selectedCosts?.routeEconomics || null,
+      routeEconomicsAudit: routeEconomicsShadow,
     };
   }
 
