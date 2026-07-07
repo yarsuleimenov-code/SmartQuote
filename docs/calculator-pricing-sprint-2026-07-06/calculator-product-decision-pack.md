@@ -28,6 +28,24 @@ Status: `APPROVED AS EDITABLE MVP DEFAULTS`.
 | Initial Activation Mode | `SHADOW` |
 | Shared Cost Allocation Method | `PLANNED_CAPACITY_SHARE` |
 
+## Route Economics v2 Sensitivity Decision
+
+Status: `READY FOR PRODUCT APPROVAL`.
+
+This section is decision-ready, not approved.
+
+| Field | Value |
+| --- | --- |
+| Recommended configuration | Balanced: NY -> CA utilization `90%`; CA -> NY utilization `70%`; NY -> CA residual allocation `75%`; CA -> NY residual allocation `25%` |
+| Alternative configuration | Conservative price impact: NY -> CA utilization `95%`; CA -> NY utilization `75%`; NY -> CA residual allocation `75%`; CA -> NY residual allocation `25%` |
+| Rejected configuration | Current v2 default: NY -> CA utilization `90%`; CA -> NY utilization `67%`; NY -> CA residual allocation `65%`; CA -> NY residual allocation `35%` |
+| Reason | Recommended option removes high-impact warnings while changing only CA -> NY utilization from `67%` to `70%`; the conservative alternative has lower deltas but requires stronger operational proof. |
+| Expected price impact | Recommended option: NY -> CA average `+11.1%`; CA -> NY average `+12.2%`; max `+15.2%`; high-impact warnings `0`; cost-floor warnings `0`. |
+| Operational assumptions | NY -> CA planned sellable capacity remains `1485 cu ft`; CA -> NY increases to `1155 cu ft`; CA -> NY `70%` utilization requires validation against completed-trip data. |
+| Owner decision |  |
+| Decision date |  |
+| Approved by |  |
+
 ## Decision 1: Margin Rate
 
 ### Decision
