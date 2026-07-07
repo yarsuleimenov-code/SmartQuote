@@ -407,7 +407,10 @@
   function stageFinancialOutput(stageKey, stageSource, revenue, extra = {}) {
     const components = stageSource?.components || {};
     const laborCost = number(components.labor);
-    const operationalCost = number(stageSource?.total) + number(extra.reportingOperationalCost);
+    const operationalCost = number(stageSource?.operationalCost);
+    const sellRevenue = stageSource?.sellRevenue === null || stageSource?.sellRevenue === undefined
+      ? null
+      : number(stageSource.sellRevenue);
     const fixedCostAllocation = number(components.managementDispatch) + number(extra.fixedCostAllocation);
     const sharedCostAllocation = number(components.managerFee) + number(extra.sharedCostAllocation);
     const variableCost = Math.max(0, operationalCost - fixedCostAllocation - sharedCostAllocation);
@@ -415,11 +418,19 @@
     const fullyAllocatedCostFloor = variableCost + fixedCostAllocation + sharedCostAllocation;
     const grossProfitAmount = number(revenue) - fullyAllocatedCostFloor;
     const markupAmount = number(revenue) - operationalCost;
-    const laborMinutes = number(stageSource?.laborMinutes) + number(extra.laborMinutes);
-    const laborHours = laborMinutes / 60;
+    const handlingLaborMinutes = stageSource?.laborMinutes === null || stageSource?.laborMinutes === undefined
+      ? null
+      : number(stageSource.laborMinutes);
+    const handlingLaborHours = handlingLaborMinutes === null ? null : handlingLaborMinutes / 60;
+    const drivingLaborCost = null;
+    const drivingLaborMinutes = null;
+    const totalLaborMinutes = null;
+    const totalLaborHours = null;
+    const laborTimeStatus = handlingLaborMinutes > 0 ? "PARTIAL_HANDLING_ONLY" : "NOT_AVAILABLE";
     return {
       stage: stageKey,
       operationalCost: money(operationalCost),
+      sellRevenue: sellRevenue === null ? null : money(sellRevenue),
       variableCost: money(variableCost),
       fixedCostAllocation: money(fixedCostAllocation),
       sharedCostAllocation: money(sharedCostAllocation),
@@ -431,10 +442,26 @@
       grossProfitAmount: money(grossProfitAmount),
       grossMarginPercent: ratio(grossProfitAmount, revenue),
       laborCost: money(laborCost),
-      laborMinutes: money(laborMinutes),
-      laborHours: money(laborHours),
+      handlingLaborMinutes: handlingLaborMinutes === null ? null : money(handlingLaborMinutes),
+      handlingLaborHours: handlingLaborHours === null ? null : money(handlingLaborHours),
+      drivingLaborCost,
+      drivingLaborMinutes,
+      totalLaborMinutes,
+      totalLaborHours,
+      laborTimeStatus,
       laborCostPercent: ratio(laborCost, revenue),
       financialFloorStatus: financialFloorStatus(revenue, hardCostFloor, fullyAllocatedCostFloor),
+    };
+  }
+
+  function orderLevelComponent(amount, type, pricingAllocation, reportingAllocation, allocationStatus, priceImpact = true) {
+    return {
+      amount: money(amount),
+      type,
+      pricingAllocation,
+      reportingAllocation,
+      allocationStatus,
+      priceImpact: Boolean(priceImpact && number(amount) !== 0),
     };
   }
 
@@ -468,59 +495,122 @@
     const stages = result?.stageBreakdown || {};
     const settings = variablesSnapshot?.settings || window.CalculatorVariables?.settings || {};
     const brokerFeeRate = number(settings.brokerFeeRate);
-    const rawPrice = number(totals.rawPrice);
+    const customerPriceBeforeRounding = number(totals.rawPrice);
     const additionalCharges = number(totals.additionalCharges);
     const quoteAdjustment = number(totals.manualAdjustment) + number(totals.extraLaborCost);
-    const brokeredServicePrice = Math.max(0, rawPrice - additionalCharges - quoteAdjustment);
-    const brokerFeeAmount = brokeredServicePrice * brokerFeeRate;
-    const netRevenueAfterBrokerFee = rawPrice - brokerFeeAmount;
-    const routeCost = number(totals.routeCost);
+    const brokerGrossedServicePrice = Math.max(0, customerPriceBeforeRounding - additionalCharges - quoteAdjustment);
+    const brokerFeeBase = brokerGrossedServicePrice;
+    const brokerFeeAmount = brokerFeeBase * brokerFeeRate;
+    const netServiceRevenueAfterBrokerFee = brokerGrossedServicePrice - brokerFeeAmount;
+    const netOrderRevenueAfterBrokerFee = customerPriceBeforeRounding - brokerFeeAmount;
     const operationalCost = number(totals.operationalCost);
-    const insurance = number(totals.fvpProtectionCost ?? totals.insurance);
-    const damageReserve = Math.max(0, operationalCost - routeCost - insurance);
-    const pickupBaseCost = number(stages.pickup?.total);
-    const interstateBaseCost = number(stages.interstate?.total);
-    const deliveryBaseCost = number(stages.delivery?.total);
-    const sharedOperationalCost = insurance;
-    const pickupOperationalCost = pickupBaseCost + damageReserve;
-    const stageFloorTotal = pickupOperationalCost + interstateBaseCost + deliveryBaseCost + sharedOperationalCost;
-    const revenueBase = stageFloorTotal || 1;
-    const allocateRevenue = (stageCost) => netRevenueAfterBrokerFee * (number(stageCost) / revenueBase);
+    const damageReserve = number(totals.damageReserve);
+    const protectionPlan = number(totals.fvpProtectionCost ?? totals.insurance);
+    const exclusiveDeliveryUplift = number(totals.exclusiveDeliveryUplift);
+    const orderLevelComponents = {
+      damageReserve: orderLevelComponent(damageReserve, "RESERVE", "ORDER_LEVEL", "PICKUP", "REPORTING_ONLY"),
+      protectionPlan: orderLevelComponent(protectionPlan, "PROTECTION", "ORDER_LEVEL", "ORDER_LEVEL", "UNRESOLVED"),
+      storage: orderLevelComponent(totals.storage, "ADDITIONAL_CHARGE", "OUTSIDE_BROKER_FEE_BASE", "ORDER_LEVEL", "UNRESOLVED"),
+      accessFees: orderLevelComponent(totals.accessFees, "ADDITIONAL_CHARGE", "OUTSIDE_BROKER_FEE_BASE", "ORDER_LEVEL", "UNRESOLVED"),
+      optionFees: orderLevelComponent(totals.optionFees, "ADDITIONAL_CHARGE", "OUTSIDE_BROKER_FEE_BASE", "ORDER_LEVEL", "UNRESOLVED"),
+      manualAdjustment: orderLevelComponent(totals.manualAdjustment, "ADJUSTMENT", "ORDER_LEVEL", "ORDER_LEVEL", "UNRESOLVED"),
+      extraLabor: orderLevelComponent(totals.extraLaborCost, "LABOR_ADJUSTMENT", "ORDER_LEVEL", "ORDER_LEVEL", "UNRESOLVED"),
+      exclusiveDeliveryUplift: orderLevelComponent(exclusiveDeliveryUplift, "SERVICE_UPLIFT", "ORDER_LEVEL", "ORDER_LEVEL", "PROVISIONAL"),
+      rounding: orderLevelComponent(totals.roundingDelta, "ROUNDING", "ORDER_LEVEL", "ORDER_LEVEL", "APPROVED"),
+    };
+    const orderLevelOperationalCost = damageReserve + protectionPlan + exclusiveDeliveryUplift;
+    const pickupOperationalCost = number(stages.pickup?.operationalCost);
+    const interstateOperationalCost = number(stages.interstate?.operationalCost);
+    const deliveryOperationalCost = number(stages.delivery?.operationalCost);
+    const sharedOperationalCost = number(stages.shared?.operationalCost);
+    const allocationBase = pickupOperationalCost + interstateOperationalCost + deliveryOperationalCost + sharedOperationalCost + orderLevelOperationalCost || 1;
+    const allocateRevenue = (cost) => netOrderRevenueAfterBrokerFee * (number(cost) / allocationBase);
     const pickupRevenue = allocateRevenue(pickupOperationalCost);
-    const interstateRevenue = allocateRevenue(interstateBaseCost);
-    const deliveryRevenue = allocateRevenue(deliveryBaseCost);
-    const sharedRevenue = netRevenueAfterBrokerFee - pickupRevenue - interstateRevenue - deliveryRevenue;
+    const interstateRevenue = allocateRevenue(interstateOperationalCost);
+    const deliveryRevenue = allocateRevenue(deliveryOperationalCost);
+    const sharedRevenue = allocateRevenue(sharedOperationalCost);
+    const orderLevelRevenue = netOrderRevenueAfterBrokerFee - pickupRevenue - interstateRevenue - deliveryRevenue - sharedRevenue;
 
     const stageOutputs = {
-      PICKUP: stageFinancialOutput("PICKUP", stages.pickup, pickupRevenue, {
-        sharedCostAllocation: damageReserve,
-        reportingOperationalCost: damageReserve,
-      }),
+      PICKUP: stageFinancialOutput("PICKUP", stages.pickup, pickupRevenue),
       INTERSTATE: stageFinancialOutput("INTERSTATE", stages.interstate, interstateRevenue),
       DELIVERY: stageFinancialOutput("DELIVERY", stages.delivery, deliveryRevenue),
-      SHARED: stageFinancialOutput("SHARED", null, sharedRevenue, {
-        sharedCostAllocation: sharedOperationalCost,
-        reportingOperationalCost: sharedOperationalCost,
-      }),
+      SHARED: stageFinancialOutput("SHARED", stages.shared, sharedRevenue),
     };
 
     const variableCost = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.variableCost), 0);
     const fixedCostAllocation = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.fixedCostAllocation), 0);
-    const sharedCostAllocation = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.sharedCostAllocation), 0);
+    const sharedCostAllocation = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.sharedCostAllocation), 0) + orderLevelOperationalCost;
     const hardCostFloor = variableCost;
     const fullyAllocatedCostFloor = variableCost + fixedCostAllocation + sharedCostAllocation;
-    const contributionAmount = netRevenueAfterBrokerFee - variableCost;
-    const grossProfitAmount = netRevenueAfterBrokerFee - fullyAllocatedCostFloor;
-    const markupAmount = netRevenueAfterBrokerFee - operationalCost;
-    const customerPriceBeforeRounding = rawPrice;
+    const contributionAmount = netOrderRevenueAfterBrokerFee - variableCost;
+    const grossProfitAmount = netOrderRevenueAfterBrokerFee - fullyAllocatedCostFloor;
+    const markupAmount = netOrderRevenueAfterBrokerFee - operationalCost;
+    const stageOperationalTotal = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.operationalCost), 0);
+    const stageRevenueTotal = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.revenue), 0);
+    const costReconciliationDelta = (stageOperationalTotal + orderLevelOperationalCost) - operationalCost;
+    const revenueReconciliationDelta = (stageRevenueTotal + orderLevelRevenue) - netOrderRevenueAfterBrokerFee;
+    const brokerReconciliationDelta = netOrderRevenueAfterBrokerFee - (customerPriceBeforeRounding - brokerFeeAmount);
+    const validationWarnings = [{
+      code: "PROVISIONAL_STAGE_REVENUE_ALLOCATION",
+      level: "reporting_only",
+      message: "Stage revenue is allocated proportionally to fully allocated cost and is not owner-approved branch revenue.",
+    }];
+    const unresolvedComponents = Object.entries(orderLevelComponents)
+      .filter(([, component]) => component.amount !== 0 && component.allocationStatus === "UNRESOLVED")
+      .map(([component]) => component);
+    if (unresolvedComponents.length) {
+      validationWarnings.push({
+        code: "UNRESOLVED_ORDER_LEVEL_ALLOCATION",
+        level: "reporting_only",
+        message: "One or more order-level components do not have owner-approved stage allocation policy.",
+        components: unresolvedComponents,
+      });
+    }
+    const partialLaborStages = Object.values(stageOutputs)
+      .filter((stage) => stage.laborTimeStatus === "PARTIAL_HANDLING_ONLY")
+      .map((stage) => stage.stage);
+    if (partialLaborStages.length) {
+      validationWarnings.push({
+        code: "PARTIAL_LABOR_TIME_DATA",
+        level: "reporting_only",
+        message: "Handling time is available, but driving labor time is not derived from an approved source.",
+        stages: partialLaborStages,
+      });
+    }
+    if (Math.abs(number(stages.interstate?.sellRevenue) - number(stages.interstate?.operationalCost)) > 0.01) {
+      validationWarnings.push({
+        code: "INTERSTATE_SELL_REVENUE_DIFFERS_FROM_OPERATIONAL_COST",
+        level: "reporting_only",
+        message: "Legacy Interstate total/sell revenue differs from operational cost; financialOutput uses explicit operationalCost.",
+      });
+    }
+    if (Math.abs(costReconciliationDelta) > 0.01) {
+      validationWarnings.push({ code: "STAGE_ORDER_COST_RECONCILIATION_FAILURE", level: "reporting_only", delta: money(costReconciliationDelta) });
+    }
+    if (Math.abs(revenueReconciliationDelta) > 0.01) {
+      validationWarnings.push({ code: "STAGE_ORDER_REVENUE_RECONCILIATION_FAILURE", level: "reporting_only", delta: money(revenueReconciliationDelta) });
+    }
+    if (Math.abs(brokerReconciliationDelta) > 0.01) {
+      validationWarnings.push({ code: "BROKER_FEE_RECONCILIATION_FAILURE", level: "reporting_only", delta: money(brokerReconciliationDelta) });
+    }
+    if (totals.damageReserve === undefined || totals.damageReserve === null) {
+      validationWarnings.push({
+        code: "DAMAGE_RESERVE_RESIDUAL_INFERENCE_ATTEMPT",
+        level: "reporting_only",
+        message: "Damage Reserve must be sourced explicitly from the pricing engine.",
+      });
+    }
 
     return {
       contractVersion: "financial-output-v3",
       formulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
       configurationVersion: variablesSnapshot?.variablesVersion || window.CalculatorVariables?.variablesVersion || "unknown",
       selectedBasis: totals.selectedCostBasis || "none",
+      stageRevenueAllocationMethod: "PROPORTIONAL_TO_FULLY_ALLOCATED_COST",
+      stageRevenueAllocationStatus: "PROVISIONAL_NOT_OWNER_APPROVED",
       order: {
-        financialFloorStatus: financialFloorStatus(netRevenueAfterBrokerFee, hardCostFloor, fullyAllocatedCostFloor),
+        financialFloorStatus: financialFloorStatus(netOrderRevenueAfterBrokerFee, hardCostFloor, fullyAllocatedCostFloor),
         damageReserve: {
           amount: money(damageReserve),
           originalPricingAllocation: "ORDER_LEVEL",
@@ -535,40 +625,70 @@
           fullyAllocatedCostFloor: money(fullyAllocatedCostFloor),
         },
         sellSide: {
-          priceBeforeBrokerFee: money(netRevenueAfterBrokerFee),
+          brokerFeeBase: money(brokerFeeBase),
+          brokerGrossedServicePrice: money(brokerGrossedServicePrice),
           brokerFeeAmount: money(brokerFeeAmount),
-          netRevenueAfterBrokerFee: money(netRevenueAfterBrokerFee),
+          netServiceRevenueAfterBrokerFee: money(netServiceRevenueAfterBrokerFee),
+          netOrderRevenueAfterBrokerFee: money(netOrderRevenueAfterBrokerFee),
           finalCustomerPrice: number(totals.finalPrice),
           customerPriceBeforeRounding: money(customerPriceBeforeRounding),
+          additionalChargesOutsideBrokerFeeBase: money(additionalCharges),
+          quoteAdjustmentsOutsideBrokerFeeBase: money(quoteAdjustment),
         },
         profitability: {
           contributionAmount: money(contributionAmount),
-          contributionMarginPercent: ratio(contributionAmount, netRevenueAfterBrokerFee),
+          contributionMarginPercent: ratio(contributionAmount, netOrderRevenueAfterBrokerFee),
           grossProfitAmount: money(grossProfitAmount),
-          grossMarginPercent: ratio(grossProfitAmount, netRevenueAfterBrokerFee),
+          grossMarginPercent: ratio(grossProfitAmount, netOrderRevenueAfterBrokerFee),
           markupAmount: money(markupAmount),
           markupPercent: ratio(markupAmount, operationalCost),
         },
       },
       stages: stageOutputs,
+      orderLevel: {
+        operationalCost: money(orderLevelOperationalCost),
+        revenue: money(orderLevelRevenue),
+        components: orderLevelComponents,
+      },
       routePair: clone(result?.routeEconomics || result?.routeEconomicsAudit?.candidateRouteEconomics || null),
       brokerFee: {
-        priceBeforeBrokerFee: money(netRevenueAfterBrokerFee),
+        brokerFeeBase: money(brokerFeeBase),
+        brokerGrossedServicePrice: money(brokerGrossedServicePrice),
         brokerFeeRate,
         brokerFeeAmount: money(brokerFeeAmount),
-        netRevenueAfterBrokerFee: money(netRevenueAfterBrokerFee),
+        netServiceRevenueAfterBrokerFee: money(netServiceRevenueAfterBrokerFee),
+        netOrderRevenueAfterBrokerFee: money(netOrderRevenueAfterBrokerFee),
         customerPriceBeforeRounding: money(customerPriceBeforeRounding),
         effectiveMarkupAfterBrokerFee: money(markupAmount),
         effectiveMarkupPercentAfterBrokerFee: ratio(markupAmount, operationalCost),
-        effectiveGrossMarginAfterBrokerFee: ratio(grossProfitAmount, netRevenueAfterBrokerFee),
+        effectiveGrossMarginAfterBrokerFee: ratio(grossProfitAmount, netOrderRevenueAfterBrokerFee),
+        additionalChargesOutsideBrokerFeeBase: money(additionalCharges),
+        quoteAdjustmentsOutsideBrokerFeeBase: money(quoteAdjustment),
         reconciliation: {
-          netRevenueAfterBrokerFee: money(customerPriceBeforeRounding - brokerFeeAmount),
-          delta: money(netRevenueAfterBrokerFee - (customerPriceBeforeRounding - brokerFeeAmount)),
+          netOrderRevenueAfterBrokerFee: money(customerPriceBeforeRounding - brokerFeeAmount),
+          delta: money(brokerReconciliationDelta),
+        },
+      },
+      reconciliation: {
+        cost: {
+          stageOperationalCost: money(stageOperationalTotal),
+          orderLevelOperationalCost: money(orderLevelOperationalCost),
+          orderDirectOperationalCost: money(operationalCost),
+          delta: money(costReconciliationDelta),
+        },
+        revenue: {
+          stageRevenue: money(stageRevenueTotal),
+          orderLevelRevenue: money(orderLevelRevenue),
+          netOrderRevenueAfterBrokerFee: money(netOrderRevenueAfterBrokerFee),
+          delta: money(revenueReconciliationDelta),
+        },
+        brokerFee: {
+          delta: money(brokerReconciliationDelta),
         },
       },
       actuals: actualsPlaceholder(),
       variance: variancePlaceholder(),
-      validationWarnings: [],
+      validationWarnings,
     };
   }
 

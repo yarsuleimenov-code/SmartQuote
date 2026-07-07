@@ -530,6 +530,8 @@
       stageBreakdown: {
         pickup: {
           total: money(pickupCost),
+          operationalCost: money(pickupCost),
+          sellRevenue: null,
           laborMinutes: Math.max(pickupLoadMinutes, settings.minLoadingMinutes),
           laborHours: money(Math.max(pickupLoadMinutes, settings.minLoadingMinutes) / 60),
           components: {
@@ -541,6 +543,13 @@
         },
         interstate: {
           total: money(interstateCost),
+          operationalCost: money(routeEconomics
+            ? number(routeEconomics.orderOperationalComponents?.fuel)
+              + number(routeEconomics.orderOperationalComponents?.vehicleCost)
+              + number(routeEconomics.orderOperationalComponents?.driver)
+              + number(routeEconomics.orderOperationalComponents?.managerFee)
+            : interstateMaintenance + interstateFuel + interstateDriver),
+          sellRevenue: money(interstateCost),
           components: {
             fuel: money(routeEconomics?.orderOperationalComponents?.fuel ?? interstateFuel),
             vehicleCost: money(routeEconomics?.orderOperationalComponents?.vehicleCost ?? interstateMaintenance),
@@ -557,6 +566,8 @@
         },
         delivery: {
           total: money(deliveryCost),
+          operationalCost: money(deliveryCost),
+          sellRevenue: null,
           laborMinutes: Math.max(deliveryUnloadMinutes, settings.minLoadingMinutes - 10),
           laborHours: money(Math.max(deliveryUnloadMinutes, settings.minLoadingMinutes - 10) / 60),
           components: {
@@ -565,6 +576,10 @@
             handling: money(deliveryWarehouse + deliveryTruck),
             managementDispatch: money(settings.managementFee + settings.dispatchFee),
           },
+        },
+        orderLevel: {
+          damageReserve: money(damageSurcharge),
+          protectionPlan: money(insurance),
         },
       },
       damageSurcharge,
@@ -580,6 +595,7 @@
     const excelServiceCost = selectedCosts ? selectedCosts.serviceCost : 0;
     const brokeredPrice = selectedCosts ? selectedCosts.priceExcludingBrokerFee / (1 - settings.brokerFeeRate) : 0;
     const operationalCost = quote.options.exclusiveDelivery ? excelServiceCost * settings.exclusiveDeliveryMultiplier : excelServiceCost;
+    const exclusiveDeliveryUplift = operationalCost - excelServiceCost;
     const additionalCharges = storage + accessFees + optionFees;
     const rawPrice = hasBillableItems ? brokeredPrice + additionalCharges + quoteAdjustment : 0;
     const finalPrice = hasBillableItems ? roundUp(rawPrice, settings.rounding) : 0;
@@ -587,6 +603,7 @@
       excelServiceCost,
       brokeredPrice,
       operationalCost,
+      exclusiveDeliveryUplift,
       additionalCharges,
       rawPrice,
       finalPrice,
@@ -897,9 +914,11 @@
         fvpFixedFee: fvpProtection.fixedFee,
         fvpVariableCost: fvpProtection.variableCost,
         fvpProtectionCost: fvpProtection.totalCost,
+        damageReserve: money(selectedCosts?.damageSurcharge || 0),
         storage: money(storage),
         accessFees: money(accessFees),
         optionFees: money(optionFees),
+        exclusiveDeliveryUplift: money(selectedPricing.exclusiveDeliveryUplift),
         margin: money(margin),
         manualAdjustment: money(appliedLegacyManualAdjustment),
         legacyManualAdjustment: money(appliedLegacyManualAdjustment),
