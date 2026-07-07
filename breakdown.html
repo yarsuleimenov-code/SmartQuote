@@ -169,8 +169,72 @@
 
           <section class="bg-white rounded-lg border border-slate-200 p-5">
             <h3 class="font-bold text-slate-800">Actual vs Quoted</h3>
+            <div id="bdActualsStatusBanner" class="mt-3"></div>
             <p id="bdActualsMessage" class="mt-2 whitespace-pre-line text-sm text-slate-600"></p>
             <div id="bdActualsRows" class="mt-4 grid gap-3 md:grid-cols-4"></div>
+
+            <div id="bdActualsReview" class="hidden mt-5 space-y-4">
+              <div id="bdActualsInvalidNotice" class="hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                Invalid actual data is displayed for audit only and must not be used for financial decisions.
+              </div>
+
+              <section>
+                <h4 class="font-bold text-slate-800">Total Financial Comparison</h4>
+                <div id="bdActualTotalComparison" class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4"></div>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-slate-800">Stage Cost Comparison</h4>
+                <div class="mt-3 overflow-x-auto border border-slate-200 rounded-lg">
+                  <table class="min-w-[860px] w-full text-sm">
+                    <thead class="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th class="text-left px-4 py-3">Stage</th>
+                        <th class="text-right px-4 py-3">Quoted Cost</th>
+                        <th class="text-right px-4 py-3">Actual Cost</th>
+                        <th class="text-right px-4 py-3">Variance</th>
+                        <th class="text-right px-4 py-3">Variance %</th>
+                        <th class="text-left px-4 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bdActualStageComparisonRows" class="divide-y divide-slate-200"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="grid gap-4 xl:grid-cols-2">
+                <article class="rounded-lg border border-slate-200 p-4">
+                  <h4 class="font-bold text-slate-800">Actual Revenue</h4>
+                  <p id="bdActualCollectedRevenueNotice" class="hidden mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"></p>
+                  <div id="bdActualRevenueRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+                </article>
+
+                <article class="rounded-lg border border-slate-200 p-4">
+                  <h4 class="font-bold text-slate-800">Actual Order-Level Costs</h4>
+                  <div id="bdActualOrderLevelRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+                </article>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-slate-800">Actual Stage Details</h4>
+                <div id="bdActualStageDetails" class="mt-3 grid gap-3 lg:grid-cols-2"></div>
+              </section>
+
+              <details id="bdActualReconciliationDetails" class="rounded-lg border border-slate-200 p-4">
+                <summary class="cursor-pointer font-semibold text-slate-800">Actual Cost and Revenue Reconciliation</summary>
+                <div id="bdActualReconciliationRows" class="mt-3 grid gap-4 lg:grid-cols-2"></div>
+              </details>
+
+              <details id="bdActualWarningsDetails" class="rounded-lg border border-slate-200 p-4">
+                <summary class="cursor-pointer font-semibold text-slate-800">Actual Validation Warnings</summary>
+                <div id="bdActualWarnings" class="mt-3 space-y-3"></div>
+              </details>
+
+              <details id="bdActualMetadataDetails" class="rounded-lg border border-slate-200 p-4">
+                <summary class="cursor-pointer font-semibold text-slate-800">Actual Financial Record Metadata</summary>
+                <div id="bdActualMetadataRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+              </details>
+            </div>
           </section>
 
           <section class="bg-white rounded-lg border border-slate-200 p-5">

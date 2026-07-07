@@ -76,9 +76,9 @@
   }
 
   function statusClass(status) {
-    if (status === "BLOCK" || status === "critical") return "bg-red-100 text-red-700";
-    if (status === "APPROVAL_REQUIRED" || status === "warning") return "bg-amber-100 text-amber-800";
-    if (status === "STANDARD") return "bg-green-100 text-green-700";
+    if (status === "BLOCK" || status === "critical" || status === "INVALID" || status === "UNFAVORABLE") return "bg-red-100 text-red-700";
+    if (status === "APPROVAL_REQUIRED" || status === "warning" || status === "PARTIAL") return "bg-amber-100 text-amber-800";
+    if (status === "STANDARD" || status === "COMPLETE" || status === "FAVORABLE" || status === "ON_TARGET") return "bg-green-100 text-green-700";
     if (status === "UNRESOLVED") return "bg-red-50 text-red-700";
     if (status === "PROVISIONAL" || status === "REPORTING_ONLY") return "bg-amber-50 text-amber-800";
     if (status === "APPROVED") return "bg-green-50 text-green-700";
@@ -242,7 +242,265 @@
     `;
   }
 
-  function renderFinancialSections(financialOutput) {
+  function buildFinancialReview(financialOutput, actualFinancialRecord) {
+    if (window.CalculationContract?.buildFinancialReview) {
+      return window.CalculationContract.buildFinancialReview(cloneData(financialOutput), cloneData(actualFinancialRecord));
+    }
+    return {
+      quotedFinancialOutput: cloneData(financialOutput),
+      actualFinancialRecord: {
+        contractVersion: "actual-financial-record-v1",
+        status: "NOT_AVAILABLE",
+        stages: null,
+        orderLevel: null,
+        revenue: null,
+        validationWarnings: [],
+      },
+      quotedVsActual: {
+        status: "NOT_AVAILABLE",
+        variance: null,
+        reconciliation: null,
+        validationWarnings: [],
+      },
+    };
+  }
+
+  function actualStatusMessage(status) {
+    if (status === "PARTIAL") return "Actual financial data is incomplete.\nVariance is shown only for available components.";
+    if (status === "COMPLETE") return "Actual financial data is complete and reconciled.";
+    if (status === "INVALID") return "Actual financial data failed validation.\nResults must not be used for financial decisions.";
+    return "Actual completed-trip financial data is not available.\n\nActual vs Quoted analysis will appear after actual financial data is attached.";
+  }
+
+  function actualStatusBanner(status) {
+    const className = status === "INVALID"
+      ? "border-red-200 bg-red-50 text-red-800"
+      : status === "PARTIAL"
+        ? "border-amber-200 bg-amber-50 text-amber-800"
+        : status === "COMPLETE"
+          ? "border-green-200 bg-green-50 text-green-800"
+          : "border-slate-200 bg-slate-50 text-slate-600";
+    return `
+      <div class="rounded-lg border ${className} p-3">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <p class="whitespace-pre-line text-sm">${escapeHtml(actualStatusMessage(status))}</p>
+          ${pill(status || "NOT_AVAILABLE")}
+        </div>
+      </div>
+    `;
+  }
+
+  function formatVarianceMetric(metricName, value) {
+    return metricName === "Gross Margin" ? formatPercent(value) : formatCurrency(value);
+  }
+
+  function varianceTableRow(labelText, variance, metricName = labelText) {
+    return `
+      <tr>
+        <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(labelText)}</td>
+        <td class="px-4 py-3 text-right">${formatVarianceMetric(metricName, variance?.quotedValue)}</td>
+        <td class="px-4 py-3 text-right">${formatVarianceMetric(metricName, variance?.actualValue)}</td>
+        <td class="px-4 py-3 text-right">${formatVarianceMetric(metricName, variance?.absoluteVariance)}</td>
+        <td class="px-4 py-3 text-right">${formatPercent(variance?.variancePercent)}</td>
+        <td class="px-4 py-3">${pill(variance?.status)}</td>
+      </tr>
+    `;
+  }
+
+  function totalVarianceCard(labelText, variance, metricName = labelText) {
+    const invalidClass = "actual-variance-card";
+    return `
+      <article class="${invalidClass} rounded-lg border border-slate-200 bg-white p-4">
+        <div class="flex items-start justify-between gap-3">
+          <h4 class="font-bold text-slate-800">${escapeHtml(labelText)}</h4>
+          ${pill(variance?.status)}
+        </div>
+        <div class="mt-3 divide-y divide-slate-100 text-sm">
+          ${row("Quoted Value", variance?.quotedValue, (value) => formatVarianceMetric(metricName, value))}
+          ${row("Actual Value", variance?.actualValue, (value) => formatVarianceMetric(metricName, value))}
+          ${row("Absolute Variance", variance?.absoluteVariance, (value) => formatVarianceMetric(metricName, value))}
+          ${row("Variance Percent", variance?.variancePercent, formatPercent)}
+        </div>
+      </article>
+    `;
+  }
+
+  function actualRevenueRows(revenue) {
+    const rows = [
+      ["Invoiced Revenue", revenue?.invoicedRevenue],
+      ["Collected Revenue", revenue?.collectedRevenue],
+      ["Refunds", revenue?.refunds],
+      ["Discounts", revenue?.discounts],
+      ["Chargebacks", revenue?.chargebacks],
+      ["Broker Fee", revenue?.brokerFee],
+      ["Net Actual Revenue", revenue?.netActualRevenue],
+      ["Revenue Status", revenue?.revenueStatus, (value) => pill(value)],
+    ];
+    return rows.map(([name, value, formatter]) => row(name, value, formatter || formatCurrency)).join("");
+  }
+
+  function actualStageDetails(stages) {
+    return ["PICKUP", "INTERSTATE", "DELIVERY", "SHARED"].map((stageKey) => {
+      const stage = stages?.[stageKey] || {};
+      const rows = [
+        ["Labor Cost", stage.laborCost],
+        ["Fuel Cost", stage.fuelCost],
+        ["Vehicle Cost", stage.vehicleCost],
+        ["Driver Cost", stage.driverCost],
+        ["Handling Cost", stage.handlingCost],
+        ["Management Cost", stage.managementCost],
+        ["Tolls", stage.tolls],
+        ["Parking", stage.parking],
+        ["Other Cost", stage.otherCost],
+        ["Total Cost", stage.totalCost],
+        ["Source Status", stage.sourceStatus, (value) => pill(value)],
+      ];
+      return `
+        <details class="rounded-lg border border-slate-200 p-4">
+          <summary class="cursor-pointer font-semibold text-slate-800">${escapeHtml(label(stageKey))}</summary>
+          <div class="mt-3 divide-y divide-slate-100 text-sm">
+            ${rows.map(([name, value, formatter]) => row(name, value, formatter || formatCurrency)).join("")}
+          </div>
+        </details>
+      `;
+    }).join("");
+  }
+
+  function actualOrderLevelRows(orderLevel) {
+    return [
+      ["Protection Plan Cost", orderLevel?.protectionPlanCost],
+      ["Storage Cost", orderLevel?.storageCost],
+      ["Access Cost", orderLevel?.accessCost],
+      ["Damage Cost", orderLevel?.damageCost],
+      ["Claim Cost", orderLevel?.claimCost],
+      ["Manual Adjustment", orderLevel?.manualAdjustment],
+      ["Other Cost", orderLevel?.otherCost],
+      ["Total Cost", orderLevel?.totalCost],
+    ].map(([name, value]) => row(name, value, formatCurrency)).join("");
+  }
+
+  function actualReconciliationRows(reconciliation) {
+    const cost = reconciliation?.cost || {};
+    const revenue = reconciliation?.revenue || {};
+    return [
+      ["Cost Reconciliation", cost, [
+        ["Stage Cost Total", cost.stageTotalCost],
+        ["Order-Level Cost", cost.orderLevelTotalCost],
+        ["Actual Total Cost", cost.reportedTotalCost ?? cost.derivedTotalCost],
+        ["Delta", cost.delta],
+      ]],
+      ["Revenue Reconciliation", revenue, [
+        ["Collected Revenue", revenue.collectedRevenue],
+        ["Refunds", revenue.refunds],
+        ["Chargebacks", revenue.chargebacks],
+        ["Broker Fee", revenue.brokerFee],
+        ["Net Actual Revenue", revenue.netActualRevenue],
+        ["Delta", revenue.delta],
+      ]],
+    ].map(([name, values, rows]) => `
+      <article class="rounded-lg border border-slate-200 p-4">
+        <div class="flex items-center justify-between gap-3">
+          <h4 class="font-bold text-slate-800">${escapeHtml(name)}</h4>
+          <span class="text-xs font-semibold ${reconciliationClass(values?.delta)}">${escapeHtml(reconciliationStatus(values?.delta))}</span>
+        </div>
+        <div class="mt-3 divide-y divide-slate-100 text-sm">
+          ${rows.map(([rowName, value]) => row(rowName, value, formatCurrency)).join("")}
+        </div>
+      </article>
+    `).join("");
+  }
+
+  function actualWarningRows(actualRecord, quotedVsActual) {
+    const warnings = [
+      ...(actualRecord?.validationWarnings || []).map((warning) => ({ ...warning, source: "Actual Record" })),
+      ...(quotedVsActual?.validationWarnings || []).map((warning) => ({ ...warning, source: "Quoted vs Actual" })),
+    ];
+    if (!warnings.length) return `<p class="text-sm text-slate-400">No actual financial validation warnings.</p>`;
+    return warnings.map((warning) => `
+      <div class="rounded-lg bg-slate-50 p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-mono text-xs font-semibold text-slate-700">${escapeHtml(warning.code)}</p>
+          ${pill(warning.level || "reporting_only")}
+        </div>
+        <p class="mt-1 text-xs text-slate-500">${escapeHtml(warning.source)}</p>
+        <p class="mt-1 text-sm text-slate-600">${escapeHtml(warning.message || "")}</p>
+        ${warning.stage ? `<p class="mt-1 text-xs text-slate-500">Stage: ${escapeHtml(label(warning.stage))}</p>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function actualMetadataRows(actualRecord) {
+    return [
+      ["Record ID", actualRecord?.recordId],
+      ["Order ID", actualRecord?.orderId],
+      ["Estimate ID", actualRecord?.estimateId],
+      ["Trip ID", actualRecord?.tripId],
+      ["Source", actualRecord?.source],
+      ["Source Record ID", actualRecord?.sourceRecordId],
+      ["Source Version", actualRecord?.sourceVersion],
+      ["Imported At", actualRecord?.importedAt],
+      ["Completed At", actualRecord?.completedAt],
+      ["Currency", actualRecord?.currency],
+      ["Contract Version", actualRecord?.contractVersion],
+    ].filter(([, value]) => !isBlank(value))
+      .map(([name, value]) => row(name, value, (entry) => escapeHtml(entry)))
+      .join("");
+  }
+
+  function renderActualReview(financialOutput, actualFinancialRecord) {
+    const financialReview = buildFinancialReview(financialOutput, actualFinancialRecord);
+    const actualRecord = financialReview.actualFinancialRecord || {};
+    const quotedVsActual = financialReview.quotedVsActual || {};
+    const actualStatus = actualRecord.status || quotedVsActual.status || "NOT_AVAILABLE";
+    const isAvailable = actualStatus !== "NOT_AVAILABLE";
+    const variance = quotedVsActual.variance || {};
+    const totalVariance = variance["totals"] || {};
+    const collectedRevenueUnavailable = isAvailable && actualRecord.revenue?.collectedRevenue === null;
+    const reconciliation = quotedVsActual.reconciliation || actualRecord.reconciliation || {};
+    const reconciliationHasError = [reconciliation.cost?.delta, reconciliation.revenue?.delta]
+      .some((delta) => Math.abs(number(delta)) > tolerance);
+    const warnings = [
+      ...(actualRecord.validationWarnings || []),
+      ...(quotedVsActual.validationWarnings || []),
+    ];
+    const hasActionableWarnings = warnings.some((warning) => ["warning", "critical"].includes(warning.level || "reporting_only"));
+
+    return {
+      financialReview,
+      actualStatus,
+      actualStatusBanner: actualStatusBanner(actualStatus),
+      actualsMessage: actualStatus === "NOT_AVAILABLE" ? actualStatusMessage(actualStatus) : "",
+      actualRows: actualStatus === "NOT_AVAILABLE" ? `<!-- ${dash} -->` : "",
+      actualReviewVisible: isAvailable,
+      actualInvalid: actualStatus === "INVALID",
+      totalComparisonCards: [
+        ["Total Cost", totalVariance.totalCost],
+        ["Net Revenue", totalVariance.netRevenue],
+        ["Gross Profit", totalVariance.grossProfit],
+        ["Gross Margin", totalVariance.grossMargin, "Gross Margin"],
+      ].map(([name, value, metricName]) => totalVarianceCard(name, value, metricName || name)).join(""),
+      stageComparisonRows: [
+        ["Pickup", variance.stages?.pickupCost],
+        ["Interstate", variance.stages?.interstateCost],
+        ["Delivery", variance.stages?.deliveryCost],
+        ["Shared", variance.stages?.sharedCost],
+      ].map(([name, value]) => varianceTableRow(name, value)).join(""),
+      actualRevenueRows: actualRevenueRows(actualRecord.revenue),
+      collectedRevenueNotice: collectedRevenueUnavailable
+        ? "Collected revenue is unavailable. Actual gross profit and gross margin cannot be calculated."
+        : "",
+      actualStageDetails: actualStageDetails(actualRecord.stages),
+      actualOrderLevelRows: actualOrderLevelRows(actualRecord.orderLevel),
+      actualReconciliationRows: actualReconciliationRows(reconciliation),
+      actualWarningsRows: actualWarningRows(actualRecord, quotedVsActual),
+      actualMetadataRows: actualMetadataRows(actualRecord),
+      actualReconciliationOpen: actualStatus === "INVALID" || reconciliationHasError,
+      actualWarningsOpen: actualStatus === "INVALID" || hasActionableWarnings,
+      actualMetadataOpen: false,
+    };
+  }
+
+  function renderFinancialSections(financialOutput, actualFinancialRecord = null) {
     if (!financialOutput) {
       return {
         unavailable: true,
@@ -262,8 +520,7 @@
     const routeV2 = routePair?.routeEconomicsV2 || {};
     const shadow = routePair?.shadowComparison || {};
     const reconciliation = financialOutput.reconciliation || {};
-    const actuals = financialOutput.actuals || {};
-    const variance = financialOutput.variance || {};
+    const actualReview = renderActualReview(financialOutput, actualFinancialRecord);
 
     const priceStoryline = [
       ["Operational Cost", buySide.directOperationalCost, "+"],
@@ -479,19 +736,6 @@
       `;
     }).join("");
 
-    const actualsMessage = actuals.status === "NOT_AVAILABLE"
-      ? "Actual completed-trip data is not available.\n\nActual vs Quoted analysis will appear after actual financial data is attached."
-      : `Actual status: ${label(actuals.status)}`;
-    const actualRows = actuals.status === "NOT_AVAILABLE" ? `<!-- ${dash} -->` : [
-      ["Actual Pickup Cost", actuals.pickupCost],
-      ["Actual Interstate Cost", actuals.interstateCost],
-      ["Actual Delivery Cost", actuals.deliveryCost],
-      ["Actual Revenue", actuals.revenue],
-      ["Variance Pickup Cost", variance.pickupCost],
-      ["Variance Interstate Cost", variance.interstateCost],
-      ["Variance Delivery Cost", variance.deliveryCost],
-      ["Variance Gross Margin", variance.grossMarginPercent, formatPercent],
-    ].map(([name, value, formatter]) => card(name, value, formatter || formatCurrency)).join("");
     const reconciliationHasError = [reconciliation.cost?.delta, reconciliation.revenue?.delta, reconciliation.brokerFee?.delta]
       .some((delta) => Math.abs(number(delta)) > tolerance);
     const validationHasActionableWarnings = (financialOutput.validationWarnings || [])
@@ -520,8 +764,7 @@
         : "",
       reconciliationRows,
       warningGroups,
-      actualsMessage,
-      actualRows,
+      ...actualReview,
       reconciliationHasError,
       validationHasActionableWarnings,
       hasPartialLabor: Object.values(stages).some((stage) => stage?.laborTimeStatus === "PARTIAL_HANDLING_ONLY"),
@@ -621,6 +864,7 @@
           quote: draft,
           result: window.PricingCalculator.calculateQuote(draft),
           estimateId: draft.estimateId,
+          actualFinancialRecord: draft.actualFinancialRecord || null,
         };
       }
     }
@@ -639,6 +883,7 @@
         quote: snapshot.quote,
         result,
         estimateId: snapshot.estimateId || snapshot.quote.estimateId,
+        actualFinancialRecord: snapshot.actualFinancialRecord || snapshot.result.actualFinancialRecord || null,
       };
     }
 
@@ -650,12 +895,13 @@
       quote: draft,
       result: window.PricingCalculator.calculateQuote(draft),
       estimateId: draft.estimateId,
+      actualFinancialRecord: draft.actualFinancialRecord || null,
     };
   }
 
-  function renderBreakdown({ source, sourceType, recordId, quote, result, estimateId }) {
+  function renderBreakdown({ source, sourceType, recordId, quote, result, estimateId, actualFinancialRecord }) {
     const financialOutput = getFinancialOutput(result);
-    const sections = renderFinancialSections(financialOutput);
+    const sections = renderFinancialSections(financialOutput, actualFinancialRecord);
 
     byId("bdSourceType").value = sourceType || "estimate";
     const selectedRecordId = populateRecordSelect(sourceType || "estimate", recordId);
@@ -699,12 +945,30 @@
     byId("bdReconciliationDetails").open = Boolean(sections.reconciliationHasError);
     setHtml("bdValidationWarnings", sections.warningGroups);
     byId("bdValidationDetails").open = Boolean(sections.validationHasActionableWarnings);
+    setHtml("bdActualsStatusBanner", sections.actualStatusBanner);
     setText("bdActualsMessage", sections.actualsMessage);
     setHtml("bdActualsRows", sections.actualRows);
+    byId("bdActualsReview").classList.toggle("hidden", !sections.actualReviewVisible);
+    byId("bdActualsInvalidNotice").classList.toggle("hidden", !sections.actualInvalid);
+    setHtml("bdActualTotalComparison", sections.totalComparisonCards);
+    setHtml("bdActualStageComparisonRows", sections.stageComparisonRows);
+    setHtml("bdActualRevenueRows", sections.actualRevenueRows);
+    setText("bdActualCollectedRevenueNotice", sections.collectedRevenueNotice);
+    byId("bdActualCollectedRevenueNotice").classList.toggle("hidden", !sections.collectedRevenueNotice);
+    setHtml("bdActualStageDetails", sections.actualStageDetails);
+    setHtml("bdActualOrderLevelRows", sections.actualOrderLevelRows);
+    setHtml("bdActualReconciliationRows", sections.actualReconciliationRows);
+    byId("bdActualReconciliationDetails").open = Boolean(sections.actualReconciliationOpen);
+    setHtml("bdActualWarnings", sections.actualWarningsRows);
+    byId("bdActualWarningsDetails").open = Boolean(sections.actualWarningsOpen);
+    setHtml("bdActualMetadataRows", sections.actualMetadataRows || `<p class="text-sm text-slate-400">No actual record metadata available.</p>`);
+    byId("bdActualMetadataDetails").open = Boolean(sections.actualMetadataOpen);
     setText("bdPayload", sections.payload);
 
     byId("breakdownEstimateLink").onclick = () => {
-      window.CalculatorStorage.saveEstimateSnapshot(buildSnapshot(quote, result));
+      const snapshot = buildSnapshot(quote, result);
+      if (actualFinancialRecord) snapshot.actualFinancialRecord = cloneData(actualFinancialRecord);
+      window.CalculatorStorage.saveEstimateSnapshot(snapshot);
     };
 
     if (window.lucide) lucide.createIcons();
@@ -720,6 +984,7 @@
     formatHours,
     formatLabel: label,
     getFinancialOutput,
+    buildFinancialReview,
   };
 
   document.addEventListener("DOMContentLoaded", () => {

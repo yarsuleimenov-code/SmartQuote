@@ -156,8 +156,8 @@ assert(sections.orderLevelRows.includes("Protection Plan"), "Protection Plan mus
 assert(sections.orderLevelRows.includes("Storage"), "Storage must remain order-level in audit.");
 assert(sections.orderLevelRows.includes("Access Fees"), "Access fees must remain order-level in audit.");
 
-assert(sections.actualRows.includes("—"), "Null actuals and variance values must render as dashes.");
-assert(sections.actualsMessage.includes("Actual completed-trip data is not available"), "Missing actual data message should be visible.");
+assert(sections.actualRows.includes(context.window.CostBreakdownV3.formatCurrency(null)), "Null actuals and variance values must render as dashes.");
+assert(sections.actualsMessage.includes("Actual completed-trip financial data is not available"), "Missing actual data message should be visible.");
 assert(!sections.actualRows.includes("rounded-lg"), "NOT_AVAILABLE actual state should not render empty metric cards.");
 assert(sections.actualsMessage.includes("Actual vs Quoted analysis will appear after actual financial data is attached"), "Compact Actual vs Quoted placeholder should be visible.");
 assert(sections.hasPartialLabor, "Partial labor status should be detected.");

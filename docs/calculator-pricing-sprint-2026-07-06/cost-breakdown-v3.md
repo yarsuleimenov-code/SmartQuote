@@ -354,15 +354,62 @@ Small non-zero deltas are still displayed.
 
 ## Actual vs Quoted
 
-This release only prepares the extension point.
+The page now renders the Actual vs Quoted Financial Review UI from the existing contract adapter:
 
-When actual data is missing, the UI shows:
+```text
+CalculationContract.buildFinancialReview(financialOutput, rawActualRecord)
+```
+
+Actual records are read in this order:
+
+```text
+snapshot.actualFinancialRecord
+snapshot.result.actualFinancialRecord
+draft.actualFinancialRecord
+null
+```
+
+The UI keeps quoted and actual data separate. It does not mutate `calculationContract.financialOutput` or the raw actual record.
+
+Supported statuses:
+
+```text
+NOT_AVAILABLE
+PARTIAL
+COMPLETE
+INVALID
+```
+
+When actual data is missing, the UI shows the compact state:
 
 ```text
 Actual completed-trip financial data is not available.
 Actual vs Quoted analysis will appear after actual financial data is attached.
 ```
 
-The placeholder does not show empty metric cards.
+The missing-data state does not show empty metric cards.
 
-The full Actual vs Quoted UI is intentionally out of scope for this visual architecture pass.
+When actual data exists, the section displays:
+
+```text
+Status Banner
+Total Financial Comparison
+Stage Cost Comparison
+Actual Revenue
+Actual Stage Details
+Actual Order-Level Costs
+Actual Cost and Revenue Reconciliation
+Actual Validation Warnings
+Actual Financial Record Metadata
+```
+
+Variance values, actual totals, gross profit, gross margin, reconciliation, and favorable/unfavorable statuses are supplied by the contract. The UI formats and displays them only.
+
+Collected revenue is displayed separately from invoiced revenue. If collected revenue is unavailable, the UI shows:
+
+```text
+Collected revenue is unavailable.
+Actual gross profit and gross margin cannot be calculated.
+```
+
+Invalid actual data opens reconciliation and warnings by default and is marked as audit-only, not decision-ready.
