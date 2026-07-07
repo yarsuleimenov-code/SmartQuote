@@ -465,6 +465,36 @@
     };
   }
 
+  function routePairFinancialOutput(result) {
+    const audit = result?.routeEconomicsAudit || null;
+    const active = result?.routeEconomics || null;
+    const candidate = audit?.candidateRouteEconomics || audit?.routeEconomicsV1 || null;
+    const v2 = audit?.routeEconomicsV2 || null;
+    const primary = active || candidate || v2;
+    if (!primary) return null;
+    return {
+      ...clone(primary || {}),
+      activationMode: audit?.activationMode || result?.totals?.routeEconomicsActivationMode || null,
+      active: clone(active),
+      candidate: clone(candidate),
+      routeEconomicsV1: clone(audit?.routeEconomicsV1 || candidate),
+      routeEconomicsV2: clone(v2),
+      shadowComparison: audit ? {
+        activationMode: audit.activationMode,
+        currentFormulaVersion: audit.currentFormulaVersion,
+        candidateFormulaVersion: audit.candidateFormulaVersion,
+        productionPrice: money(audit.currentPrice),
+        currentPrice: money(audit.currentPrice),
+        routeEconomicsV1Price: money(audit.routeEconomicsV1Price ?? audit.candidatePrice),
+        routeEconomicsV2Price: money(audit.routeEconomicsV2Price),
+        v1Delta: money(audit.v1Delta ?? audit.priceDelta),
+        v1DeltaPercent: audit.v1DeltaPercent ?? audit.priceDeltaPercent ?? null,
+        v2Delta: money(audit.v2Delta),
+        v2DeltaPercent: audit.v2DeltaPercent ?? null,
+      } : null,
+    };
+  }
+
   function actualsPlaceholder() {
     return {
       status: "NOT_AVAILABLE",
@@ -650,7 +680,7 @@
         revenue: money(orderLevelRevenue),
         components: orderLevelComponents,
       },
-      routePair: clone(result?.routeEconomics || result?.routeEconomicsAudit?.candidateRouteEconomics || null),
+      routePair: routePairFinancialOutput(result),
       brokerFee: {
         brokerFeeBase: money(brokerFeeBase),
         brokerGrossedServicePrice: money(brokerGrossedServicePrice),
