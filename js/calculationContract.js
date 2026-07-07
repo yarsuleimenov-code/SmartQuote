@@ -520,6 +520,348 @@
     };
   }
 
+  function nullableNumber(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function warning(code, level = "warning", details = {}) {
+    return { code, level, ...details };
+  }
+
+  function sumNullable(values) {
+    const available = values.filter((value) => value !== null && value !== undefined);
+    if (!available.length) return null;
+    return money(available.reduce((sum, value) => sum + number(value), 0));
+  }
+
+  function actualStage(rawStage = {}, required = false) {
+    const costFields = [
+      "operationalCost",
+      "laborCost",
+      "fuelCost",
+      "vehicleCost",
+      "driverCost",
+      "handlingCost",
+      "managementCost",
+      "tolls",
+      "parking",
+      "otherCost",
+    ];
+    const normalized = {};
+    const warnings = [];
+    costFields.forEach((field) => {
+      const value = nullableNumber(rawStage?.[field]);
+      normalized[field] = value === null ? null : money(value);
+      if (value !== null && value < 0) {
+        warnings.push(warning("NEGATIVE_ACTUAL_COST", "critical", { field }));
+      }
+    });
+
+    const explicitTotal = nullableNumber(rawStage?.totalCost);
+    if (explicitTotal !== null && explicitTotal < 0) {
+      warnings.push(warning("NEGATIVE_ACTUAL_COST", "critical", { field: "totalCost" }));
+    }
+    const componentTotal = sumNullable(costFields.map((field) => normalized[field]));
+    const totalCost = explicitTotal === null ? componentTotal : money(explicitTotal);
+    const complete = totalCost !== null && (!required || ["laborCost", "fuelCost", "vehicleCost", "driverCost"].some((field) => normalized[field] !== null));
+
+    return {
+      stage: {
+        ...normalized,
+        totalCost,
+        sourceStatus: complete ? "COMPLETE" : (totalCost === null ? "NOT_AVAILABLE" : "PARTIAL"),
+      },
+      warnings,
+    };
+  }
+
+  function actualOrderLevel(rawOrderLevel = {}) {
+    const fields = [
+      "protectionPlanCost",
+      "storageCost",
+      "accessCost",
+      "damageCost",
+      "claimCost",
+      "manualAdjustment",
+      "otherCost",
+    ];
+    const normalized = {};
+    const warnings = [];
+    fields.forEach((field) => {
+      const value = nullableNumber(rawOrderLevel?.[field]);
+      normalized[field] = value === null ? null : money(value);
+      if (value !== null && value < 0) {
+        warnings.push(warning("NEGATIVE_ACTUAL_COST", "critical", { field }));
+      }
+    });
+    const explicitTotal = nullableNumber(rawOrderLevel?.totalCost);
+    if (explicitTotal !== null && explicitTotal < 0) {
+      warnings.push(warning("NEGATIVE_ACTUAL_COST", "critical", { field: "orderLevel.totalCost" }));
+    }
+    return {
+      orderLevel: {
+        ...normalized,
+        totalCost: explicitTotal === null ? sumNullable(fields.map((field) => normalized[field])) : money(explicitTotal),
+      },
+      warnings,
+    };
+  }
+
+  function actualRevenue(rawRevenue = {}) {
+    const fields = ["invoicedRevenue", "collectedRevenue", "refunds", "discounts", "chargebacks", "brokerFee", "netActualRevenue"];
+    const normalized = {};
+    const warnings = [];
+    fields.forEach((field) => {
+      const value = nullableNumber(rawRevenue?.[field]);
+      normalized[field] = value === null ? null : money(value);
+      if (value !== null && value < 0) {
+        warnings.push(warning("ACTUAL_REVENUE_RECONCILIATION_FAILURE", "critical", { field }));
+      }
+    });
+    const calculatedNetRevenue = normalized.collectedRevenue === null
+      ? null
+      : money(normalized.collectedRevenue - number(normalized.refunds) - number(normalized.chargebacks) - number(normalized.brokerFee));
+    if (normalized.netActualRevenue === null) normalized.netActualRevenue = calculatedNetRevenue;
+    const revenueStatus = normalized.collectedRevenue === null ? "NOT_AVAILABLE" : "COMPLETE";
+    if (revenueStatus === "NOT_AVAILABLE") {
+      warnings.push(warning("ACTUAL_REVENUE_NOT_COLLECTED", "warning"));
+    }
+    return {
+      revenue: {
+        ...normalized,
+        calculatedNetRevenue,
+        revenueStatus,
+      },
+      warnings,
+    };
+  }
+
+  function normalizeActualFinancialRecord(rawActualRecord) {
+    if (!rawActualRecord) {
+      return {
+        contractVersion: "actual-financial-record-v1",
+        status: "NOT_AVAILABLE",
+        stages: null,
+        orderLevel: null,
+        revenue: null,
+        validationWarnings: [],
+      };
+    }
+
+    const validationWarnings = [];
+    const stageInputs = rawActualRecord.stages || {};
+    const stages = {};
+    ["PICKUP", "INTERSTATE", "DELIVERY", "SHARED"].forEach((stageKey) => {
+      const { stage, warnings } = actualStage(stageInputs[stageKey] || stageInputs[stageKey.toLowerCase()] || {}, stageKey !== "SHARED");
+      stages[stageKey] = stage;
+      validationWarnings.push(...warnings.map((entry) => ({ ...entry, stage: stageKey })));
+    });
+    const orderLevelResult = actualOrderLevel(rawActualRecord.orderLevel || {});
+    const revenueResult = actualRevenue(rawActualRecord.revenue || {});
+    validationWarnings.push(...orderLevelResult.warnings, ...revenueResult.warnings);
+
+    const currency = String(rawActualRecord.currency || "USD").toUpperCase();
+    if (!rawActualRecord.tripId) validationWarnings.push(warning("MISSING_TRIP_ID", "warning"));
+    if (!rawActualRecord.completedAt) validationWarnings.push(warning("MISSING_COMPLETION_DATE", "warning"));
+
+    const requiredStageMissing = ["PICKUP", "INTERSTATE", "DELIVERY"].some((stageKey) => stages[stageKey].sourceStatus !== "COMPLETE");
+    if (requiredStageMissing) {
+      validationWarnings.push(warning("ACTUAL_STAGE_DATA_PARTIAL", "warning"));
+    }
+
+    const stageTotalCost = sumNullable(Object.values(stages).map((stage) => stage.totalCost));
+    const orderLevelTotalCost = orderLevelResult.orderLevel.totalCost;
+    const derivedTotalCost = sumNullable([stageTotalCost, orderLevelTotalCost]);
+    const reportedTotalCost = nullableNumber(rawActualRecord.totalCost ?? rawActualRecord.actualTotalCost);
+    const costReconciliationDelta = reportedTotalCost === null || derivedTotalCost === null
+      ? null
+      : money(reportedTotalCost - derivedTotalCost);
+    if (costReconciliationDelta !== null && Math.abs(costReconciliationDelta) > 0.01) {
+      validationWarnings.push(warning("ACTUAL_COST_RECONCILIATION_FAILURE", "critical", { delta: costReconciliationDelta }));
+    }
+
+    const netRevenue = revenueResult.revenue.netActualRevenue;
+    const calculatedNetRevenue = revenueResult.revenue.calculatedNetRevenue;
+    const revenueReconciliationDelta = netRevenue === null || calculatedNetRevenue === null
+      ? null
+      : money(netRevenue - calculatedNetRevenue);
+    if (revenueReconciliationDelta !== null && Math.abs(revenueReconciliationDelta) > 0.01) {
+      validationWarnings.push(warning("ACTUAL_REVENUE_RECONCILIATION_FAILURE", "critical", { delta: revenueReconciliationDelta }));
+    }
+
+    let status = "COMPLETE";
+    if (validationWarnings.some((entry) => entry.level === "critical")) status = "INVALID";
+    else if (requiredStageMissing || revenueResult.revenue.revenueStatus !== "COMPLETE") status = "PARTIAL";
+
+    return {
+      contractVersion: "actual-financial-record-v1",
+      recordId: rawActualRecord.recordId || null,
+      orderId: rawActualRecord.orderId || null,
+      estimateId: rawActualRecord.estimateId || null,
+      tripId: rawActualRecord.tripId || null,
+      source: rawActualRecord.source || "CONTROLLED_FIXTURE",
+      sourceRecordId: rawActualRecord.sourceRecordId || null,
+      sourceVersion: rawActualRecord.sourceVersion || null,
+      importedAt: rawActualRecord.importedAt || new Date().toISOString(),
+      completedAt: rawActualRecord.completedAt || null,
+      currency,
+      status,
+      stages,
+      orderLevel: orderLevelResult.orderLevel,
+      revenue: revenueResult.revenue,
+      totalCost: derivedTotalCost,
+      reportedTotalCost: reportedTotalCost === null ? null : money(reportedTotalCost),
+      reconciliation: {
+        cost: {
+          stageTotalCost,
+          orderLevelTotalCost,
+          derivedTotalCost,
+          reportedTotalCost: reportedTotalCost === null ? null : money(reportedTotalCost),
+          delta: costReconciliationDelta,
+        },
+        revenue: {
+          collectedRevenue: revenueResult.revenue.collectedRevenue,
+          refunds: revenueResult.revenue.refunds,
+          chargebacks: revenueResult.revenue.chargebacks,
+          brokerFee: revenueResult.revenue.brokerFee,
+          calculatedNetRevenue,
+          netActualRevenue: netRevenue,
+          delta: revenueReconciliationDelta,
+        },
+      },
+      validationWarnings,
+    };
+  }
+
+  function varianceRow(quotedValue, actualValue, favorableDirection, tolerance = 1) {
+    if (quotedValue === null || quotedValue === undefined || actualValue === null || actualValue === undefined) {
+      return {
+        quotedValue: quotedValue ?? null,
+        actualValue: actualValue ?? null,
+        absoluteVariance: null,
+        variancePercent: null,
+        status: "NOT_AVAILABLE",
+      };
+    }
+    const absoluteVariance = money(number(actualValue) - number(quotedValue));
+    const variancePercent = number(quotedValue) === 0 ? null : absoluteVariance / Math.abs(number(quotedValue));
+    let status = "ON_TARGET";
+    if (Math.abs(absoluteVariance) > tolerance) {
+      const favorable = favorableDirection === "higher"
+        ? absoluteVariance > 0
+        : absoluteVariance < 0;
+      status = favorable ? "FAVORABLE" : "UNFAVORABLE";
+    }
+    return {
+      quotedValue: money(quotedValue),
+      actualValue: money(actualValue),
+      absoluteVariance,
+      variancePercent,
+      status,
+    };
+  }
+
+  function buildQuotedVsActualVariance(financialOutputContract, actualFinancialRecord, options = {}) {
+    const quoted = clone(financialOutputContract);
+    const actual = actualFinancialRecord?.contractVersion === "actual-financial-record-v1"
+      ? clone(actualFinancialRecord)
+      : normalizeActualFinancialRecord(actualFinancialRecord);
+    const validationWarnings = [...(actual.validationWarnings || [])];
+    if (!financialOutputContract) {
+      validationWarnings.push(warning("QUOTED_ACTUAL_VERSION_MISMATCH", "critical", { message: "Quoted Financial Output Contract is unavailable." }));
+    }
+    const quotedCurrency = financialOutputContract?.currency || "USD";
+    if (actual.currency && actual.currency !== quotedCurrency) {
+      validationWarnings.push(warning("ACTUAL_CURRENCY_MISMATCH", "critical", { quotedCurrency, actualCurrency: actual.currency }));
+      actual.status = "INVALID";
+    }
+    if (actual.estimateId && financialOutputContract?.estimateId && actual.estimateId !== financialOutputContract.estimateId) {
+      validationWarnings.push(warning("ACTUAL_IDENTIFIER_MISMATCH", "critical", { actualEstimateId: actual.estimateId, quotedEstimateId: financialOutputContract.estimateId }));
+      actual.status = "INVALID";
+    }
+    if (!actualFinancialRecord) {
+      return {
+        status: "NOT_AVAILABLE",
+        quoted: quoted ? {
+          totalCost: quoted.order?.buySide?.directOperationalCost ?? null,
+          netRevenue: quoted.brokerFee?.netOrderRevenueAfterBrokerFee ?? null,
+          grossProfit: quoted.order?.profitability?.grossProfitAmount ?? null,
+          grossMargin: quoted.order?.profitability?.grossMarginPercent ?? null,
+        } : null,
+        actual,
+        variance: null,
+        reconciliation: null,
+        validationWarnings,
+      };
+    }
+
+    const monetaryTolerance = number(options.monetaryTolerance, 1);
+    const quotedOperationalCost = financialOutputContract?.order?.buySide?.directOperationalCost ?? null;
+    const quotedTotalCost = sumNullable([quotedOperationalCost, financialOutputContract?.orderLevel?.operationalCost]);
+    const actualTotalCost = actual.totalCost;
+    const actualNetRevenue = actual.revenue?.netActualRevenue ?? null;
+    const actualGrossProfit = actualNetRevenue === null || actualTotalCost === null
+      ? null
+      : money(actualNetRevenue - actualTotalCost);
+    const actualGrossMargin = actualNetRevenue === null || actualNetRevenue === 0 || actualGrossProfit === null
+      ? null
+      : actualGrossProfit / actualNetRevenue;
+    const quotedGrossMargin = financialOutputContract?.order?.profitability?.grossMarginPercent ?? null;
+
+    const variance = {
+      stages: {
+        pickupCost: varianceRow(financialOutputContract?.stages?.PICKUP?.operationalCost, actual.stages?.PICKUP?.totalCost, "lower", monetaryTolerance),
+        interstateCost: varianceRow(financialOutputContract?.stages?.INTERSTATE?.operationalCost, actual.stages?.INTERSTATE?.totalCost, "lower", monetaryTolerance),
+        deliveryCost: varianceRow(financialOutputContract?.stages?.DELIVERY?.operationalCost, actual.stages?.DELIVERY?.totalCost, "lower", monetaryTolerance),
+        sharedCost: varianceRow(financialOutputContract?.stages?.SHARED?.operationalCost, actual.stages?.SHARED?.totalCost, "lower", monetaryTolerance),
+      },
+      orderLevel: {
+        totalCost: varianceRow(financialOutputContract?.orderLevel?.operationalCost, actual.orderLevel?.totalCost, "lower", monetaryTolerance),
+        damageCost: varianceRow(financialOutputContract?.orderLevel?.components?.damageReserve?.amount, actual.orderLevel?.damageCost, "lower", monetaryTolerance),
+        storageCost: varianceRow(financialOutputContract?.orderLevel?.components?.storage?.amount, actual.orderLevel?.storageCost, "lower", monetaryTolerance),
+        accessCost: varianceRow(financialOutputContract?.orderLevel?.components?.accessFees?.amount, actual.orderLevel?.accessCost, "lower", monetaryTolerance),
+      },
+      totals: {
+        operationalCost: varianceRow(quotedOperationalCost, actualTotalCost, "lower", monetaryTolerance),
+        totalCost: varianceRow(quotedTotalCost, actualTotalCost, "lower", monetaryTolerance),
+        netRevenue: varianceRow(financialOutputContract?.brokerFee?.netOrderRevenueAfterBrokerFee, actualNetRevenue, "higher", monetaryTolerance),
+        grossProfit: varianceRow(financialOutputContract?.order?.profitability?.grossProfitAmount, actualGrossProfit, "higher", monetaryTolerance),
+        grossMargin: varianceRow(quotedGrossMargin, actualGrossMargin, "higher", number(options.percentageTolerance, 0.005)),
+      },
+    };
+
+    return {
+      status: actual.status,
+      quoted: {
+        totalCost: quotedTotalCost,
+        operationalCost: quotedOperationalCost,
+        netRevenue: financialOutputContract?.brokerFee?.netOrderRevenueAfterBrokerFee ?? null,
+        grossProfit: financialOutputContract?.order?.profitability?.grossProfitAmount ?? null,
+        grossMargin: quotedGrossMargin,
+      },
+      actual: {
+        totalCost: actualTotalCost,
+        netRevenue: actualNetRevenue,
+        grossProfit: actualGrossProfit,
+        grossMargin: actualGrossMargin,
+      },
+      variance,
+      reconciliation: clone(actual.reconciliation),
+      validationWarnings,
+    };
+  }
+
+  function buildFinancialReview(financialOutputContract, rawActualRecord) {
+    const actualFinancialRecord = normalizeActualFinancialRecord(rawActualRecord);
+    return {
+      quotedFinancialOutput: clone(financialOutputContract),
+      actualFinancialRecord,
+      quotedVsActual: buildQuotedVsActualVariance(financialOutputContract, actualFinancialRecord),
+    };
+  }
+
   function financialOutput(result, variablesSnapshot) {
     const totals = result?.totals || {};
     const stages = result?.stageBreakdown || {};
@@ -908,6 +1250,9 @@
     capacityVehicleFit,
     financialFloorStatus,
     financialOutput,
+    normalizeActualFinancialRecord,
+    buildQuotedVsActualVariance,
+    buildFinancialReview,
     referenceVersions,
     traceRows,
     finalize,
