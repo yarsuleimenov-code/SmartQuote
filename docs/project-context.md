@@ -49,7 +49,9 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - `js/calculationContract.js` provides the versioned Formula Sprint input/output boundary and normalized Formula ID trace while preserving the UAT-approved calculation outputs.
 - The next masterdata sprint keeps two operational screens: Variables for concise active parameter control and References for business lookup tables. A separate System Registry is not planned because it has no current broker or operations value.
 - Operational masterdata mapping is generated from the normalized registries in `js/operationalMasterdata.js` and `docs/operational-masterdata-mapping.csv`. Variables exposes 53 business-owned values, including primary labor/time and access inputs, while retaining all 116 records for Formula Trace; References exposes all 40 records in six operational groups, including Fuel Prices.
-- Cost Breakdown v2 is the current admin/CFO explanation screen. It uses a Price Storyline, visual price composition, reconciliation, collapsible route-stage details, operational analysis, human-readable Formula Trace, and hidden Developer Payload.
+- Cost Breakdown v3 is the current admin/CFO explanation screen. It uses Financial Output Contract v3 only; legacy `totals.*`, `stageBreakdown.*`, and Route Economics audit fields must not be used for financial reconstruction when contract fields exist.
+- Cost Breakdown v3 includes Price Storyline, Price Composition, Financial Health, Stage Economics, Actual vs Quoted Financial Review, and Financial Audit.
+- Actual Financial Contract v1 and Quoted vs Actual variance are implemented. Actual Trip Input Form, actual record persistence workflow, and external actual-data integrations are not implemented.
 - Lifecycle Map is a modern architecture reference for Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed.
 - Vehicle depreciation / amortization is visible as audit/reference data only and does not affect AS-IS pricing.
 
@@ -94,12 +96,33 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - Excluded and Review ZIPs surface warnings in Quote Draft but do not block estimate generation.
 - ZIP coverage status does not change pricing formulas.
 
+## Current Financial Review Status
+
+- Production pricing status: `ACTIVE`.
+- Route Economics v1 status: `SHADOW COMPARISON`.
+- Route Economics v2 status: `SHADOW COMPARISON`.
+- Financial Output Contract v3 status: `IMPLEMENTED`.
+- Cost Breakdown v3 status: `IMPLEMENTED`.
+- Actual Financial Contract status: `IMPLEMENTED`.
+- Quoted vs Actual Variance status: `IMPLEMENTED`.
+- Actual Financial Review UI status: `IMPLEMENTED`; browser QA passed.
+- Actual-data source for the next implementation slice should be Form Inputs, Variables, and References. External database, Kommo, Spoke, CRM, TMS, and Google Sheets integrations are not required for the current actual-data MVP.
+
+Confirmed control values:
+
+```text
+Production price: 1470
+Route Economics v1: 1720
+Route Economics v2: 1580
+routeEconomicsActivationMode: SHADOW
+```
+
 ## Next Business Handoff Priorities
 
-1. Treat current committed HEAD `c2a4ee9 Sync docs and fix responsive shell layout` as the committed recovery checkpoint.
-2. Resolve documentation/test drift before creating a new restoration checkpoint.
-3. Run the Sales Workflow QA Pack across Quick Quote, Full Quote, Drafts, Estimates, Cost Breakdown, Estimate Document, and responsive navigation.
-4. Fix only P0/P1 workflow or customer-safety issues that do not change `js/calculator.js`, pricing formulas, calculation outputs, or storage contracts.
+1. Treat current committed HEAD `bae823023d0c5f526dc2749d20ef0ba7c851e2e9` as the current project checkpoint.
+2. Keep Route Economics in `SHADOW` until Product Owner approval.
+3. Do not implement Actual Trip Input Form, actual record persistence, external actual-data integrations, branch accounting, or payroll use without a separate approved task.
+4. Fix only P0/P1 workflow or customer-safety issues that do not change pricing formulas unless a separate price-impact task is approved.
 5. If Formula Sprint starts later, select exactly one Formula ID block, define UAT cases, bump formulaVersion for price-impact changes, and avoid unrelated UI changes.
 6. Keep broad governed editing, benchmark preview, backend migration, ZIP price activation, and Save Variables deferred until separate approval.
 
@@ -119,6 +142,11 @@ The implementation order from the June 19 Calculator meeting is documented in:
 ## Documentation Map
 
 - `docs/current-handoff.md` is the compact current implementation handoff for future sessions.
+- `docs/current-state.md` is the current source of truth for implemented components, domains, active pricing mode, and limitations.
+- `docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md` documents the implemented financial output contract.
+- `docs/calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md` documents the implemented Cost Breakdown v3 UI.
+- `docs/calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md` documents the implemented actual financial overlay contract.
+- `docs/calculator-pricing-sprint-2026-07-06/actual-financial-review-ui-v1.md` documents the implemented Actual vs Quoted UI.
 - `docs/implementation-plan.md` defines the phased delivery path.
 - `docs/broker-product-pipeline.md` defines near-term business priorities.
 - `docs/pricing-engine-flow.md` documents calculation flow and variable ownership.

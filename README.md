@@ -15,7 +15,10 @@ Current implemented baseline:
 - working broker quote flow from Quick Quote / Full Quote to Estimate Document;
 - local JavaScript pricing calculation aligned with accepted business test cases;
 - multiple local drafts and generated estimate snapshots;
-- Cost Breakdown v2 with Price Storyline, price composition reconciliation, route-stage details, operational analysis, and human-readable Formula Trace;
+- Financial Output Contract v3 as the canonical financial UI/audit source;
+- Cost Breakdown v3 with Price Storyline, Price Composition, Financial Health, Stage Economics, Actual vs Quoted Financial Review, and Financial Audit;
+- Actual Financial Contract and Quoted vs Actual variance contract;
+- Actual Financial Review UI with browser QA passed;
 - Lifecycle Map redesigned as a Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed architecture reference;
 - Pricing Admin Google Sheets layer for audit / backup experiments;
 - runtime-driven Variables screen with Save Variables intentionally disabled;
@@ -26,26 +29,32 @@ Current implemented baseline:
 Current checkpoint:
 
 ```text
-main -> c2a4ee9 Sync docs and fix responsive shell layout
+main -> bae823023d0c5f526dc2749d20ef0ba7c851e2e9
 ```
 
 Active formula version:
 
 - AS-IS local calculator baseline remains the executable pricing source.
-- `formula-sprint-fvp-v1` is active in test mode for `TBE-FEE-002` Full Value Protection.
+- Production pricing is active for customer price.
+- Route Economics v1 and v2 are `SHADOW COMPARISON` only.
+- Confirmed control values: Production `1470`, Route Economics v1 `1720`, Route Economics v2 `1580`, `routeEconomicsActivationMode = SHADOW`.
 - Other TO-BE formula outputs remain audit-only until a single Formula ID block is approved, implemented, and UAT-tested.
 
-Recommended next step:
+Current limitations:
 
-1. Run the Sales Workflow QA Pack for the broker path: Quick Quote -> Full Quote -> Draft -> Estimate -> Cost Breakdown -> Estimate Document.
-2. Fix only P0/P1 workflow or customer-safety issues that do not change pricing formulas.
-3. Start Formula Sprint only after a separate explicit Formula ID block approval.
+- Actual Trip Input Form is not implemented.
+- Mapping actual form inputs into `actualFinancialRecord` is not implemented.
+- Actual record persistence workflow is not implemented.
+- External actual-data integrations are not implemented.
+- Product Owner-approved stage revenue allocation, Route Economics activation, branch accounting, and payroll use are not implemented.
 
-Current recovery note:
+Current documentation source:
 
-- `c2a4ee9` is the current committed recovery checkpoint.
-- Any new recovery point should be created only after documentation drift is resolved, smoke-test expectations are reconciled, and the working tree is intentionally staged/committed.
-- Formula Sprint remains paused unless separately approved.
+- [Current State](./docs/current-state.md) — source of truth for implemented components, active pricing mode, domains, and limitations.
+- [Financial Output Contract v3](./docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md) — implemented canonical financial output contract.
+- [Cost Breakdown v3](./docs/calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md) — implemented contract-only financial UI.
+- [Actual Financial Contract v1](./docs/calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md) — implemented actual financial overlay contract.
+- [Actual Financial Review UI v1](./docs/calculator-pricing-sprint-2026-07-06/actual-financial-review-ui-v1.md) — implemented Actual vs Quoted UI.
 
 ---
 

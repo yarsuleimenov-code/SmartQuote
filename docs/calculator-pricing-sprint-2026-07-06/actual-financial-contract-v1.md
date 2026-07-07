@@ -2,6 +2,8 @@
 
 ## Purpose
 
+Status: `IMPLEMENTED`.
+
 Actual trip financial data is represented as a separate overlay on top of the immutable quoted Financial Output Contract v3.
 
 Quoted values remain in:
@@ -26,6 +28,8 @@ financialReview:
 ```
 
 The actual overlay must not overwrite or recalculate a frozen estimate snapshot.
+
+Quoted values are not actual values. They may be used only as the immutable comparison baseline.
 
 ## Actual Record
 
@@ -59,6 +63,24 @@ normalizeActualFinancialRecord(rawActualRecord)
 ```
 
 Source-specific field names must be mapped before the variance engine consumes the record.
+
+Current actual-data input status:
+
+```text
+Actual Trip Input Form: NOT IMPLEMENTED
+actual record save/edit workflow: NOT IMPLEMENTED
+external actual-data integration: NOT IMPLEMENTED
+```
+
+Expected future actual-data sources:
+
+```text
+Form Inputs
+approved Variables
+approved References
+```
+
+External database, Kommo, Spoke, CRM, TMS, or Google Sheets integrations are not required for the current MVP.
 
 ## Status Rules
 
@@ -256,7 +278,7 @@ Warnings are reporting-only for customer pricing. They do not mutate quoted pric
 
 ## Future Integration Boundary
 
-External systems should provide raw actual records through a source-specific adapter, then call:
+Future form or external sources should provide raw actual records through a source-specific adapter, then call:
 
 ```text
 normalizeActualFinancialRecord(rawActualRecord)
@@ -264,4 +286,4 @@ buildQuotedVsActualVariance(financialOutput, actualFinancialRecord)
 buildFinancialReview(financialOutput, rawActualRecord)
 ```
 
-The variance model must not depend on TMS, CRM, spreadsheet, or database-specific field names.
+The variance model must not depend on form, TMS, CRM, spreadsheet, or database-specific field names.

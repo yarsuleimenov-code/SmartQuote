@@ -1,5 +1,15 @@
 # Cost Breakdown Output Audit
 
+> Historical reference. This audit predates Financial Output Contract v3 and Cost Breakdown v3.
+>
+> Superseded by:
+>
+> - `docs/current-state.md`
+> - `docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md`
+> - `docs/calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md`
+>
+> Current Cost Breakdown v3 must consume `result.calculationContract.financialOutput` and must not reconstruct financial values from legacy `totals.*`, `stageBreakdown.*`, or Route Economics audit fields when contract values exist.
+
 ## Scope
 
 CB-01 audit of fields available to the read-only admin Cost Breakdown. This document reflects the current AS-IS result and snapshot contracts. It does not authorize pricing formula changes.

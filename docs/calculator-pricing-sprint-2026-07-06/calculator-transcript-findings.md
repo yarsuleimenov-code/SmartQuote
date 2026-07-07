@@ -1,5 +1,9 @@
 # Calculator Transcript Findings and Gap Analysis
 
+> Historical analysis from the pricing sprint. Current implementation status is tracked in `docs/current-state.md`.
+>
+> Since this document was created, Route Economics v1/v2 shadow comparison, Financial Output Contract v3, Cost Breakdown v3, Actual Financial Contract, Quoted vs Actual variance, and Actual Financial Review UI have been implemented.
+
 ## Baseline Status
 
 Excel is a `PROVISIONAL BASELINE` for current formulas and variables. Meeting decisions can supersede it, but no Excel-derived value should be treated as final until donor data or owner confirmation resolves cached values and blank references.
@@ -26,7 +30,7 @@ Recommended approach:
 | Broker Fee | Concern that Broker Fee is added after margin and does not earn margin. | Excel and SmartQuote already use gross-up, but base/residual margin need validation. | Do not add duplicate Broker Fee; validate formula base and reporting. |
 | Cost allocation | Expenses should fit Pickup, Interstate, Delivery, or Shared only when needed. | Partial stage costs exist; damage and some additional charges are outside stages. | Define allocation matrix. |
 | Damage | Damage should primarily belong to Pickup because pickup branch handles packing/loading responsibility. | Currently outside Pickup in Excel and SmartQuote. | Product decision: fixed Pickup rule vs configurable allocation. |
-| Cost Breakdown | Current screen is directionally right but needs stage columns: Operational Cost, Labor Cost, Margin, Subtotal/Revenue. | Cost Breakdown v2 exists with stage cost details but no stage revenue/margin table. | Cost Breakdown v3 after formulas expose stage revenue. |
+| Cost Breakdown | Current screen is directionally right but needs stage columns: Operational Cost, Labor Cost, Markup/Gross Margin, Revenue. | Implemented in Cost Breakdown v3 from Financial Output Contract v3; stage revenue allocation remains provisional. | Product Owner decision still required before stage revenue is used for payroll or branch accounting. |
 | Formula Trace | Need actual variables and substituted values, not only template text. | Partial trace exists; not every calculation line has substituted value/source/result. | Add trace output contract. |
 | Intra-zone distance | Current UI shows interstate distance but not transparent local distance inside pickup/delivery zones. | Runtime matrix has local values; UI/source transparency partial. | MVP display from current matrix; target distance source decision later. |
 | Packaging | Meeting says packaging should be per item, not once per order. | SmartQuote calculates item packaging totals, but active price path appears to include only fixed shipment packaging. | Validate and fix if item packaging is intended price component. |

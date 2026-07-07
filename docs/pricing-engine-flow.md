@@ -40,7 +40,19 @@ Current MVP exception:
 
 # 3. High-Level Pricing Flow
 
-Общий flow расчёта:
+Current implemented quote flow:
+
+```text
+Form Inputs
++ Variables
++ References
+-> Pricing Calculator
+-> Calculation Contract
+-> Financial Output Contract
+-> Cost Breakdown
+```
+
+Detailed quote calculation flow:
 
 ```text
 Customer Input
@@ -63,7 +75,7 @@ Operational Cost
 ↓
 Additional Charges
 ↓
-Margin Logic
+Markup / Pricing Logic
 ↓
 Discount Logic
 ↓
@@ -142,6 +154,45 @@ ACTIVE = Route Economics candidate becomes customer price
 ```
 
 `ACTIVE` uses v1 only unless Product Owner separately approves v2. V2 is `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
+
+Confirmed current control values:
+
+```text
+Production price: 1470
+Route Economics v1: 1720
+Route Economics v2: 1580
+routeEconomicsActivationMode: SHADOW
+```
+
+---
+
+# 5. Actual Financial Review Flow
+
+Current implemented actual review flow:
+
+```text
+Actual Trip Form Inputs
++ approved Variables
++ approved References
+-> Actual Financial Record
+-> buildFinancialReview()
+-> Actual vs Quoted UI
+```
+
+Implementation status:
+
+```text
+Actual Financial Contract: IMPLEMENTED
+Quoted vs Actual Variance: IMPLEMENTED
+Actual Financial Review UI: IMPLEMENTED
+Actual Trip Input Form: NOT IMPLEMENTED
+actual record persistence workflow: NOT IMPLEMENTED
+external actual-data integration: NOT IMPLEMENTED
+```
+
+Actual completed-trip values must be captured separately. Quoted values must not be used as actual values.
+
+External database, Kommo, Spoke, CRM, TMS, or Google Sheets are not required current actual-data sources.
 
 ---
 

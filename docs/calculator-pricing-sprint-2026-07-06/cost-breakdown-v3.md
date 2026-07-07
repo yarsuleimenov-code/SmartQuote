@@ -42,7 +42,7 @@ The page now renders in this order:
 3. Price Composition.
 4. Financial Health.
 5. Stage Economics.
-6. Actual vs Quoted extension point.
+6. Actual vs Quoted Financial Review.
 7. Financial Audit.
 
 The first screen explains the customer price before showing detailed audit tables.
@@ -55,10 +55,10 @@ The top financial section displays this sequence from contract fields:
 Operational Cost
 + Additional Charges
 + Quote Adjustments
-+ Markup / Pricing Revenue
-+ Broker Fee impact
++ Markup
++ Broker Fee Gross-up
 = Customer Price before Rounding
--> Rounding Delta
++ Rounding Adjustment
 = Final Customer Price
 ```
 
@@ -68,22 +68,14 @@ Source mapping:
 Operational Cost -> order.buySide.directOperationalCost
 Additional Charges -> order.sellSide.additionalChargesOutsideBrokerFeeBase
 Quote Adjustments -> order.sellSide.quoteAdjustmentsOutsideBrokerFeeBase
-Markup / Pricing Revenue -> order.profitability.markupAmount
-Broker Fee impact -> brokerFee.brokerFeeAmount
+Markup -> order.profitability.markupAmount
+Broker Fee Gross-up -> brokerFee.brokerFeeAmount
 Customer Price before Rounding -> order.sellSide.customerPriceBeforeRounding
-Rounding Delta -> orderLevel.components.rounding.amount
+Rounding Adjustment -> orderLevel.components.rounding.amount
 Final Customer Price -> order.sellSide.finalCustomerPrice
 ```
 
 The UI labels markup as markup. It does not call markup `Margin`.
-
-Current labels:
-
-```text
-Markup / Pricing Revenue -> Markup
-Broker Fee Impact -> Broker Fee Gross-up
-Rounding Delta -> Rounding Adjustment
-```
 
 ## Price Composition
 
@@ -354,6 +346,8 @@ Small non-zero deltas are still displayed.
 
 ## Actual vs Quoted
 
+Status: `IMPLEMENTED`.
+
 The page now renders the Actual vs Quoted Financial Review UI from the existing contract adapter:
 
 ```text
@@ -370,6 +364,8 @@ null
 ```
 
 The UI keeps quoted and actual data separate. It does not mutate `calculationContract.financialOutput` or the raw actual record.
+
+Quoted values must not be used as actual completed-trip values.
 
 Supported statuses:
 
@@ -413,3 +409,15 @@ Actual gross profit and gross margin cannot be calculated.
 ```
 
 Invalid actual data opens reconciliation and warnings by default and is marked as audit-only, not decision-ready.
+
+Browser QA status: `PASSED`.
+
+Not implemented in this page:
+
+```text
+Actual Trip Input Form
+actual record save/edit workflow
+external actual-data integrations
+branch accounting
+payroll use
+```

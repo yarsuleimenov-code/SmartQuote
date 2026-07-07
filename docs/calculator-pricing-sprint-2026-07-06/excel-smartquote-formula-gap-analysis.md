@@ -1,5 +1,9 @@
 # Excel vs SmartQuote Formula Gap Analysis
 
+> Historical baseline analysis. Current implementation status is tracked in `docs/current-state.md`.
+>
+> Since this document was created, Financial Output Contract v3 and Cost Breakdown v3 have been implemented. Stage revenue allocation remains provisional and is not approved for payroll or branch accounting.
+
 ## Baseline Status
 
 Excel is a `PROVISIONAL BASELINE`. Formula gaps below compare SmartQuote to the exported workbook, but the workbook remains provisional until donor data or owner confirmation resolves cached values and blank referenced settings.
@@ -59,7 +63,7 @@ Interpretation:
 | Interstate Manager Fee | Absent. | Absent. | New route/trip shared cost allocation. |
 | Broker Fee margin issue | Excel already gross-up. | SmartQuote already gross-up. | Validate base and residual margin, not just add a second fee. |
 | Damage moved to Pickup | Absent; damage outside stages. | Absent; damage outside stages. | Allocation decision required. |
-| Stage revenue | Absent as stage revenue table. | Partial stage costs only; no stage revenue/margin per stage. | Cost Breakdown v3 after formula allocation. |
+| Stage revenue | Absent as stage revenue table. | Implemented in Financial Output Contract v3 and Cost Breakdown v3 with provisional allocation. | Product Owner-approved stage revenue allocation remains required before branch accounting or payroll use. |
 | Labor hours display | Excel has minutes/hours in `Calculations`. | Partial cost components, no detailed labor hours in Cost Breakdown table. | Add output fields after formula contract. |
 | Formula Trace substituted values | Excel traceable manually. | Partial Formula Trace rows, not full substituted values. | Add Formula Trace output contract. |
 | Intra-zone distance transparency | Excel Zones includes average intra-zone distances. | Runtime uses intra-zone matrix but UI does not clearly expose source/detail. | MVP display from matrix; target API/reference decision later. |

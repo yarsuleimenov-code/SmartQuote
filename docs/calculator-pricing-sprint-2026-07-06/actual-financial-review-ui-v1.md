@@ -2,6 +2,8 @@
 
 ## Scope
 
+Status: `IMPLEMENTED`.
+
 Actual Financial Review UI v1 is part of Cost Breakdown v3.
 
 It displays completed-trip actual data and quoted-vs-actual variance using the existing contract functions:
@@ -13,6 +15,10 @@ buildFinancialReview(financialOutput, rawActualRecord)
 ```
 
 The UI does not calculate actual totals, variance, gross profit, gross margin, reconciliation, or favorable/unfavorable statuses.
+
+Browser QA status: `PASSED`.
+
+It does not provide an Actual Trip Input Form, actual record editing, actual record persistence workflow, or external actual-data integration.
 
 ## Data Flow
 
@@ -34,6 +40,8 @@ null
 ```
 
 Quoted and actual data remain separate. `calculationContract.financialOutput` remains immutable.
+
+Quoted values must not be used as actual completed-trip values.
 
 ## Status Behavior
 
@@ -135,4 +143,12 @@ Missing values are not shown as `$0`.
 
 ## Out of Scope
 
-No external integration, import UI, manual actual-cost entry, actual record editing, Route Economics activation, pricing change, payroll allocation, branch accounting, or dashboard reporting is included.
+No external integration, import UI, Actual Trip Input Form, manual actual-cost entry, actual record editing, actual record persistence workflow, Route Economics activation, pricing change, payroll allocation, branch accounting, or dashboard reporting is included.
+
+Future actual data should come from:
+
+```text
+Form Inputs
+Variables
+References
+```

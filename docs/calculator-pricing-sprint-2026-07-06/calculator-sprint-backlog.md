@@ -198,18 +198,19 @@ Excel is a `PROVISIONAL BASELINE`. P0 priority does not mean Ready for Developme
 ### RPA-10. Approve Cost Breakdown v3 Output Contract
 
 - Epic: Cost Breakdown UI, Formula Trace and Audit, Reporting Readiness.
-- Problem: UI cannot safely show stage revenue without formula output contract.
+- Status: Superseded by implemented Financial Output Contract v3 and Cost Breakdown v3.
+- Problem: Historical item. UI could not safely show stage revenue without formula output contract.
 - Business value: finance can evaluate order economics by stage.
-- Current state: Cost Breakdown v2 has costs and trace shell.
-- Target state: stage cost, margin, revenue, labor hours, variables used, formula version.
+- Current state: Financial Output Contract v3, Cost Breakdown v3, Actual Financial Contract, Quoted vs Actual variance, and Actual Financial Review UI are implemented.
+- Target state: achieved for contract-only financial UI; Product Owner-approved stage revenue allocation remains not implemented.
 - Functional requirements: output fields, source fields, unavailable states.
 - Calculation logic: consume pricing engine outputs only.
 - Entities/screens: Cost Breakdown, estimate snapshot.
-- Dependencies: approved formula flow and cost allocation.
+- Dependencies: Product Owner decision for replacing provisional stage revenue allocation.
 - Risks: UI invents formulas.
-- Acceptance criteria: contract approved; no implementation before formulas are approved.
+- Acceptance criteria: implemented UI consumes `result.calculationContract.financialOutput` only; no legacy financial reconstruction.
 - Priority: P1.
-- Readiness: Ready for Product Approval.
+- Readiness: Implemented; remaining decision is Product Owner-approved allocation policy.
 - Size: M.
 
 ## Blocked

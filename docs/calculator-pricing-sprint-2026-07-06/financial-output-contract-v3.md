@@ -2,13 +2,15 @@
 
 ## Scope
 
+Status: `IMPLEMENTED`.
+
 `financialOutput` is an engine-level reporting contract under `calculationContract`.
 
 It does not change customer price, production pricing, Route Economics v1/v2, Broker Fee, markup rate, fuel, storage, FVP, packaging, or activation mode.
 
 Current activation mode remains `SHADOW`.
 
-Future UI must consume this contract directly and must not recalculate financial values.
+Cost Breakdown v3 consumes this contract directly and must not recalculate financial values.
 
 ## Contract Structure
 

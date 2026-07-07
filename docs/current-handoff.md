@@ -1,13 +1,19 @@
 # SmartQuote Current Handoff
 
+> Historical reference. This handoff was written before Financial Output Contract v3, Cost Breakdown v3, Actual Financial Contract, Quoted vs Actual variance, and Actual Financial Review UI were completed.
+>
+> Current source of truth: `docs/current-state.md`.
+>
+> Superseded current checkpoint: `bae823023d0c5f526dc2749d20ef0ba7c851e2e9`.
+
 ## Status
 
 SmartQuote is a working business MVP prototype for Zaberman LLC broker pricing. It is suitable for test-mode business workflow review, not production operations.
 
 Current implementation baseline:
 
-- Current committed checkpoint: `c2a4ee9 Sync docs and fix responsive shell layout`.
-- Working tree is expected to be clean before Formula Sprint work starts.
+- Current committed checkpoint: `bae823023d0c5f526dc2749d20ef0ba7c851e2e9`.
+- `origin/main` matches `HEAD` at this checkpoint.
 - Stage 6 Storage Reliability and Backup UX MVP completed.
 - Quick Quote -> Full Quote catalog transfer slice completed.
 - CEO Formula Review Pack completed.
@@ -44,12 +50,18 @@ Current implementation baseline:
   - Quote Draft and Cost Breakdown show business-friendly warning impact text.
   - New warnings are review-only and do not block calculation or estimate generation.
   - No pricing formula change is active.
-- Cost Breakdown v2 is implemented:
-  - Price Storyline explains Operational Cost + Additional Charges + Margin = Raw Price -> Rounded Final Price.
-  - Price Composition reconciles stage totals, non-route operational cost, additional charges, margin, raw price, rounding, and final price.
-  - Route Stage Details are collapsible admin analysis.
-  - Operational Analysis groups capacity, vehicle fit, item handling, warnings, readiness, and items used in calculation.
-  - Formula Trace is human-readable for CFO/CEO review; Developer Payload is hidden by default.
+- Cost Breakdown v3 is implemented:
+  - It consumes `result.calculationContract.financialOutput` only.
+  - Legacy financial reconstruction from `totals.*`, `stageBreakdown.*`, or Route Economics audit fields is prohibited when equivalent Financial Output Contract fields exist.
+  - Price Storyline explains Operational Cost + Additional Charges + Quote Adjustments + Markup + Broker Fee Gross-up = Customer Price before Rounding + Rounding Adjustment = Final Customer Price.
+  - Price Composition separates operational costs, order-level components, and revenue/profitability.
+  - Financial Health shows cost floors and reporting-only floor status.
+  - Stage Economics remains contract-based and marks stage revenue allocation as provisional.
+  - Actual vs Quoted Financial Review UI is implemented.
+  - Financial Audit contains Broker Fee, Order-Level Components, Labor Time, Reconciliation, Validation Warnings, Route Economics, and payload audit.
+- Actual Financial Contract v1, Quoted vs Actual variance, and Actual Financial Review UI are implemented.
+- Actual Trip Input Form, actual record persistence workflow, external actual-data integrations, Product Owner-approved stage revenue allocation, branch accounting, and payroll use are not implemented.
+- Confirmed control values: Production `1470`, Route Economics v1 `1720`, Route Economics v2 `1580`, `routeEconomicsActivationMode = SHADOW`.
 - Lifecycle Map was redesigned as a modern Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed reference page.
 - Vehicle depreciation / amortization and special requirement warnings are audit-only and do not affect AS-IS pricing.
 - Sales Workflow QA Pack is the current safe high-value validation step:
@@ -471,7 +483,7 @@ Business reason:
 
 - The calculator is calculation-stable and workflow-smoke-stable.
 - Quote Draft and Quick Quote must remain compact broker input screens.
-- Cost Breakdown v2 is now the correct location for route-stage, capacity, warning, vehicle-fit, and formula-trace analysis.
+- Historical note: Cost Breakdown was the correct location for route-stage, capacity, warning, vehicle-fit, and formula-trace analysis. Current implementation is Cost Breakdown v3 with Financial Output Contract v3 as the financial source.
 - Documentation reflects the post-pause checkpoint before a new Formula Sprint change starts.
 - The next work should validate the broker sales workflow with real scenarios before selecting any Formula ID block.
 
@@ -487,7 +499,7 @@ Required order:
 Current short status:
 
 - Current HEAD: `c2a4ee9 Sync docs and fix responsive shell layout`.
-- Current MVP capabilities: Quick Quote, Full Quote, Drafts, Estimates, Cost Breakdown v2, Estimate Document, Variables, References, Formula Catalog, ZIP Coverage, Lifecycle Map, storage backup/import.
+- Current MVP capabilities: Quick Quote, Full Quote, Drafts, Estimates, Cost Breakdown v3, Estimate Document, Variables, References, Formula Catalog, ZIP Coverage, Lifecycle Map, storage backup/import.
 - Active formula version: AS-IS calculator baseline plus test-mode `formula-sprint-fvp-v1` for `TBE-FEE-002`; all other TO-BE outputs are audit-only unless explicitly activated.
 - Open UI backlog: Sales Workflow QA findings, responsive navigation verification, and minor Variables/References polish if business users request it.
 - Formula Program status: prepared but not broadly activated; proceed one Formula ID block at a time.
@@ -505,7 +517,7 @@ Audit date: 2026-07-06.
 
 Executive Summary:
 
-- SmartQuote is a working test-mode MVP for broker quote creation, local drafts, estimate snapshots, Cost Breakdown v2, customer Estimate Document, Variables, References, Formula Catalog, Lifecycle Map, and ZIP Coverage.
+- SmartQuote is a working test-mode MVP for broker quote creation, local drafts, estimate snapshots, Cost Breakdown v3, customer Estimate Document, Variables, References, Formula Catalog, Lifecycle Map, and ZIP Coverage.
 - Current committed recovery checkpoint is `c2a4ee9 Sync docs and fix responsive shell layout`.
 - Working tree is not clean: `docs/current-handoff.md` is modified, `docs/sales-workflow-qa-pack.md` is untracked, and `outputs/timesheet_review/` is untracked.
 - Calculation logic remains AS-IS baseline plus the already active test-mode `TBE-FEE-002` FVP block. No new Formula Sprint should start from this audit.
@@ -525,7 +537,7 @@ Completed Features:
 - Full Quote broker workflow with estimate generation.
 - Multiple local drafts and frozen estimate snapshots.
 - My Drafts and My Estimates with supported local actions and backup controls.
-- Cost Breakdown v2 with storyline, reconciliation, route stages, operational analysis, warnings, capacity/fit shell, Formula Trace, and hidden Developer Payload.
+- Cost Breakdown v3 with Price Storyline, Price Composition, Financial Health, Stage Economics, Actual vs Quoted Financial Review, and Financial Audit.
 - Customer-safe Estimate Document from saved snapshot.
 - Variables, References, Formula Catalog, Lifecycle Map, and ZIP Coverage admin/reference screens.
 - Stage 6 storage backup/import MVP and local storage health warnings.

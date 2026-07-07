@@ -138,16 +138,99 @@ MVP используется для:
 Экран audit и explainable pricing.
 
 Назначение:
-- показать структуру цены;
-- показать operational cost;
-- показать additional charges;
-- показать margin;
-- показать rounding;
-- поддерживать review CEO и development.
+- показать Price Storyline;
+- показать структуру operational cost, additional charges, quote adjustments, markup, broker fee gross-up, rounding и final customer price;
+- показать Financial Health и stage economics;
+- показать Actual vs Quoted Financial Review, если actual record доступен;
+- поддерживать CFO/CEO/product audit без пересчета финансовых значений в UI.
 
 Экран:
 - read-only;
 - не используется для редактирования quote.
+- consumes `result.calculationContract.financialOutput` only for financial values;
+- must not reconstruct financial values from legacy `totals.*`, `stageBreakdown.*`, or Route Economics audit fields when contract values exist.
+
+Current status:
+
+```text
+Cost Breakdown v3: IMPLEMENTED
+Actual Financial Review UI: IMPLEMENTED
+Actual Trip Input Form: NOT IMPLEMENTED
+```
+
+---
+
+## 4.2.1 Current Financial Domains
+
+### Quote Domain
+
+Contains:
+
+- order inputs;
+- Variables;
+- References;
+- pricing formulas;
+- Calculation Contract;
+- Financial Output Contract.
+
+Current quote flow:
+
+```text
+Form Inputs
++ Variables
++ References
+-> Pricing Calculator
+-> Calculation Contract
+-> Financial Output Contract
+-> Cost Breakdown
+```
+
+### Actual Domain
+
+Will contain:
+
+- actual trip form fields;
+- actual distance;
+- actual labor time;
+- actual fuel usage or cost;
+- actual tolls;
+- actual parking;
+- actual operational expenses;
+- collected revenue;
+- actual record metadata.
+
+Current status:
+
+```text
+Actual Financial Contract: IMPLEMENTED
+Actual Trip Input Form: NOT IMPLEMENTED
+actual record persistence workflow: NOT IMPLEMENTED
+external actual-data integration: NOT IMPLEMENTED
+```
+
+Future actual-data sources:
+
+```text
+Form Inputs
+Variables
+References
+```
+
+External database, Kommo, Spoke, CRM, TMS, or Google Sheets are not required current sources.
+
+### Review Domain
+
+Contains:
+
+- immutable quoted result;
+- optional `actualFinancialRecord`;
+- quoted-vs-actual variance;
+- reconciliation;
+- validation warnings;
+- audit metadata;
+- Actual Financial Review UI.
+
+Quoted values must not be used as actual values.
 
 ---
 
