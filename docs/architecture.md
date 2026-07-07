@@ -187,7 +187,7 @@ Form Inputs
 
 ### Actual Domain
 
-Will contain:
+Planned Actual Domain will contain:
 
 - actual trip form fields;
 - actual distance;
@@ -204,6 +204,7 @@ Current status:
 ```text
 Actual Financial Contract: IMPLEMENTED
 Actual Trip Input Form: NOT IMPLEMENTED
+Form-to-record mapping: NOT IMPLEMENTED
 actual record persistence workflow: NOT IMPLEMENTED
 external actual-data integration: NOT IMPLEMENTED
 ```
@@ -231,6 +232,24 @@ Contains:
 - Actual Financial Review UI.
 
 Quoted values must not be used as actual values.
+
+Implemented actual review flow:
+
+```text
+Financial Output Contract
++ optional actualFinancialRecord
+-> buildFinancialReview()
+-> Actual vs Quoted UI
+```
+
+Planned actual input flow:
+
+```text
+Actual Trip Form Inputs
++ approved Variables
++ approved References
+-> Actual Financial Record
+```
 
 ---
 
@@ -453,7 +472,7 @@ Additional Charges включает:
 Packaging
 Crating
 Storage
-Insurance
+Protection Plan
 Exclusive Delivery
 COI
 Access Fees
@@ -461,6 +480,8 @@ Zone Fees
 ```
 
 Additional Charges не должны дублировать operational stage cost.
+
+Protection Plan is the current product term. Insurance-related field names may remain only for legacy compatibility.
 
 ---
 

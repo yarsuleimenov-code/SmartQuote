@@ -66,7 +66,7 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - If total order weight is `0`, fallback formula: `itemReferencePrice = totalQuoteAmount x (itemEffectiveVolume / orderEffectiveVolume)`.
 - If both total weight and effective volume are `0`, item reference price is `0`.
 - `Item Ref. Price` must not be reused as customer/legal Declared Value.
-- Broker-facing Insurance language is now Protection Plan. `RV` maps to legacy Basic Liability behavior, `FVP` maps to legacy Full Coverage behavior, and `DV` is future-ready data capture only.
+- Protection Plan is the current broker-facing product term. Insurance-related field names may remain only for legacy compatibility. `RV` maps to legacy Basic Liability behavior, `FVP` maps to legacy Full Coverage behavior, and `DV` is future-ready data capture only.
 - Formula Sprint `TBE-FEE-002` remains active: FVP cost is `SUM(FVP declared value) x rate + fixed fee once per order`. The active formula version is now `route-pair-revenue-allocation-v1`, which adds editable NY <-> CA Route Economics defaults while preserving the FVP once-per-order rule.
 - DV must not use `Item Ref. Price` as Declared Value; new protection pricing logic is deferred.
 - Quote Draft does not show a separate Crate checkbox; custom crate handling should be captured through Packaging = Custom Crate while legacy `crated` data remains compatible.
@@ -98,39 +98,21 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 
 ## Current Financial Review Status
 
-- Production pricing status: `ACTIVE`.
-- Route Economics v1 status: `SHADOW COMPARISON`.
-- Route Economics v2 status: `SHADOW COMPARISON`.
-- Financial Output Contract v3 status: `IMPLEMENTED`.
-- Cost Breakdown v3 status: `IMPLEMENTED`.
-- Actual Financial Contract status: `IMPLEMENTED`.
-- Quoted vs Actual Variance status: `IMPLEMENTED`.
-- Actual Financial Review UI status: `IMPLEMENTED`; browser QA passed.
-- Actual-data source for the next implementation slice should be Form Inputs, Variables, and References. External database, Kommo, Spoke, CRM, TMS, and Google Sheets integrations are not required for the current actual-data MVP.
+Current financial review status, active pricing mode, control values, implemented components, and current limitations are maintained in `docs/current-state.md`.
 
-Confirmed control values:
+## Current Source of Truth
 
-```text
-Production price: 1470
-Route Economics v1: 1720
-Route Economics v2: 1580
-routeEconomicsActivationMode: SHADOW
-```
+`docs/current-state.md` is the single current-state source of truth for:
 
-## Next Business Handoff Priorities
+- implementation checkpoint;
+- documentation synchronization checkpoint;
+- current repository HEAD;
+- active pricing mode;
+- implemented components;
+- limitations;
+- not-implemented components.
 
-1. Treat current committed HEAD `bae823023d0c5f526dc2749d20ef0ba7c851e2e9` as the current project checkpoint.
-2. Keep Route Economics in `SHADOW` until Product Owner approval.
-3. Do not implement Actual Trip Input Form, actual record persistence, external actual-data integrations, branch accounting, or payroll use without a separate approved task.
-4. Fix only P0/P1 workflow or customer-safety issues that do not change pricing formulas unless a separate price-impact task is approved.
-5. If Formula Sprint starts later, select exactly one Formula ID block, define UAT cases, bump formulaVersion for price-impact changes, and avoid unrelated UI changes.
-6. Keep broad governed editing, benchmark preview, backend migration, ZIP price activation, and Save Variables deferred until separate approval.
-
-The implementation order from the June 19 Calculator meeting is documented in:
-
-- `docs/calculator-meeting-ui-sprint-plan.md`.
-- `docs/formula-spec/CEO_DECISION_REGISTER.xlsx`.
-- `docs/sales-workflow-qa-pack.md`.
+This project-context file provides background only and must not be used as a competing roadmap.
 
 ## Work Style
 
@@ -141,8 +123,8 @@ The implementation order from the June 19 Calculator meeting is documented in:
 
 ## Documentation Map
 
-- `docs/current-handoff.md` is the compact current implementation handoff for future sessions.
 - `docs/current-state.md` is the current source of truth for implemented components, domains, active pricing mode, and limitations.
+- `docs/current-handoff.md` is historical only and is superseded by `docs/current-state.md`.
 - `docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md` documents the implemented financial output contract.
 - `docs/calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md` documents the implemented Cost Breakdown v3 UI.
 - `docs/calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md` documents the implemented actual financial overlay contract.

@@ -87,15 +87,15 @@ Key formulas identified:
 - Item total weight: `qty * item_weight`.
 - Item volume: `(length / 12) * (width / 12) * (height / 12) * qty`.
 - Volume weight: `total_weight / volume`.
-- Insurance premium: `declared_value * insurance_rate + fixed_fee` when rate is selected.
+- Protection Plan premium: `declared_value * legacy insurance_rate + fixed_fee` when rate is selected.
 - Storage: `volume * storage_days * storage_rate`.
 - Final price in workbook: gated by `Checking`, rounded up from `Calculations!BH4` plus storage.
 - Price per cubic foot: `(final_price - storage) / total_volume`.
 
 Key current rates and assumptions extracted:
 
-- Insurance rate: `2.5%`.
-- Insurance fixed fee: `$15`.
+- Protection Plan variable rate: `2.5%` using legacy-compatible insurance field names.
+- Protection Plan fixed fee: `$15`.
 - Margin rate: `30%`.
 - Storage rate: `$0.03333333333` per cubic foot per day.
 - Packaging per shipment: `$6.32`.

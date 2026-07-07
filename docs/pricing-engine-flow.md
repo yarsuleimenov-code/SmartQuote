@@ -168,15 +168,22 @@ routeEconomicsActivationMode: SHADOW
 
 # 5. Actual Financial Review Flow
 
-Current implemented actual review flow:
+Implemented actual review flow:
+
+```text
+Financial Output Contract
++ optional actualFinancialRecord
+-> buildFinancialReview()
+-> Actual vs Quoted UI
+```
+
+Planned actual input flow:
 
 ```text
 Actual Trip Form Inputs
 + approved Variables
 + approved References
 -> Actual Financial Record
--> buildFinancialReview()
--> Actual vs Quoted UI
 ```
 
 Implementation status:
@@ -186,6 +193,7 @@ Actual Financial Contract: IMPLEMENTED
 Quoted vs Actual Variance: IMPLEMENTED
 Actual Financial Review UI: IMPLEMENTED
 Actual Trip Input Form: NOT IMPLEMENTED
+Form-to-record mapping: NOT IMPLEMENTED
 actual record persistence workflow: NOT IMPLEMENTED
 external actual-data integration: NOT IMPLEMENTED
 ```
@@ -300,7 +308,7 @@ Additional Charges
 Item-level logic включает:
 - packaging;
 - crating;
-- insurance;
+- protection plan;
 - storage;
 - stackability;
 - fragile handling.
@@ -319,7 +327,8 @@ Length × Width × Height
 
 ## Physical Volume Formula
 
-:contentReference[oaicite:0]{index=0}
+Formula is documented in the generated Formula Catalog.
+This document does not duplicate executable formula text.
 
 ---
 
@@ -345,7 +354,8 @@ Effective Volume учитывает:
 
 ## Effective Volume Logic
 
-:contentReference[oaicite:1]{index=1}
+Formula is documented in the generated Formula Catalog.
+This document does not duplicate executable formula text.
 
 ---
 
@@ -584,7 +594,7 @@ Additional Charges рассчитываются отдельно от Operationa
 Packaging
 Crating
 Storage
-Insurance
+Protection Plan
 COI
 Exclusive Delivery
 Zone Fee
@@ -600,7 +610,9 @@ Packaging считается:
 
 ---
 
-## Insurance Logic
+## Protection Plan Logic
+
+Protection Plan is the current product term. Insurance-related field names may remain only for legacy compatibility.
 
 Basic Liability:
 - включён по умолчанию.
@@ -619,23 +631,24 @@ Storage рассчитывается:
 
 ---
 
-# 14. Margin Logic
+# 14. Markup / Pricing Logic
 
-Margin применяется после:
+Markup / pricing logic applies after:
 - operational cost;
 - additional charges.
 
 ---
 
-## Margin Logic Formula
+## Markup / Pricing Logic Formula
 
-:contentReference[oaicite:2]{index=2}
+Formula is documented in the generated Formula Catalog.
+This document does not duplicate executable formula text.
 
 ---
 
-## Margin Variables
+## Pricing Variables
 
-Margin может зависеть от:
+Pricing may depend on:
 - route type;
 - operational complexity;
 - dedicated delivery;
@@ -684,7 +697,8 @@ UP to nearest $10
 
 ## Rounding Formula
 
-:contentReference[oaicite:3]{index=3}
+Formula is documented in the generated Formula Catalog.
+This document does not duplicate executable formula text.
 
 ---
 

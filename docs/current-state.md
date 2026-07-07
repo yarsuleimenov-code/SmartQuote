@@ -20,18 +20,25 @@ Form Inputs
 -> Cost Breakdown
 ```
 
-Future actual flow:
+Implemented actual review flow:
+
+```text
+Financial Output Contract
++ optional actualFinancialRecord
+-> buildFinancialReview()
+-> Actual vs Quoted UI
+```
+
+Planned actual input flow:
 
 ```text
 Actual Trip Form Inputs
 + approved Variables
 + approved References
 -> Actual Financial Record
--> buildFinancialReview()
--> Actual vs Quoted UI
 ```
 
-Actual Trip Input Form is not implemented. Actual Financial Contract and Actual vs Quoted UI are implemented.
+Actual Trip Input Form, form-to-record mapping, and actual record persistence are not implemented. Actual Financial Contract, Quoted vs Actual variance, and Actual Financial Review UI are implemented.
 
 ## 3. Implemented Components
 
@@ -94,6 +101,7 @@ Implemented:
 Not implemented:
 
 - Actual Trip Input Form;
+- Form-to-record mapping;
 - mapping form inputs into `actualFinancialRecord`;
 - actual record save/edit workflow;
 - external actual-data integrations.
@@ -206,7 +214,7 @@ Browser QA status: PASSED.
 
 Variables and References are the current editable/governable business input areas.
 
-For the future actual-data flow:
+For the planned actual input flow:
 
 - Variables may provide approved rates or defaults;
 - References may provide approved lookup values;
@@ -262,6 +270,7 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 ## 15. Not Implemented
 
 - Actual Trip Input Form;
+- Form-to-record mapping;
 - mapping actual form inputs into `actualFinancialRecord`;
 - workflow for saving/editing actual records;
 - Product Owner-approved stage revenue allocation;
@@ -275,8 +284,9 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 
 ```text
 Branch: main
-HEAD: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
-origin/main: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
+Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
+Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
+Current repository HEAD: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
 ```
 
 `outputs/timesheet_review/` remains an untracked local output folder and is not part of the project checkpoint.

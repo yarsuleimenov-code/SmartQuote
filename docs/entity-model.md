@@ -437,7 +437,7 @@ Additional Charge представляет:
 Packaging
 Crating
 Storage
-Insurance
+Protection Plan
 COI
 Access Fee
 Exclusive Delivery

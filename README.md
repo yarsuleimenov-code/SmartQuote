@@ -26,10 +26,12 @@ Current implemented baseline:
 - ZIP Coverage, warning/readiness presentation, vehicle depreciation audit fields, and special requirement warnings are available for review without changing AS-IS pricing;
 - backend migration, production security hardening, and governed Save Variables are not enabled yet.
 
-Current checkpoint:
+Current checkpoints:
 
 ```text
-main -> bae823023d0c5f526dc2749d20ef0ba7c851e2e9
+Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
+Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
+Current repository HEAD: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
 ```
 
 Active formula version:
@@ -701,7 +703,9 @@ Operational Cost может включать:
 Packaging
 Crating
 Storage
-Insurance / Protection
+Protection Plan
+
+Protection Plan is the current product term. Insurance-related field names may remain only for legacy compatibility.
 Exclusive Delivery
 Access Fees
 COI Fees

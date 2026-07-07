@@ -564,7 +564,8 @@ $1123
 
 ## Expected Result
 
-:contentReference[oaicite:0]{index=0}
+Formula is documented in the generated Formula Catalog.
+This document does not duplicate executable formula text.
 
 ---
 
@@ -697,7 +698,7 @@ Transparent operational pricing.
 
 ---
 
-# 23. Test Case — Insurance Logic
+# 23. Test Case — Protection Plan Logic
 
 ## Scenario
 
@@ -708,7 +709,7 @@ Basic liability включена по умолчанию.
 ## Input
 
 ```text
-No additional insurance selected
+No additional Protection Plan selected
 ```
 
 ---
@@ -716,7 +717,7 @@ No additional insurance selected
 ## Expected Behavior
 
 - base coverage included;
-- no duplicate insurance charges.
+- no duplicate protection charges.
 
 ---
 
