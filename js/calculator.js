@@ -530,6 +530,8 @@
       stageBreakdown: {
         pickup: {
           total: money(pickupCost),
+          laborMinutes: Math.max(pickupLoadMinutes, settings.minLoadingMinutes),
+          laborHours: money(Math.max(pickupLoadMinutes, settings.minLoadingMinutes) / 60),
           components: {
             labor: money(pickupLabor),
             mileage: money(pickupDistance * pickupVehicle.maintenancePerMile + pickupDistance * fuelCostPerMile(pickupVehicle)),
@@ -555,6 +557,8 @@
         },
         delivery: {
           total: money(deliveryCost),
+          laborMinutes: Math.max(deliveryUnloadMinutes, settings.minLoadingMinutes - 10),
+          laborHours: money(Math.max(deliveryUnloadMinutes, settings.minLoadingMinutes - 10) / 60),
           components: {
             labor: money(deliveryLabor),
             mileage: money(deliveryDistance * deliveryVehicle.maintenancePerMile + deliveryDistance * fuelCostPerMile(deliveryVehicle)),

@@ -11,6 +11,24 @@
     return Number.isFinite(parsed) ? parsed : fallback;
   }
 
+  function money(value) {
+    return Math.round(number(value) * 100) / 100;
+  }
+
+  function ratio(numerator, denominator) {
+    const parsedDenominator = number(denominator);
+    return parsedDenominator ? number(numerator) / parsedDenominator : 0;
+  }
+
+  function financialFloorStatus(revenue, hardCostFloor, fullyAllocatedCostFloor) {
+    const parsedRevenue = number(revenue);
+    const hardFloor = number(hardCostFloor);
+    const fullyAllocatedFloor = number(fullyAllocatedCostFloor);
+    if (parsedRevenue >= fullyAllocatedFloor) return "STANDARD";
+    if (parsedRevenue >= hardFloor) return "APPROVAL_REQUIRED";
+    return "BLOCK";
+  }
+
   function normalizeItem(item, index) {
     const source = item || {};
     return {
@@ -386,6 +404,174 @@
     };
   }
 
+  function stageFinancialOutput(stageKey, stageSource, revenue, extra = {}) {
+    const components = stageSource?.components || {};
+    const laborCost = number(components.labor);
+    const operationalCost = number(stageSource?.total) + number(extra.reportingOperationalCost);
+    const fixedCostAllocation = number(components.managementDispatch) + number(extra.fixedCostAllocation);
+    const sharedCostAllocation = number(components.managerFee) + number(extra.sharedCostAllocation);
+    const variableCost = Math.max(0, operationalCost - fixedCostAllocation - sharedCostAllocation);
+    const hardCostFloor = variableCost;
+    const fullyAllocatedCostFloor = variableCost + fixedCostAllocation + sharedCostAllocation;
+    const grossProfitAmount = number(revenue) - fullyAllocatedCostFloor;
+    const markupAmount = number(revenue) - operationalCost;
+    const laborMinutes = number(stageSource?.laborMinutes) + number(extra.laborMinutes);
+    const laborHours = laborMinutes / 60;
+    return {
+      stage: stageKey,
+      operationalCost: money(operationalCost),
+      variableCost: money(variableCost),
+      fixedCostAllocation: money(fixedCostAllocation),
+      sharedCostAllocation: money(sharedCostAllocation),
+      hardCostFloor: money(hardCostFloor),
+      fullyAllocatedCostFloor: money(fullyAllocatedCostFloor),
+      revenue: money(revenue),
+      markupAmount: money(markupAmount),
+      markupPercent: ratio(markupAmount, operationalCost),
+      grossProfitAmount: money(grossProfitAmount),
+      grossMarginPercent: ratio(grossProfitAmount, revenue),
+      laborCost: money(laborCost),
+      laborMinutes: money(laborMinutes),
+      laborHours: money(laborHours),
+      laborCostPercent: ratio(laborCost, revenue),
+      financialFloorStatus: financialFloorStatus(revenue, hardCostFloor, fullyAllocatedCostFloor),
+    };
+  }
+
+  function actualsPlaceholder() {
+    return {
+      status: "NOT_AVAILABLE",
+      pickupCost: null,
+      interstateCost: null,
+      deliveryCost: null,
+      routePairCost: null,
+      revenue: null,
+      grossProfit: null,
+      grossMarginPercent: null,
+    };
+  }
+
+  function variancePlaceholder() {
+    return {
+      pickupCost: null,
+      interstateCost: null,
+      deliveryCost: null,
+      routePairCost: null,
+      revenue: null,
+      grossProfit: null,
+      grossMarginPercent: null,
+    };
+  }
+
+  function financialOutput(result, variablesSnapshot) {
+    const totals = result?.totals || {};
+    const stages = result?.stageBreakdown || {};
+    const settings = variablesSnapshot?.settings || window.CalculatorVariables?.settings || {};
+    const brokerFeeRate = number(settings.brokerFeeRate);
+    const rawPrice = number(totals.rawPrice);
+    const additionalCharges = number(totals.additionalCharges);
+    const quoteAdjustment = number(totals.manualAdjustment) + number(totals.extraLaborCost);
+    const brokeredServicePrice = Math.max(0, rawPrice - additionalCharges - quoteAdjustment);
+    const brokerFeeAmount = brokeredServicePrice * brokerFeeRate;
+    const netRevenueAfterBrokerFee = rawPrice - brokerFeeAmount;
+    const routeCost = number(totals.routeCost);
+    const operationalCost = number(totals.operationalCost);
+    const insurance = number(totals.fvpProtectionCost ?? totals.insurance);
+    const damageReserve = Math.max(0, operationalCost - routeCost - insurance);
+    const pickupBaseCost = number(stages.pickup?.total);
+    const interstateBaseCost = number(stages.interstate?.total);
+    const deliveryBaseCost = number(stages.delivery?.total);
+    const sharedOperationalCost = insurance;
+    const pickupOperationalCost = pickupBaseCost + damageReserve;
+    const stageFloorTotal = pickupOperationalCost + interstateBaseCost + deliveryBaseCost + sharedOperationalCost;
+    const revenueBase = stageFloorTotal || 1;
+    const allocateRevenue = (stageCost) => netRevenueAfterBrokerFee * (number(stageCost) / revenueBase);
+    const pickupRevenue = allocateRevenue(pickupOperationalCost);
+    const interstateRevenue = allocateRevenue(interstateBaseCost);
+    const deliveryRevenue = allocateRevenue(deliveryBaseCost);
+    const sharedRevenue = netRevenueAfterBrokerFee - pickupRevenue - interstateRevenue - deliveryRevenue;
+
+    const stageOutputs = {
+      PICKUP: stageFinancialOutput("PICKUP", stages.pickup, pickupRevenue, {
+        sharedCostAllocation: damageReserve,
+        reportingOperationalCost: damageReserve,
+      }),
+      INTERSTATE: stageFinancialOutput("INTERSTATE", stages.interstate, interstateRevenue),
+      DELIVERY: stageFinancialOutput("DELIVERY", stages.delivery, deliveryRevenue),
+      SHARED: stageFinancialOutput("SHARED", null, sharedRevenue, {
+        sharedCostAllocation: sharedOperationalCost,
+        reportingOperationalCost: sharedOperationalCost,
+      }),
+    };
+
+    const variableCost = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.variableCost), 0);
+    const fixedCostAllocation = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.fixedCostAllocation), 0);
+    const sharedCostAllocation = Object.values(stageOutputs).reduce((sum, stage) => sum + number(stage.sharedCostAllocation), 0);
+    const hardCostFloor = variableCost;
+    const fullyAllocatedCostFloor = variableCost + fixedCostAllocation + sharedCostAllocation;
+    const contributionAmount = netRevenueAfterBrokerFee - variableCost;
+    const grossProfitAmount = netRevenueAfterBrokerFee - fullyAllocatedCostFloor;
+    const markupAmount = netRevenueAfterBrokerFee - operationalCost;
+    const customerPriceBeforeRounding = rawPrice;
+
+    return {
+      contractVersion: "financial-output-v3",
+      formulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
+      configurationVersion: variablesSnapshot?.variablesVersion || window.CalculatorVariables?.variablesVersion || "unknown",
+      selectedBasis: totals.selectedCostBasis || "none",
+      order: {
+        financialFloorStatus: financialFloorStatus(netRevenueAfterBrokerFee, hardCostFloor, fullyAllocatedCostFloor),
+        damageReserve: {
+          amount: money(damageReserve),
+          originalPricingAllocation: "ORDER_LEVEL",
+          reportingAllocation: "PICKUP",
+        },
+        buySide: {
+          variableCost: money(variableCost),
+          fixedCostAllocation: money(fixedCostAllocation),
+          sharedCostAllocation: money(sharedCostAllocation),
+          directOperationalCost: money(operationalCost),
+          hardCostFloor: money(hardCostFloor),
+          fullyAllocatedCostFloor: money(fullyAllocatedCostFloor),
+        },
+        sellSide: {
+          priceBeforeBrokerFee: money(netRevenueAfterBrokerFee),
+          brokerFeeAmount: money(brokerFeeAmount),
+          netRevenueAfterBrokerFee: money(netRevenueAfterBrokerFee),
+          finalCustomerPrice: number(totals.finalPrice),
+          customerPriceBeforeRounding: money(customerPriceBeforeRounding),
+        },
+        profitability: {
+          contributionAmount: money(contributionAmount),
+          contributionMarginPercent: ratio(contributionAmount, netRevenueAfterBrokerFee),
+          grossProfitAmount: money(grossProfitAmount),
+          grossMarginPercent: ratio(grossProfitAmount, netRevenueAfterBrokerFee),
+          markupAmount: money(markupAmount),
+          markupPercent: ratio(markupAmount, operationalCost),
+        },
+      },
+      stages: stageOutputs,
+      routePair: clone(result?.routeEconomics || result?.routeEconomicsAudit?.candidateRouteEconomics || null),
+      brokerFee: {
+        priceBeforeBrokerFee: money(netRevenueAfterBrokerFee),
+        brokerFeeRate,
+        brokerFeeAmount: money(brokerFeeAmount),
+        netRevenueAfterBrokerFee: money(netRevenueAfterBrokerFee),
+        customerPriceBeforeRounding: money(customerPriceBeforeRounding),
+        effectiveMarkupAfterBrokerFee: money(markupAmount),
+        effectiveMarkupPercentAfterBrokerFee: ratio(markupAmount, operationalCost),
+        effectiveGrossMarginAfterBrokerFee: ratio(grossProfitAmount, netRevenueAfterBrokerFee),
+        reconciliation: {
+          netRevenueAfterBrokerFee: money(customerPriceBeforeRounding - brokerFeeAmount),
+          delta: money(netRevenueAfterBrokerFee - (customerPriceBeforeRounding - brokerFeeAmount)),
+        },
+      },
+      actuals: actualsPlaceholder(),
+      variance: variancePlaceholder(),
+      validationWarnings: [],
+    };
+  }
+
   function traceRows(input, result, normalizedInputs, classification, handling, capacityFit, protection) {
     const totals = result?.totals || {};
     const stages = result?.stageBreakdown || {};
@@ -529,6 +715,7 @@
     const handling = itemHandlingFeasibility(input, result);
     const capacityFit = capacityVehicleFit(input, result);
     const protection = protectionPricing(result);
+    const financial = financialOutput(result, variablesSnapshot);
     return {
       ...result,
       calculationContract: {
@@ -544,6 +731,7 @@
         itemHandlingFeasibility: handling,
         capacityVehicleFit: capacityFit,
         protectionPricing: protection,
+        financialOutput: financial,
         routeEconomics: clone(result?.routeEconomics || null),
         routeEconomicsAudit: clone(result?.routeEconomicsAudit || null),
         trace: traceRows(input, result, normalizedInputs, classification, handling, capacityFit, protection),
@@ -568,6 +756,8 @@
     routeClassification,
     itemHandlingFeasibility,
     capacityVehicleFit,
+    financialFloorStatus,
+    financialOutput,
     referenceVersions,
     traceRows,
     finalize,
