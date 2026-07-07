@@ -128,16 +128,20 @@ Approved editable defaults:
 - NY -> CA revenue allocation: `65%`;
 - CA -> NY revenue allocation: `35%`;
 - formula version: `route-pair-revenue-allocation-v1`;
+- shadow candidate formula version: `route-pair-floor-protected-allocation-v2`;
 - config version: `route-economics-seed-2026-07-06-v1`.
 - activation mode: `SHADOW` until UAT approval.
+- shared-cost allocation method: `PLANNED_CAPACITY_SHARE`.
 
 Activation behavior:
 
 ```text
 OFF    = previous production price only
-SHADOW = previous production price + Route Economics candidate audit
+SHADOW = previous production price + Route Economics v1 candidate + floor-protected v2 candidate audit
 ACTIVE = Route Economics candidate becomes customer price
 ```
+
+`ACTIVE` uses v1 only unless Product Owner separately approves v2. V2 is `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
 
 ---
 

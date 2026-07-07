@@ -23,6 +23,23 @@ Excel is a `PROVISIONAL BASELINE`. P0 priority does not mean Ready for Developme
 - Readiness: Implemented / Ready for QA.
 - Size: L.
 
+### RFD-02. Floor-Protected Route Pair Allocation v2 Shadow Candidate
+
+- Epic: Route Economics.
+- Problem: v1 can leave the weaker direction below direct operational cost while overloading the stronger direction.
+- Business value: Product can compare a cost-floor protected route model without changing customer prices.
+- Current state: v1 remains implemented and unchanged.
+- Target state: `route-pair-floor-protected-allocation-v2` runs only in `SHADOW` and reports production vs v1 vs v2.
+- Functional requirements: calculate direction cost floor, allocate shared Manager Fee by planned capacity share, allocate only residual revenue by editable revenue allocation, preserve estimate snapshots.
+- Calculation logic: Route Pair Required Revenue = Route Pair Operational Cost x (1 + Markup Rate); Direction Required Revenue v2 = Direction Cost Floor + Residual Revenue x Direction Revenue Allocation.
+- Entities/screens: `PricingConfig.routeEconomics`, `References -> Route Pairs`, Formula Trace, route economics audit output.
+- Dependencies: existing Route Economics MVP config.
+- Risks: v2 reduces NY -> CA impact but raises CA -> NY prices; owner approval still required before activation.
+- Acceptance criteria: focused Route Economics smoke tests pass; activation remains `SHADOW`; v1 outputs are unchanged.
+- Priority: P0.
+- Readiness: Implemented / Ready for UAT.
+- Size: M.
+
 ## Ready for Product Approval
 
 ### RPA-01. Approve Excel Baseline Status and Reconciliation Path

@@ -75,14 +75,28 @@ assert(!pricingConfig.validateRouteEconomics(badAllocation).valid, "GT-RE-04 inv
 });
 
 const baselineCandidate = baseline.routeEconomicsAudit.candidateRouteEconomics;
+const baselineV2 = baseline.routeEconomicsAudit.routeEconomicsV2;
 assert(baseline.totals.finalPrice === 1470, "SHADOW mode must keep current production price.");
 assert(baseline.routeEconomics === null, "SHADOW mode must not expose candidate as active route economics.");
 assert(baseline.routeEconomicsAudit.activationMode === "SHADOW", "Expected shadow audit mode.");
 assert(baseline.routeEconomicsAudit.currentPrice === 1470, "Expected current production price in shadow audit.");
 assert(baseline.routeEconomicsAudit.candidatePrice === 1720, "Expected candidate price in shadow audit.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Expected v1 shadow price.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Expected v2 shadow price.");
 assert(baselineCandidate.routePairId === "ny-ca", "Expected quote to match NY-CA Route Pair candidate.");
 assert(baselineCandidate.routeDirectionId === "ny-ca-outbound", "Expected quote to match outbound direction candidate.");
 approx(baselineCandidate.plannedCommercialCapacity, 1485, 0.000001, "Baseline candidate planned commercial capacity");
+assert(baselineV2.formulaVersion === "route-pair-floor-protected-allocation-v2", "V2 formula version should be separate.");
+approx(baselineV2.directionCostFloor + baselineV2.allocatedResidualRevenue, baselineV2.directionRequiredRevenueV2, 0.000001, "V2 residual allocation formula");
+approx(baselineV2.directionRequiredRevenueV2, baselineV2.directionRequiredRevenue, 0.000001, "V2 direction required revenue alias");
+approx(baselineV2.costFloorDeltaV2, baselineV2.allocatedResidualRevenue, 0.000001, "V2 cost-floor delta should equal allocated residual.");
+assert(baselineV2.costFloorDeltaV2 >= 0, "V2 must protect direction cost floor.");
+approx(baselineV2.routePairOperationalCost, baselineV2.routePairCostFloor, 0.000001, "V2 cost floor should reconcile to operational cost with current shared costs.");
+approx(baselineV2.residualRevenue, baselineV2.routePairMarkupAmount, 0.000001, "V2 residual should equal markup amount in current config.");
+approx(baselineV2.reconciliationDelta, 0, 0.01, "V2 direction revenue reconciliation");
+assert(baselineV2.sharedCostAllocationMethod === "PLANNED_CAPACITY_SHARE", "V2 shared costs should use planned capacity share.");
+approx(baselineV2.directionCostFloors.reduce((sum, entry) => sum + entry.directionAllocatedSharedCost, 0), baselineV2.managerFee, 0.000001, "V2 Manager Fee allocated once.");
+approx(baselineV2.directionCostFloors.reduce((sum, entry) => sum + entry.directionCostFloor, 0), baselineV2.routePairCostFloor, 0.000001, "V2 direction cost floors total.");
 assert(
   baseline.calculationContract.trace.some((row) => row.formulaId === "RE-011" && row.outputPath === "routeEconomics.orderInterstateRevenue"),
   "Expected Route Economics formula trace row.",
@@ -90,6 +104,10 @@ assert(
 assert(
   baseline.calculationContract.trace.some((row) => row.formulaId === "RE-SHADOW-004" && row.outputPath === "routeEconomicsAudit.priceDelta"),
   "Expected Route Economics shadow trace row.",
+);
+assert(
+  baseline.calculationContract.trace.some((row) => row.formulaId === "RE-V2-023" && row.outputPath === "routeEconomicsAudit.routeEconomicsV2.costFloorDeltaV2"),
+  "Expected v2 Formula Trace cost-floor row.",
 );
 
 const frozenEstimate = clone({ formulaVersion: baseline.calculationContract.formulaVersion, result: baseline });
@@ -101,7 +119,10 @@ const changedUtilizationCandidate = changedUtilizationQuote.routeEconomicsAudit.
 assert(changedUtilizationQuote.routeEconomicsAudit.candidateRouteEconomics.routeEconomicsConfigVersion !== baselineCandidate.routeEconomicsConfigVersion, "GT-RE-06 config version should change after edited variables.");
 approx(changedUtilizationCandidate.plannedCommercialCapacity, 1402.5, 0.000001, "GT-RE-06 planned commercial capacity after utilization change");
 assert(changedUtilizationCandidate.directionUnitRevenue > baselineCandidate.directionUnitRevenue, "GT-RE-06 unit revenue should increase when planned capacity decreases.");
+assert(changedUtilizationQuote.routeEconomicsAudit.routeEconomicsV2.routeEconomicsConfigVersion !== baselineV2.routeEconomicsConfigVersion, "V2 config version should change after edited variables.");
+approx(changedUtilizationQuote.routeEconomicsAudit.routeEconomicsV2.plannedCommercialCapacity, 1402.5, 0.000001, "V2 planned commercial capacity after utilization change");
 assert(frozenEstimate.result.routeEconomicsAudit.candidateRouteEconomics.plannedCommercialCapacity === 1485, "GT-RE-06 frozen estimate must retain original planned capacity.");
+assert(frozenEstimate.result.routeEconomicsAudit.routeEconomicsV2.plannedCommercialCapacity === 1485, "V2 frozen estimate must retain original planned capacity.");
 assert(frozenEstimate.result.totals.finalPrice === baseline.totals.finalPrice, "GT-RE-06 frozen estimate must retain original final price.");
 assert(frozenEstimate.result.calculationContract.trace.some((row) => row.formulaId === "RE-013" && row.value === "route-economics-seed-2026-07-06-v1"), "GT-RE-06 frozen trace must retain original config version.");
 
@@ -118,13 +139,27 @@ approx(outboundAfterAllocation.routeEconomicsAudit.candidateRouteEconomics.route
 approx(outboundAfterAllocation.routeEconomicsAudit.candidateRouteEconomics.revenueAllocationShare, 0.6, 0.000001, "GT-RE-07 outbound allocation");
 approx(returnAfterAllocation.routeEconomicsAudit.candidateRouteEconomics.revenueAllocationShare, 0.4, 0.000001, "GT-RE-07 return allocation");
 approx(outboundAfterAllocation.routeEconomicsAudit.candidateRouteEconomics.revenueAllocationShare + returnAfterAllocation.routeEconomicsAudit.candidateRouteEconomics.revenueAllocationShare, 1, 0.0001, "GT-RE-07 allocation total");
+const outboundV2AfterAllocation = outboundAfterAllocation.routeEconomicsAudit.routeEconomicsV2;
+const returnV2AfterAllocation = returnAfterAllocation.routeEconomicsAudit.routeEconomicsV2;
+approx(outboundV2AfterAllocation.routePairRequiredRevenue, baselineV2.routePairRequiredRevenue, 0.000001, "V2 route pair required revenue unchanged after allocation edit");
+approx(outboundV2AfterAllocation.routePairCostFloor, baselineV2.routePairCostFloor, 0.000001, "V2 route pair cost floor unchanged after allocation edit");
+approx(outboundV2AfterAllocation.directionCostFloor, baselineV2.directionCostFloor, 0.000001, "V2 outbound cost floor unchanged after allocation edit");
+approx(outboundV2AfterAllocation.revenueAllocationShare, 0.6, 0.000001, "V2 outbound allocation");
+approx(returnV2AfterAllocation.revenueAllocationShare, 0.4, 0.000001, "V2 return allocation");
+approx(outboundV2AfterAllocation.allocatedResidualRevenue, outboundV2AfterAllocation.residualRevenue * 0.6, 0.000001, "V2 outbound residual allocation");
+approx(returnV2AfterAllocation.allocatedResidualRevenue, returnV2AfterAllocation.residualRevenue * 0.4, 0.000001, "V2 return residual allocation");
+approx(outboundV2AfterAllocation.directionRequiredRevenueV2 + returnV2AfterAllocation.directionRequiredRevenueV2, outboundV2AfterAllocation.routePairRequiredRevenue, 0.01, "V2 required revenue reconciliation after allocation edit");
 
 const tripTotal = baselineCandidate.tripCosts.reduce((sum, trip) => sum + trip.total, 0);
 approx(baselineCandidate.routePairOperationalCost, tripTotal + 250, 0.000001, "GT-RE-08 Manager Fee applied once");
 assert(!baselineCandidate.tripCosts.some((trip) => Math.abs(trip.total - 250) < 0.000001), "GT-RE-08 Manager Fee must not be duplicated inside directions.");
+approx(baselineV2.routePairOperationalCost, tripTotal + baselineV2.managerFee, 0.000001, "V2 Manager Fee applied once");
+approx(baselineV2.directionAllocatedSharedCost + baselineV2.directionCostFloors.find((entry) => entry.routeDirectionId === "ca-ny-return").directionAllocatedSharedCost, baselineV2.managerFee, 0.000001, "V2 Manager Fee distributed across directions.");
 
 assert(["volume", "weight"].includes(baseline.totals.selectedCostBasis), "GT-RE-09 selected basis should be explicit.");
 assert(baseline.routeEconomicsAudit.selectedBasis === baselineCandidate.measure, "GT-RE-09 candidate selected basis must match route economics measure.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV2.measure === baseline.routeEconomicsAudit.selectedBasis, "V2 selected basis must match audit selected basis.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV2.capacityUnit === "cu ft", "V2 volume result should not mix weight capacity.");
 assert(baseline.totals.rawPrice > baseline.totals.routeCost, "GT-RE-09 Broker Fee and margin flow should remain active.");
 
 const activeConfig = clone(pricingConfig.readRouteEconomics());
@@ -140,6 +175,17 @@ pricingConfig.saveRouteEconomics(offConfig);
 const offResult = context.window.PricingCalculator.calculateQuote(quote);
 assert(offResult.totals.finalPrice === 1470, "OFF mode should use production price.");
 assert(offResult.routeEconomicsAudit.candidatePrice === null, "OFF mode should not calculate candidate price.");
+
+const invalidResidualConfig = clone(routeEconomics);
+invalidResidualConfig.routePairs[0].targetMarginRate = -0.01;
+pricingConfig.saveRouteEconomics(invalidResidualConfig);
+const invalidResidualResult = context.window.PricingCalculator.calculateQuote(quote);
+assert(invalidResidualResult.totals.finalPrice === 1470, "Invalid v2 residual must keep production customer price.");
+assert(invalidResidualResult.routeEconomicsAudit.routeEconomicsV2Price === null, "Invalid v2 residual should not produce a v2 price.");
+assert(
+  invalidResidualResult.routeEconomicsAudit.routeEconomicsV2.financialValidationError?.code === "ROUTE_PAIR_NEGATIVE_RESIDUAL_REVENUE",
+  "Invalid residual should create financial validation error.",
+);
 
 pricingConfig.saveRouteEconomics(routeEconomics);
 const caLocalQuote = clone(quote);
@@ -209,5 +255,7 @@ console.log(JSON.stringify({
   selectedBasis: baseline.totals.selectedCostBasis,
   currentPrice: baseline.routeEconomicsAudit.currentPrice,
   candidatePrice: baseline.routeEconomicsAudit.candidatePrice,
+  routeEconomicsV2Price: baseline.routeEconomicsAudit.routeEconomicsV2Price,
+  routeEconomicsV2FormulaVersion: baselineV2.formulaVersion,
   activePrice: activeResult.totals.finalPrice,
 }, null, 2));

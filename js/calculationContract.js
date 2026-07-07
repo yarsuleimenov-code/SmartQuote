@@ -434,9 +434,44 @@
       { formulaId: "RE-SHADOW-004", outputPath: "routeEconomicsAudit.priceDelta", value: routeEconomicsAudit.priceDelta },
       { formulaId: "RE-SHADOW-005", outputPath: "routeEconomicsAudit.priceDeltaPercent", value: routeEconomicsAudit.priceDeltaPercent },
       { formulaId: "RE-SHADOW-006", outputPath: "routeEconomicsAudit.warnings", value: routeEconomicsAudit.warnings },
+      { formulaId: "RE-SHADOW-007", outputPath: "routeEconomicsAudit.routeEconomicsV1Price", value: routeEconomicsAudit.routeEconomicsV1Price },
+      { formulaId: "RE-SHADOW-008", outputPath: "routeEconomicsAudit.routeEconomicsV2Price", value: routeEconomicsAudit.routeEconomicsV2Price },
+      { formulaId: "RE-SHADOW-009", outputPath: "routeEconomicsAudit.v2Delta", value: routeEconomicsAudit.v2Delta },
     ].map((row) => ({
       ...row,
       status: "Shadow / No customer price impact",
+      inputRecordId: input.localId || input.estimateId || null,
+    })) : [];
+
+    const routeEconomicsV2 = routeEconomicsAudit?.routeEconomicsV2 || null;
+    const routeEconomicsV2Rows = routeEconomicsV2 ? [
+      { formulaId: "RE-V2-001", outputPath: "routeEconomicsAudit.routeEconomicsV2.formulaVersion", value: routeEconomicsV2.formulaVersion },
+      { formulaId: "RE-V2-002", outputPath: "routeEconomicsAudit.routeEconomicsV2.routeEconomicsConfigVersion", value: routeEconomicsV2.routeEconomicsConfigVersion },
+      { formulaId: "RE-V2-003", outputPath: "routeEconomicsAudit.routeEconomicsV2.routePairId", value: routeEconomicsV2.routePairId },
+      { formulaId: "RE-V2-004", outputPath: "routeEconomicsAudit.routeEconomicsV2.routeDirectionId", value: routeEconomicsV2.routeDirectionId },
+      { formulaId: "RE-V2-005", outputPath: "routeEconomicsAudit.routeEconomicsV2.measure", value: routeEconomicsV2.measure },
+      { formulaId: "RE-V2-006", outputPath: "routeEconomicsAudit.routeEconomicsV2.calculatedCapacity", value: routeEconomicsV2.calculatedCapacity },
+      { formulaId: "RE-V2-007", outputPath: "routeEconomicsAudit.routeEconomicsV2.plannedUtilization", value: routeEconomicsV2.plannedUtilization },
+      { formulaId: "RE-V2-008", outputPath: "routeEconomicsAudit.routeEconomicsV2.plannedCommercialCapacity", value: routeEconomicsV2.plannedCommercialCapacity },
+      { formulaId: "RE-V2-009", outputPath: "routeEconomicsAudit.routeEconomicsV2.directionDirectOperationalCost", value: routeEconomicsV2.directionDirectOperationalCost },
+      { formulaId: "RE-V2-010", outputPath: "routeEconomicsAudit.routeEconomicsV2.sharedCostAllocationMethod", value: routeEconomicsV2.sharedCostAllocationMethod },
+      { formulaId: "RE-V2-011", outputPath: "routeEconomicsAudit.routeEconomicsV2.directionAllocatedSharedCost", value: routeEconomicsV2.directionAllocatedSharedCost },
+      { formulaId: "RE-V2-012", outputPath: "routeEconomicsAudit.routeEconomicsV2.directionCostFloor", value: routeEconomicsV2.directionCostFloor },
+      { formulaId: "RE-V2-013", outputPath: "routeEconomicsAudit.routeEconomicsV2.routePairOperationalCost", value: routeEconomicsV2.routePairOperationalCost },
+      { formulaId: "RE-V2-014", outputPath: "routeEconomicsAudit.routeEconomicsV2.markupRate", value: routeEconomicsV2.markupRate },
+      { formulaId: "RE-V2-015", outputPath: "routeEconomicsAudit.routeEconomicsV2.routePairRequiredRevenue", value: routeEconomicsV2.routePairRequiredRevenue },
+      { formulaId: "RE-V2-016", outputPath: "routeEconomicsAudit.routeEconomicsV2.routePairCostFloor", value: routeEconomicsV2.routePairCostFloor },
+      { formulaId: "RE-V2-017", outputPath: "routeEconomicsAudit.routeEconomicsV2.residualRevenue", value: routeEconomicsV2.residualRevenue },
+      { formulaId: "RE-V2-018", outputPath: "routeEconomicsAudit.routeEconomicsV2.revenueAllocationShare", value: routeEconomicsV2.revenueAllocationShare },
+      { formulaId: "RE-V2-019", outputPath: "routeEconomicsAudit.routeEconomicsV2.allocatedResidualRevenue", value: routeEconomicsV2.allocatedResidualRevenue },
+      { formulaId: "RE-V2-020", outputPath: "routeEconomicsAudit.routeEconomicsV2.directionRequiredRevenueV2", value: routeEconomicsV2.directionRequiredRevenueV2 },
+      { formulaId: "RE-V2-021", outputPath: "routeEconomicsAudit.routeEconomicsV2.directionUnitRevenue", value: routeEconomicsV2.directionUnitRevenue },
+      { formulaId: "RE-V2-022", outputPath: "routeEconomicsAudit.routeEconomicsV2.orderInterstateRevenue", value: routeEconomicsV2.orderInterstateRevenue },
+      { formulaId: "RE-V2-023", outputPath: "routeEconomicsAudit.routeEconomicsV2.costFloorDeltaV2", value: routeEconomicsV2.costFloorDeltaV2 },
+      { formulaId: "RE-V2-024", outputPath: "routeEconomicsAudit.routeEconomicsV2.financialValidationError", value: routeEconomicsV2.financialValidationError },
+    ].map((row) => ({
+      ...row,
+      status: "Shadow candidate / Floor-protected allocation v2",
       inputRecordId: input.localId || input.estimateId || null,
     })) : [];
 
@@ -484,7 +519,7 @@
       inputRecordId: input.localId || input.estimateId || null,
     }));
 
-    return baselineRows.concat(routeEconomicsRows, routeEconomicsShadowRows, formulaSprintRows, contractOnlyRows);
+    return baselineRows.concat(routeEconomicsRows, routeEconomicsShadowRows, routeEconomicsV2Rows, formulaSprintRows, contractOnlyRows);
   }
 
   function finalize(input, result) {

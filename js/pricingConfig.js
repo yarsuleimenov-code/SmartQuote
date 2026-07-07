@@ -169,6 +169,8 @@
       routeEconomicsActivationMode: ["OFF", "SHADOW", "ACTIVE"].includes(raw.routeEconomicsActivationMode)
         ? raw.routeEconomicsActivationMode
         : "SHADOW",
+      routeEconomicsCandidateFormulaVersionV2: raw.routeEconomicsCandidateFormulaVersionV2 || "route-pair-floor-protected-allocation-v2",
+      sharedCostAllocationMethod: raw.sharedCostAllocationMethod || "PLANNED_CAPACITY_SHARE",
       fallbackPlannedUtilization: raw.fallbackPlannedUtilization === "" || raw.fallbackPlannedUtilization === null || raw.fallbackPlannedUtilization === undefined
         ? 0.75
         : Number(raw.fallbackPlannedUtilization),
@@ -196,6 +198,9 @@
     }
     if (!["OFF", "SHADOW", "ACTIVE"].includes(normalized.routeEconomicsActivationMode)) {
       errors.push("Route Economics activation mode must be OFF, SHADOW, or ACTIVE.");
+    }
+    if (!["PLANNED_CAPACITY_SHARE"].includes(normalized.sharedCostAllocationMethod)) {
+      errors.push("Shared cost allocation method must be PLANNED_CAPACITY_SHARE.");
     }
     const informationalThreshold = Number(normalized.priceImpactThresholds?.informationalMaxDeltaPercent);
     const reviewThreshold = Number(normalized.priceImpactThresholds?.reviewRequiredMaxDeltaPercent);

@@ -26,6 +26,21 @@ Assumption: Route Economics NY <-> CA is approved; margin, fuel, storage, FVP, i
   - old estimate snapshots remain frozen;
   - `tools/smoke_test_route_economics.js` passes.
 
+### 0a. P0 Add Floor-Protected v2 in Shadow Mode
+
+- Sequence: after v1 checkpoint.
+- Dependencies: Route Pair / Route Direction references and shadow audit.
+- Expected result: production, v1, and v2 prices are available for audit while customer price remains production.
+- Definition of Done:
+  - v1 formula and outputs remain reproducible;
+  - v2 formula version is `route-pair-floor-protected-allocation-v2`;
+  - Direction Cost Floor is calculated for both volume and weight models;
+  - shared Manager Fee is included once and allocated by `PLANNED_CAPACITY_SHARE` for floor analysis;
+  - revenue allocation applies only to residual revenue;
+  - Formula Trace includes v2 intermediate outputs;
+  - activation mode remains `SHADOW`;
+  - focused regression and smoke tests pass.
+
 ### 1. P0 Reconcile Excel Pricing Baseline with SmartQuote
 
 - Sequence: first.

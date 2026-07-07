@@ -92,6 +92,8 @@ Declared value assumption: total declared value `$10,000`, FVP rate `2.5%`, fixe
 
 Implemented MVP formula version: `route-pair-revenue-allocation-v1`.
 
+Shadow candidate formula version: `route-pair-floor-protected-allocation-v2`.
+
 Configuration version: `route-economics-seed-2026-07-06-v1`.
 
 Initial activation mode: `SHADOW`. Expected Final Price remains the old production price until activation mode is switched to `ACTIVE`; candidate price is stored in `routeEconomicsAudit`.
@@ -115,6 +117,10 @@ Approved editable defaults:
 | GT-RE-07 | Allocation changes from `65/35` to `60/40` | volume | Route Pair Required Revenue unchanged | route margin unchanged at pair level | direction shares update | validation pass |
 | GT-RE-08 | Manager Fee applied once | volume | Route Pair Operational Cost = outbound trip + return trip + `$250` | embedded once | not duplicated in directions | validation pass |
 | GT-RE-09 | Volume/weight consistency | selected max model | route economics measure = selected basis | margin/gross-up use selected basis | trace uses selected direction | validation pass |
+| GT-RE-V2-01 | v2 reconciliation | selected max model | outbound required revenue + return required revenue = Route Pair Required Revenue | markup rate only | trace includes `RE-V2-*` rows | validation pass |
+| GT-RE-V2-02 | v2 cost-floor protection | selected max model | Direction Required Revenue v2 >= Direction Cost Floor | residual revenue only | no customer-facing candidate output | production price unchanged |
+| GT-RE-V2-03 | v2 residual allocation | selected max model | `65% / 35%` applies only to residual revenue | cost floor excluded from share split | v1 output unchanged | validation pass |
+| GT-RE-V2-04 | v2 invalid residual | selected max model | negative residual creates financial validation error | no v2 price used | production price unchanged | validation pass |
 
 | Test ID | Formula version | Configuration version | Scenario | Expected selected basis | Expected stage costs | Expected margin | Expected Broker Fee | Expected Final Price |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |

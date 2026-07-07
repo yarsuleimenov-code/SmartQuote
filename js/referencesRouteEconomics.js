@@ -56,6 +56,7 @@
     routeEconomics.fallbackPlannedUtilization = decimalPercent(root.querySelector("[data-field='fallbackPlannedUtilization']")?.value);
     routeEconomics.routeEconomicsMode = root.querySelector("[data-field='routeEconomicsMode']")?.value || "ROUTE_PAIR_REVENUE_ALLOCATION";
     routeEconomics.routeEconomicsActivationMode = root.querySelector("[data-field='routeEconomicsActivationMode']")?.value || "SHADOW";
+    routeEconomics.sharedCostAllocationMethod = root.querySelector("[data-field='sharedCostAllocationMethod']")?.value || "PLANNED_CAPACITY_SHARE";
     routeEconomics.priceImpactThresholds = {
       informationalMaxDeltaPercent: decimalPercent(root.querySelector("[data-field='informationalMaxDeltaPercent']")?.value),
       reviewRequiredMaxDeltaPercent: decimalPercent(root.querySelector("[data-field='reviewRequiredMaxDeltaPercent']")?.value),
@@ -165,6 +166,11 @@
           </label>
           <label class="text-sm text-slate-600">Fallback Utilization, %
             <input data-field="fallbackPlannedUtilization" type="number" step="0.01" min="0.01" max="100" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-right text-slate-800" value="${percent(routeEconomics.fallbackPlannedUtilization)}" />
+          </label>
+          <label class="text-sm text-slate-600">Shared Cost Allocation
+            <select data-field="sharedCostAllocationMethod" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-800">
+              <option value="PLANNED_CAPACITY_SHARE" ${routeEconomics.sharedCostAllocationMethod === "PLANNED_CAPACITY_SHARE" ? "selected" : ""}>Planned capacity share</option>
+            </select>
           </label>
           <label class="text-sm text-slate-600">Info Delta Max, %
             <input data-field="informationalMaxDeltaPercent" type="number" step="0.01" min="0" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-right text-slate-800" value="${percent(routeEconomics.priceImpactThresholds?.informationalMaxDeltaPercent)}" />

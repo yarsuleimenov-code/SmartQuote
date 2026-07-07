@@ -22,8 +22,11 @@ Status: `APPROVED AS EDITABLE MVP DEFAULTS`.
 | NY -> CA Revenue Allocation | 65% |
 | CA -> NY Revenue Allocation | 35% |
 | Formula Version | `route-pair-revenue-allocation-v1` |
+| Shadow Candidate Formula Version | `route-pair-floor-protected-allocation-v2` |
+| v2 Status | `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING` |
 | Configuration Version | `route-economics-seed-2026-07-06-v1` |
 | Initial Activation Mode | `SHADOW` |
+| Shared Cost Allocation Method | `PLANNED_CAPACITY_SHARE` |
 
 ## Decision 1: Margin Rate
 

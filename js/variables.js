@@ -234,6 +234,8 @@
       routeEconomicsConfigVersion: "route-economics-seed-2026-07-06-v1",
       routeEconomicsMode: "ROUTE_PAIR_REVENUE_ALLOCATION",
       routeEconomicsActivationMode: "SHADOW",
+      routeEconomicsCandidateFormulaVersionV2: "route-pair-floor-protected-allocation-v2",
+      sharedCostAllocationMethod: "PLANNED_CAPACITY_SHARE",
       fallbackPlannedUtilization: 0.75,
       priceImpactThresholds: {
         informationalMaxDeltaPercent: 0.1,

@@ -288,6 +288,22 @@ Risk: this example shows a large increase, not “a couple percent.” The formu
 
 ## Required Formula Trace Output
 
+Route Economics v2 status: `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
+
+For `route-pair-floor-protected-allocation-v2`, Formula Trace must consume calculation-engine output and show:
+
+- production price, v1 candidate price, and v2 candidate price;
+- direct direction operational cost;
+- shared-cost allocation method;
+- allocated shared cost;
+- direction cost floor;
+- route-pair cost floor;
+- markup rate and required revenue;
+- residual revenue;
+- allocated residual revenue;
+- direction required revenue v2;
+- cost-floor delta.
+
 Each calculated line must expose:
 
 ```text

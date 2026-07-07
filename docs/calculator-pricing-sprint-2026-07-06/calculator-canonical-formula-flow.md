@@ -248,6 +248,53 @@ Reason:
 
 - Option A is simpler but produces the wrong directional incentive.
 - Option B directly addresses the meeting problem: round-trip economics and direction-level price balancing.
+
+## Shadow Candidate: Floor-Protected Allocation v2
+
+Status: `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
+
+Formula version: `route-pair-floor-protected-allocation-v2`.
+
+This version keeps production pricing and `route-pair-revenue-allocation-v1` unchanged. In `SHADOW`, SmartQuote now calculates production, v1, and v2 prices for audit comparison.
+
+```text
+Direction Direct Operational Cost =
+Fuel
++ Vehicle Maintenance / Depreciation
++ Interstate Driver Cost
++ Direction-Specific Mandatory Costs
+
+Direction Planned Capacity Share =
+Direction Planned Commercial Capacity / Total Route Pair Planned Commercial Capacity
+
+Direction Allocated Shared Cost =
+Route Pair Mandatory Shared Cost * Direction Planned Capacity Share
+
+Direction Cost Floor =
+Direction Direct Operational Cost + Direction Allocated Shared Cost
+
+Route Pair Required Revenue =
+Route Pair Operational Cost * (1 + Markup Rate)
+
+Residual Revenue =
+Route Pair Required Revenue - Route Pair Cost Floor
+
+Direction Required Revenue v2 =
+Direction Cost Floor + (Residual Revenue * Direction Revenue Allocation)
+```
+
+Validation:
+
+- `Residual Revenue` must be `>= 0`; otherwise v2 returns a financial validation error and customer price remains production.
+- Direction required revenues must reconcile to Route Pair Required Revenue within `$0.01`.
+- `Direction Required Revenue v2 >= Direction Cost Floor`.
+
+Separation of variables:
+
+- Planned utilization defines planned commercial capacity only.
+- Shared-cost allocation uses `sharedCostAllocationMethod = PLANNED_CAPACITY_SHARE`.
+- Revenue allocation applies only to residual revenue.
+- No direction price factor is applied in this mode.
 - The approved defaults remain editable references, not code constants.
 
 ## Non-Duplication Proof

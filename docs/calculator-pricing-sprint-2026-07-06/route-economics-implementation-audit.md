@@ -4,11 +4,15 @@
 
 Formula version: `route-pair-revenue-allocation-v1`.
 
+Shadow candidate formula version: `route-pair-floor-protected-allocation-v2`.
+
 Configuration version: `route-economics-seed-2026-07-06-v1`.
 
 Activation mode: `SHADOW`.
 
-Recommendation: keep `SHADOW` for UAT. Do not switch to `ACTIVE` until Product Owner accepts the NY -> CA high-impact price deltas and CA -> NY direction cost-floor warnings.
+V2 status: `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
+
+Recommendation: keep `SHADOW`. V2 removes CA -> NY cost-floor warnings but increases CA -> NY customer-price impact; Product Owner approval is still required before any activation decision.
 
 ## Formula Audit
 
@@ -86,6 +90,28 @@ Route Pair Required Revenue
 ```
 
 It does not distribute Pickup Revenue, Delivery Revenue, Broker Fee, or already allocated order revenue.
+
+### Floor-Protected Allocation v2
+
+Result: passed in shadow regression.
+
+```text
+Direction Cost Floor =
+Direction Direct Operational Cost
++ Direction Allocated Shared Cost
+
+Residual Revenue =
+Route Pair Required Revenue - Route Pair Cost Floor
+
+Direction Required Revenue v2 =
+Direction Cost Floor + Residual Revenue x Direction Revenue Allocation
+```
+
+- Shared mandatory cost currently means the round-trip Interstate Manager Fee.
+- Shared cost allocation method: `PLANNED_CAPACITY_SHARE`.
+- Revenue allocation `65% / 35%` applies only to residual revenue.
+- Route Pair Required Revenue still uses markup: `Route Pair Operational Cost x (1 + marginRate)`.
+- Customer price remains production in `SHADOW`.
 
 ### Volume / Weight
 
@@ -199,12 +225,18 @@ Result:
 
 Passed at route-pair level.
 
-Direction floor check:
+Direction floor check under v1:
 
 - NY -> CA UAT cases: no direction cost-floor warnings.
 - CA -> NY UAT cases: 10 direction cost-floor warnings.
 
 Reason: the 35% return-direction revenue share keeps market price low, but the order-level Interstate revenue can fall below variable cost plus mandatory allocated costs for tested return orders.
+
+Direction floor check under v2:
+
+- NY -> CA UAT cases: no direction cost-floor warnings.
+- CA -> NY UAT cases: no direction cost-floor warnings.
+- Remaining warnings are price-impact thresholds, not cost-floor failures.
 
 The warning is audit-only and does not block calculation.
 
