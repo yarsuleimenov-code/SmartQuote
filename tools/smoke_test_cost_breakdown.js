@@ -94,8 +94,15 @@ const result = context.window.PricingCalculator.calculateQuote(quote);
 const financialOutput = result.calculationContract.financialOutput;
 const sections = context.window.CostBreakdownV3.renderFinancialSections(financialOutput);
 const combinedHtml = [
+  sections.priceStoryline,
+  sections.priceMix,
+  sections.operationalCostRows,
+  sections.orderComponentCards,
+  sections.profitabilityRows,
+  sections.financialHealthCards,
   sections.summaryCards,
   sections.stageRows,
+  sections.stageDetails,
   sections.brokerRows,
   sections.costFloorRows,
   sections.orderLevelRows,
@@ -121,9 +128,20 @@ assert(sections.stageRows.includes("$430.52"), "Pickup allocated revenue should 
 
 assert(sections.stageRevenueMethod === "PROPORTIONAL_TO_FULLY_ALLOCATED_COST", "Expected provisional revenue allocation method.");
 assert(sections.stageRevenueStatus === "PROVISIONAL_NOT_OWNER_APPROVED", "Expected provisional revenue allocation status.");
-assert(sections.summaryCards.includes("Gross Margin"), "Gross margin must be shown separately.");
-assert(sections.summaryCards.includes("Markup Rate"), "Markup rate must be shown separately.");
+assert(sections.priceStoryline.includes("Operational Cost"), "Price Storyline must start with operational cost.");
+assert(sections.priceStoryline.includes("Additional Charges"), "Price Storyline must show additional charges.");
+assert(sections.priceStoryline.includes("Markup / Pricing Revenue"), "Price Storyline must show markup explicitly.");
+assert(sections.priceStoryline.includes("Broker Fee Impact"), "Price Storyline must show Broker Fee impact.");
+assert(sections.priceStoryline.includes("Customer Price before Rounding"), "Price Storyline must show customer price before rounding.");
+assert(sections.priceStoryline.includes("Final Customer Price"), "Price Storyline must end with final customer price.");
+assert(sections.operationalCostRows.includes("Pickup"), "Price Composition must include Pickup operational cost.");
+assert(sections.operationalCostRows.includes("Total Operational Cost"), "Price Composition must include total operational cost.");
+assert(sections.orderComponentCards.includes("damageReserve"), "Price Composition must include Damage Reserve.");
+assert(sections.profitabilityRows.includes("Gross Margin"), "Gross margin must be shown separately.");
+assert(sections.profitabilityRows.includes("Markup Rate"), "Markup rate must be shown separately.");
 assert(!sections.summaryCards.includes("Markup Margin"), "Markup must not be labelled as margin.");
+assert(sections.financialHealthCards.includes("Hard Cost Floor"), "Financial Health must include hard cost floor.");
+assert(sections.financialHealthCards.includes("Financial Floor Status"), "Financial Health must include floor status.");
 
 assert(sections.orderLevelRows.includes("UNRESOLVED"), "Unresolved order-level components must remain visible.");
 assert(sections.orderLevelRows.includes("protectionPlan") || sections.orderLevelRows.includes("protection Plan"), "Protection Plan must remain order-level.");
@@ -137,6 +155,9 @@ assert(sections.laborRows.includes("PARTIAL HANDLING ONLY"), "Partial handling-o
 assert(sections.routeShadowNotice.includes("Shadow calculation only"), "SHADOW Route Economics notice should be visible.");
 assert(sections.routeRows.includes("Route Economics v2 Price"), "Route section should show v2 shadow price.");
 assert(sections.reconciliationRows.includes("Reconciled"), "Reconciliation status should render.");
+assert(sections.stageDetails.includes("Pickup Details"), "Route stage details should include Pickup.");
+assert(sections.stageDetails.includes("Interstate Details"), "Route stage details should include Interstate.");
+assert(sections.stageDetails.includes("Delivery Details"), "Route stage details should include Delivery.");
 
 const toleranceClone = clone(financialOutput);
 toleranceClone.reconciliation.cost.delta = 0.01;
@@ -175,17 +196,23 @@ const html = fs.readFileSync("breakdown.html", "utf8");
 const breakdownJs = fs.readFileSync("js/breakdown.js", "utf8");
 [
   "Cost Breakdown v3",
-  "Provisional Stage Revenue Allocation",
-  "Stage Financials",
+  "Price Storyline",
+  "Operational Cost",
+  "Additional and Order-Level Components",
+  "Revenue and Profitability",
+  "Financial Health",
+  "Stage Economics",
+  "Financial Audit",
   "Order-Level Components",
   "Labor Time",
   "Route Economics",
-  "Reconciliation",
+  "Cost and Revenue Reconciliation",
   "Validation Warnings",
-  "Quoted vs Actual",
+  "Actual vs Quoted",
   "Financial Output Contract Payload",
 ].forEach((label) => assert(html.includes(label), `Expected Cost Breakdown v3 UI to include ${label}.`));
 assert(breakdownJs.includes("renderFinancialSections"), "Expected contract-only renderer.");
+assert(!breakdownJs.includes("totals."), "Cost Breakdown UI must not read legacy totals fields.");
 assert(!breakdownJs.includes("totals.margin"), "Cost Breakdown UI must not read totals.margin.");
 assert(!breakdownJs.includes("stageBreakdown"), "Cost Breakdown UI must not read legacy stageBreakdown.");
 assert(!breakdownJs.includes("routeEconomics.orderInterstateRevenue"), "Cost Breakdown UI must not read legacy route economics sell revenue.");

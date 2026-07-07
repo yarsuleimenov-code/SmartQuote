@@ -237,7 +237,7 @@ assert(quoteDraftUi.includes("Requires declared value."), "Expected compact FVP 
 assert(!quoteDraftHtml.includes(">Narrow<"), "Expected broker-facing Narrow control to be hidden.");
 assert(!quoteDraftHtml.includes("Long carry, ft"), "Expected broker-facing Long Carry control to be hidden.");
 assert(!quoteDraftHtml.includes("Bubble Protection</option>"), "Expected Bubble Protection not to be hardcoded as broker-facing option.");
-assert(breakdownHtml.includes("Stage Financials"), "Expected Cost Breakdown v3 to include contract stage financials.");
+assert(breakdownHtml.includes("Stage Economics"), "Expected Cost Breakdown v3 to include contract stage economics.");
 assert(breakdownHtml.includes("Financial Output Contract Payload"), "Expected Cost Breakdown v3 to expose the contract payload for audit.");
 assert(estimateDocumentHtml.includes("Protection Plans & Liability"), "Expected customer estimate document to use Protection Plans language.");
 assert(!estimateDocumentHtml.includes("Operational Cost"), "Expected customer estimate document not to expose Operational Cost.");

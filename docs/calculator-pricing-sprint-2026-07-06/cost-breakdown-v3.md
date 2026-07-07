@@ -4,7 +4,7 @@
 
 Cost Breakdown v3 is a UI view over `result.calculationContract.financialOutput`.
 
-It does not change pricing formulas, Route Economics v1/v2, Broker Fee logic, stage revenue allocation, configuration values, or activation mode.
+It does not change pricing formulas, Route Economics v1/v2, Broker Fee logic, stage revenue allocation, configuration values, actual-data contracts, or activation mode.
 
 `routeEconomicsActivationMode` remains `SHADOW`.
 
@@ -33,24 +33,106 @@ Recalculate the estimate using the current formula version.
 
 The UI must not rebuild values from legacy `totals`, `stageBreakdown`, or Route Economics audit fields.
 
-## UI Sections
+## Information Architecture
 
-Cost Breakdown v3 renders:
+The page now renders in this order:
 
-- Provisional Stage Revenue Allocation notice.
-- Order Summary cards.
-- Stage Financials table.
-- Broker Fee section.
-- Cost Floors section.
-- Order-Level Components table.
-- Labor Time table.
-- Route Economics section when contract data exists.
-- Reconciliation section.
-- Validation Warnings grouped by level.
-- Quoted vs Actual placeholder.
-- Financial Output Contract payload for audit.
+1. Page header with review source, record, draft/snapshot mode, estimate ID, customer, route, formula version, and calculation mode.
+2. Price Storyline.
+3. Price Composition.
+4. Financial Health.
+5. Stage Economics.
+6. Actual vs Quoted extension point.
+7. Financial Audit.
 
-## Stage Table Mapping
+The first screen explains the customer price before showing detailed audit tables.
+
+## Price Storyline
+
+The top financial section displays this sequence from contract fields:
+
+```text
+Operational Cost
++ Additional Charges
++ Quote Adjustments
++ Markup / Pricing Revenue
++ Broker Fee impact
+= Customer Price before Rounding
+-> Rounding Delta
+= Final Customer Price
+```
+
+Source mapping:
+
+```text
+Operational Cost -> order.buySide.directOperationalCost
+Additional Charges -> order.sellSide.additionalChargesOutsideBrokerFeeBase
+Quote Adjustments -> order.sellSide.quoteAdjustmentsOutsideBrokerFeeBase
+Markup / Pricing Revenue -> order.profitability.markupAmount
+Broker Fee impact -> brokerFee.brokerFeeAmount
+Customer Price before Rounding -> order.sellSide.customerPriceBeforeRounding
+Rounding Delta -> orderLevel.components.rounding.amount
+Final Customer Price -> order.sellSide.finalCustomerPrice
+```
+
+The UI labels markup as markup. It does not call markup `Margin`.
+
+## Price Composition
+
+Operational Cost displays:
+
+```text
+Pickup
+Interstate
+Delivery
+Shared
+Order Level
+Total Operational Cost
+```
+
+Additional and Order-Level Components displays every component from:
+
+```text
+financialOutput.orderLevel.components
+```
+
+Revenue and Profitability displays:
+
+```text
+Net Order Revenue after Broker Fee
+Markup Amount
+Markup Rate
+Gross Profit
+Gross Margin
+Contribution Amount
+Contribution Margin
+Final Customer Price
+```
+
+Markup and Gross Margin are visually and terminologically separate.
+
+## Financial Health
+
+Financial Health displays:
+
+```text
+Hard Cost Floor
+Fully Allocated Cost Floor
+Net Order Revenue
+Gross Profit
+Gross Margin
+Financial Floor Status
+```
+
+The UI includes this limitation:
+
+```text
+Financial floor statuses are reporting-only and do not block quoting.
+```
+
+## Stage Economics
+
+The stage table remains available below the primary pricing explanation.
 
 ```text
 Operational Cost -> stage.operationalCost
@@ -70,27 +152,30 @@ financialOutput.orderLevel.operationalCost
 financialOutput.orderLevel.revenue
 ```
 
-Order Level gross profit, gross margin, and markup are displayed as `—` unless the contract supplies explicit values.
+Order Level gross profit, gross margin, and markup are displayed as a dash unless the contract supplies explicit values.
 
-## Provisional Revenue Warning
-
-The UI always shows:
+The visible provisional warning is:
 
 ```text
-Stage revenue is allocated provisionally in proportion to fully allocated cost.
-It is not approved branch revenue and must not be used for payroll or accounting.
+Stage revenue allocation is provisional and is not approved for payroll or branch accounting.
 ```
 
-It also displays:
+The UI also displays:
 
 ```text
 stageRevenueAllocationMethod
 stageRevenueAllocationStatus
 ```
 
+## Route Stage Details
+
+Pickup, Interstate, and Delivery each have a collapsible detail block for available cost components and labor information.
+
+These details are secondary. They do not appear before the price explanation.
+
 ## Order-Level Components
 
-All components from `financialOutput.orderLevel.components` remain in the Order Level table.
+All components from `financialOutput.orderLevel.components` remain in the audit table.
 
 Unresolved components such as FVP, storage, access fees, manual adjustment, extra labor, and exclusive delivery uplift are not merged into Pickup, Interstate, Delivery, or Shared.
 
@@ -116,6 +201,22 @@ Only handling time is available. Driving time is not included.
 ```
 
 Handling hours are not labelled as total labor hours.
+
+## Financial Audit
+
+Technical details are grouped below the main pricing explanation:
+
+```text
+Broker Fee
+Order-Level Components
+Labor Time
+Cost and Revenue Reconciliation
+Validation Warnings
+Route Economics
+Financial Output Contract Payload
+```
+
+Raw contract payload remains the last audit block.
 
 ## Broker Fee
 
@@ -176,13 +277,17 @@ abs(delta) > 0.01 -> Reconciliation Error
 
 Small non-zero deltas are still displayed.
 
-## Actuals
+## Actual vs Quoted
 
-When `actuals.status = NOT_AVAILABLE`, the UI shows:
+This release only prepares the extension point.
+
+When actual data is missing, the UI shows:
 
 ```text
 Actual completed-trip financial data is not available.
-Quoted-vs-actual variance will appear after actual cost integration.
+Actual vs Quoted analysis will appear after actual data is attached to the estimate.
 ```
 
-Null actual and variance fields render as `—`, not `$0`.
+Null actual and variance fields render as a dash, not `$0`.
+
+The full Actual vs Quoted UI is intentionally out of scope for this visual architecture pass.

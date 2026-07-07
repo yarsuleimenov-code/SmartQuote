@@ -101,6 +101,55 @@
     `;
   }
 
+  function metric(labelText, value, formatter = formatCurrency, emphasis = false) {
+    return `
+      <div class="${emphasis ? "rounded-lg bg-slate-900 p-4 text-white" : "rounded-lg border border-slate-200 bg-white p-4"}">
+        <p class="${emphasis ? "text-xs text-slate-300" : "text-xs text-slate-500"}">${escapeHtml(labelText)}</p>
+        <p class="mt-1 text-lg font-bold ${emphasis ? "text-white" : "text-slate-900"}">${formatter(value)}</p>
+      </div>
+    `;
+  }
+
+  function componentCard(name, component) {
+    return `
+      <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-semibold text-slate-800">${escapeHtml(label(name))}</p>
+            <p class="mt-1 text-xs text-slate-500">${escapeHtml(label(component?.type))}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">${formatCurrency(component?.amount)}</p>
+            <div class="mt-1">${pill(component?.allocationStatus)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function priceMixBar(items) {
+    const positiveItems = items.map((item) => ({ ...item, value: Math.max(number(item.value), 0) }));
+    const total = positiveItems.reduce((sum, item) => sum + item.value, 0) || 1;
+    const colors = ["bg-blue-600", "bg-emerald-500", "bg-amber-500", "bg-slate-500"];
+    return `
+      <div>
+        <div class="flex h-3 overflow-hidden rounded-full bg-slate-100">
+          ${positiveItems.map((item, index) => `
+            <div class="${colors[index % colors.length]}" style="width: ${(item.value / total) * 100}%"></div>
+          `).join("")}
+        </div>
+        <div class="mt-3 grid gap-2 text-xs text-slate-600 md:grid-cols-4">
+          ${positiveItems.map((item, index) => `
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full ${colors[index % colors.length]}"></span>
+              <span>${escapeHtml(item.label)}: <b>${formatCurrency(item.value)}</b></span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function reconciliationStatus(delta) {
     return Math.abs(number(delta)) <= tolerance ? "Reconciled" : "Reconciliation Error";
   }
@@ -193,20 +242,68 @@
     const actuals = financialOutput.actuals || {};
     const variance = financialOutput.variance || {};
 
-    const summaryCards = [
-      ["Final Customer Price", sellSide.finalCustomerPrice],
+    const priceStoryline = [
+      ["Operational Cost", buySide.directOperationalCost, "+"],
+      ["Additional Charges", sellSide.additionalChargesOutsideBrokerFeeBase, "+"],
+      ["Quote Adjustments", sellSide.quoteAdjustmentsOutsideBrokerFeeBase, "+"],
+      ["Markup / Pricing Revenue", profitability.markupAmount, "+"],
+      ["Broker Fee Impact", brokerFee.brokerFeeAmount, "+"],
+      ["Customer Price before Rounding", sellSide.customerPriceBeforeRounding, "="],
+      ["Rounding Delta", orderLevel.components?.rounding?.amount, "->"],
+      ["Final Customer Price", sellSide.finalCustomerPrice, "=", true],
+    ].map(([name, value, operator, emphasis]) => `
+      <div class="${emphasis ? "rounded-lg bg-slate-900 p-4 text-white" : "rounded-lg border border-slate-200 bg-slate-50 p-4"}">
+        <p class="${emphasis ? "text-xs text-slate-300" : "text-xs text-slate-500"}">${escapeHtml(operator)} ${escapeHtml(name)}</p>
+        <p class="mt-1 text-xl font-bold ${emphasis ? "text-white" : "text-slate-900"}">${formatCurrency(value)}</p>
+      </div>
+    `).join("");
+
+    const priceMix = priceMixBar([
+      { label: "Operational Cost", value: buySide.directOperationalCost },
+      { label: "Additional Charges", value: sellSide.additionalChargesOutsideBrokerFeeBase },
+      { label: "Markup", value: profitability.markupAmount },
+      { label: "Broker Fee", value: brokerFee.brokerFeeAmount },
+    ]);
+
+    const operationalCostRows = [
+      ["Pickup", stages.PICKUP?.operationalCost],
+      ["Interstate", stages.INTERSTATE?.operationalCost],
+      ["Delivery", stages.DELIVERY?.operationalCost],
+      ["Shared", stages.SHARED?.operationalCost],
+      ["Order Level", orderLevel.operationalCost],
+      ["Total Operational Cost", buySide.directOperationalCost],
+    ].map(([name, value]) => row(name, value, formatCurrency)).join("");
+
+    const orderComponentCards = Object.entries(orderLevel.components || {})
+      .map(([name, component]) => componentCard(name, component))
+      .join("");
+
+    const profitabilityRows = [
       ["Net Order Revenue after Broker Fee", sellSide.netOrderRevenueAfterBrokerFee],
-      ["Operational Cost", buySide.directOperationalCost],
-      ["Hard Cost Floor", buySide.hardCostFloor],
-      ["Fully Allocated Cost Floor", buySide.fullyAllocatedCostFloor],
-      ["Contribution Amount", profitability.contributionAmount],
-      ["Contribution Margin", profitability.contributionMarginPercent, formatPercent],
-      ["Gross Profit", profitability.grossProfitAmount],
-      ["Gross Margin", profitability.grossMarginPercent, formatPercent],
       ["Markup Amount", profitability.markupAmount],
       ["Markup Rate", profitability.markupPercent, formatPercent],
+      ["Gross Profit", profitability.grossProfitAmount],
+      ["Gross Margin", profitability.grossMarginPercent, formatPercent],
+      ["Contribution Amount", profitability.contributionAmount],
+      ["Contribution Margin", profitability.contributionMarginPercent, formatPercent],
+      ["Final Customer Price", sellSide.finalCustomerPrice],
+    ].map(([name, value, formatter]) => row(name, value, formatter || formatCurrency)).join("");
+
+    const financialHealthCards = [
+      ["Hard Cost Floor", buySide.hardCostFloor],
+      ["Fully Allocated Cost Floor", buySide.fullyAllocatedCostFloor],
+      ["Net Order Revenue", sellSide.netOrderRevenueAfterBrokerFee],
+      ["Gross Profit", profitability.grossProfitAmount],
+      ["Gross Margin", profitability.grossMarginPercent, formatPercent],
       ["Financial Floor Status", order.financialFloorStatus, (value) => pill(value)],
-    ].map(([name, value, formatter]) => card(name, value, formatter || formatCurrency)).join("");
+    ].map(([name, value, formatter]) => metric(name, value, formatter || formatCurrency)).join("");
+
+    const summaryCards = [
+      priceStoryline,
+      operationalCostRows,
+      profitabilityRows,
+      financialHealthCards,
+    ].join("");
 
     const stageRows = [
       stageRow("Pickup", stages.PICKUP),
@@ -216,6 +313,28 @@
       orderLevelStageRow(financialOutput),
       totalStageRow(financialOutput),
     ].join("");
+
+    const stageDetails = [
+      ["Pickup", stages.PICKUP],
+      ["Interstate", stages.INTERSTATE],
+      ["Delivery", stages.DELIVERY],
+    ].map(([name, stage]) => {
+      const components = stage?.components || {};
+      const componentRows = Object.entries(components).length
+        ? Object.entries(components).map(([componentName, value]) => row(label(componentName), value, formatCurrency)).join("")
+        : `<p class="text-sm text-slate-400">No component details available.</p>`;
+      return `
+        <details class="rounded-lg border border-slate-200 p-4">
+          <summary class="cursor-pointer font-semibold text-slate-800">${escapeHtml(name)} Details</summary>
+          <div class="mt-3 divide-y divide-slate-100 text-sm">
+            ${componentRows}
+            ${row("Labor Cost", stage?.laborCost, formatCurrency)}
+            ${row("Handling Hours", stage?.handlingLaborHours, formatHours)}
+            ${row("Labor Time Status", stage?.laborTimeStatus, (value) => pill(value))}
+          </div>
+        </details>
+      `;
+    }).join("");
 
     const brokerRows = [
       ["Broker Fee Base", brokerFee.brokerFeeBase],
@@ -333,7 +452,7 @@
     }).join("");
 
     const actualsMessage = actuals.status === "NOT_AVAILABLE"
-      ? "Actual completed-trip financial data is not available. Quoted-vs-actual variance will appear after actual cost integration."
+      ? "Actual completed-trip financial data is not available. Actual vs Quoted analysis will appear after actual data is attached to the estimate."
       : `Actual status: ${label(actuals.status)}`;
     const actualRows = [
       ["Actual Pickup Cost", actuals.pickupCost],
@@ -349,7 +468,14 @@
     return {
       unavailable: false,
       summaryCards,
+      priceStoryline,
+      priceMix,
+      operationalCostRows,
+      orderComponentCards,
+      profitabilityRows,
+      financialHealthCards,
       stageRows,
+      stageDetails,
       brokerRows,
       costFloorRows,
       orderLevelRows,
@@ -384,11 +510,6 @@
       validUntil: validUntil.toISOString(),
       estimateId: quote.estimateId || "EST-291",
       status: "generated",
-      extraLaborPeople: result.totals?.extraLaborPeople,
-      extraLaborHours: result.totals?.extraLaborHours,
-      extraLaborRate: result.totals?.extraLaborRate,
-      extraLaborCost: result.totals?.extraLaborCost,
-      effectiveCostPerCuFt: result.totals?.effectiveCostPerCuFt,
       quote: cloneData(quote),
       result: cloneData(result),
     };
@@ -510,6 +631,8 @@
     setText("breakdownSource", source);
     setText("breakdownCustomer", quote.customer?.leadName || quote.customer?.name || "-");
     setText("breakdownRoute", `${result.pickupZone || "-"} -> ${result.deliveryZone || "-"}`);
+    setText("breakdownFormulaVersion", financialOutput?.formulaVersion || "-");
+    setText("breakdownCalculationMode", financialOutput?.routePair?.shadowComparison?.activationMode || financialOutput?.routePair?.activationMode || "Production");
 
     byId("bdUnavailable").classList.toggle("hidden", !sections.unavailable);
     byId("bdFinancialView").classList.toggle("hidden", Boolean(sections.unavailable));
@@ -519,8 +642,15 @@
     setText("bdStageRevenueStatus", `Status: ${sections.stageRevenueStatus || dash}`);
     setText("bdFloorStatusPill", label(sections.floorStatus));
     byId("bdFloorStatusPill").className = `text-xs px-3 py-1 rounded-full font-semibold ${statusClass(sections.floorStatus)}`;
-    setHtml("bdOrderSummary", sections.summaryCards);
+    setText("bdFinalPriceHero", formatCurrency(financialOutput.order?.sellSide?.finalCustomerPrice));
+    setHtml("bdPriceStoryline", `<div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">${sections.priceStoryline}</div>`);
+    setHtml("bdPriceMix", sections.priceMix);
+    setHtml("bdOperationalCostRows", sections.operationalCostRows);
+    setHtml("bdOrderComponentCards", sections.orderComponentCards);
+    setHtml("bdProfitabilityRows", sections.profitabilityRows);
+    setHtml("bdFinancialHealth", sections.financialHealthCards);
     setHtml("bdStageFinancialRows", sections.stageRows);
+    setHtml("bdStageDetails", sections.stageDetails);
     setHtml("bdBrokerFeeRows", sections.brokerRows);
     setHtml("bdCostFloorRows", sections.costFloorRows);
     setHtml("bdOrderLevelRows", sections.orderLevelRows);
