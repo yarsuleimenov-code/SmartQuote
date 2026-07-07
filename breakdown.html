@@ -16,24 +16,24 @@
   <div class="min-h-screen flex">
     <div id="sidebar"></div>
 
-    <main class="ml-64 w-full">
-      <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-30">
+    <main class="w-full min-w-0 lg:ml-64">
+      <header class="min-h-16 bg-white border-b border-slate-200 flex flex-col gap-3 px-4 py-3 sticky top-0 z-30 lg:flex-row lg:items-center lg:justify-between lg:px-6">
         <div>
           <p class="text-xs text-slate-400">Zaberman LLC / Broker Calculator</p>
           <h2 class="text-lg font-semibold text-slate-800">Cost Breakdown v3</h2>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <a href="index.html" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Back to Quote</a>
           <a href="estimate-document.html" id="breakdownEstimateLink" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-900">Generate Estimate</a>
         </div>
       </header>
 
-      <div class="p-6">
+      <div class="p-4 lg:p-6">
         <section class="bg-white rounded-lg border border-slate-200 p-5 mb-5">
-          <div class="flex items-start justify-between gap-6">
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <div class="flex items-center gap-3">
+              <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl font-bold text-slate-800">Financial Cost Breakdown</h1>
                 <span id="breakdownEstimateId" class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700 font-semibold">Estimate</span>
                 <span id="breakdownSource" class="px-3 py-1 text-xs rounded-full bg-amber-100 text-amber-700 font-semibold">Draft</span>
@@ -43,7 +43,7 @@
               </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-right text-sm text-slate-500">
+            <div class="grid gap-x-6 gap-y-1 text-left text-sm text-slate-500 sm:grid-cols-2 lg:text-right">
               <p>Customer: <b id="breakdownCustomer" class="text-slate-700">-</b></p>
               <p>Route: <b id="breakdownRoute" class="text-slate-700">-</b></p>
               <p>Formula: <b id="breakdownFormulaVersion" class="text-slate-700">-</b></p>
@@ -54,7 +54,7 @@
 
         <section class="bg-white rounded-lg border border-slate-200 p-5 mb-5">
           <div class="grid grid-cols-12 gap-4 items-end text-sm">
-            <label class="col-span-3">
+            <label class="col-span-12 md:col-span-3">
               <span class="text-xs text-slate-400">Review Source</span>
               <select id="bdSourceType" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
                 <option value="estimate">Estimate Snapshot</option>
@@ -62,12 +62,12 @@
               </select>
             </label>
 
-            <label class="col-span-7">
+            <label class="col-span-12 md:col-span-7">
               <span class="text-xs text-slate-400">Record</span>
               <select id="bdRecordSelect" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white"></select>
             </label>
 
-            <div class="col-span-2 text-right">
+            <div class="col-span-12 text-left md:col-span-2 md:text-right">
               <p class="text-xs text-slate-400">Mode</p>
               <p id="bdReviewMode" class="mt-1 font-semibold text-slate-700">Snapshot review</p>
             </div>
@@ -138,9 +138,9 @@
               </div>
             </div>
             <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              Stage revenue allocation is provisional and is not approved for payroll or branch accounting.
+              Stage revenue allocation is provisional. Not approved for payroll or branch accounting.
             </p>
-            <details class="mt-4" open>
+            <details id="bdStageEconomicsDetails" class="mt-4">
               <summary class="cursor-pointer text-sm font-semibold text-slate-700">Show stage economics table</summary>
               <div class="mt-3 overflow-x-auto border border-slate-200 rounded-lg">
                 <table class="min-w-[1180px] w-full text-sm">
@@ -161,12 +161,15 @@
                 </table>
               </div>
             </details>
-            <div id="bdStageDetails" class="mt-4 grid gap-3 lg:grid-cols-3"></div>
+            <details id="bdStageDetailsWrapper" class="mt-4">
+              <summary class="cursor-pointer text-sm font-semibold text-slate-700">Route Stage Details</summary>
+              <div id="bdStageDetails" class="mt-3 grid gap-3 lg:grid-cols-3"></div>
+            </details>
           </section>
 
           <section class="bg-white rounded-lg border border-slate-200 p-5">
             <h3 class="font-bold text-slate-800">Actual vs Quoted</h3>
-            <p id="bdActualsMessage" class="mt-2 text-sm text-slate-600"></p>
+            <p id="bdActualsMessage" class="mt-2 whitespace-pre-line text-sm text-slate-600"></p>
             <div id="bdActualsRows" class="mt-4 grid gap-3 md:grid-cols-4"></div>
           </section>
 
@@ -226,12 +229,12 @@
                 </div>
               </details>
 
-              <details class="rounded-lg border border-slate-200 p-4" open>
+              <details id="bdReconciliationDetails" class="rounded-lg border border-slate-200 p-4">
                 <summary class="cursor-pointer font-semibold text-slate-800">Cost and Revenue Reconciliation</summary>
                 <div id="bdReconciliationRows" class="mt-3 grid gap-4 lg:grid-cols-3"></div>
               </details>
 
-              <details class="rounded-lg border border-slate-200 p-4" open>
+              <details id="bdValidationDetails" class="rounded-lg border border-slate-200 p-4">
                 <summary class="cursor-pointer font-semibold text-slate-800">Validation Warnings</summary>
                 <div id="bdValidationWarnings" class="mt-3 grid gap-4 lg:grid-cols-3"></div>
               </details>

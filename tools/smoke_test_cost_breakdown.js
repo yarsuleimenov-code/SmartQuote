@@ -119,6 +119,9 @@ assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Route Economi
 assert(result.totals.routeEconomicsActivationMode === "SHADOW", "Route Economics activation mode must remain SHADOW.");
 
 assert(!sections.unavailable, "Expected Financial Output Contract v3 to render.");
+assert(context.window.CostBreakdownV3.formatLabel("damageReserve") === "Damage Reserve", "camelCase label should be human-readable.");
+assert(context.window.CostBreakdownV3.formatLabel("PARTIAL_HANDLING_ONLY") === "Partial Handling Only", "UPPER_SNAKE label should be human-readable.");
+assert(context.window.CostBreakdownV3.formatLabel("stage_revenue_allocation") === "Stage Revenue Allocation", "snake_case label should be human-readable.");
 assert(sections.stageRows.includes("Pickup"), "Stage table should render Pickup from financialOutput.");
 assert(sections.stageRows.includes("Interstate"), "Stage table should render Interstate from financialOutput.");
 assert(sections.stageRows.includes("Order Level"), "Stage table should keep Order Level separate.");
@@ -130,13 +133,18 @@ assert(sections.stageRevenueMethod === "PROPORTIONAL_TO_FULLY_ALLOCATED_COST", "
 assert(sections.stageRevenueStatus === "PROVISIONAL_NOT_OWNER_APPROVED", "Expected provisional revenue allocation status.");
 assert(sections.priceStoryline.includes("Operational Cost"), "Price Storyline must start with operational cost.");
 assert(sections.priceStoryline.includes("Additional Charges"), "Price Storyline must show additional charges.");
-assert(sections.priceStoryline.includes("Markup / Pricing Revenue"), "Price Storyline must show markup explicitly.");
-assert(sections.priceStoryline.includes("Broker Fee Impact"), "Price Storyline must show Broker Fee impact.");
+assert(sections.priceStoryline.includes("Markup"), "Price Storyline must show markup explicitly.");
+assert(!sections.priceStoryline.includes("Markup / Pricing Revenue"), "Price Storyline must not use obsolete markup wording.");
+assert(sections.priceStoryline.includes("Broker Fee Gross-up"), "Price Storyline must show Broker Fee gross-up.");
+assert(!sections.priceStoryline.includes("Broker Fee Impact"), "Price Storyline must not use obsolete Broker Fee wording.");
+assert(sections.priceStoryline.includes("Rounding Adjustment"), "Price Storyline must show rounding adjustment.");
 assert(sections.priceStoryline.includes("Customer Price before Rounding"), "Price Storyline must show customer price before rounding.");
 assert(sections.priceStoryline.includes("Final Customer Price"), "Price Storyline must end with final customer price.");
 assert(sections.operationalCostRows.includes("Pickup"), "Price Composition must include Pickup operational cost.");
 assert(sections.operationalCostRows.includes("Total Operational Cost"), "Price Composition must include total operational cost.");
-assert(sections.orderComponentCards.includes("damageReserve"), "Price Composition must include Damage Reserve.");
+assert(sections.orderComponentCards.includes("Damage Reserve"), "Price Composition must include readable Damage Reserve label.");
+assert(sections.orderComponentCards.includes("inactive components hidden"), "Primary order-level composition should hide zero/no-impact components.");
+assert(!sections.orderComponentCards.includes("Manual Adjustment"), "Zero/no-impact Manual Adjustment should not be a primary card.");
 assert(sections.profitabilityRows.includes("Gross Margin"), "Gross margin must be shown separately.");
 assert(sections.profitabilityRows.includes("Markup Rate"), "Markup rate must be shown separately.");
 assert(!sections.summaryCards.includes("Markup Margin"), "Markup must not be labelled as margin.");
@@ -144,28 +152,51 @@ assert(sections.financialHealthCards.includes("Hard Cost Floor"), "Financial Hea
 assert(sections.financialHealthCards.includes("Financial Floor Status"), "Financial Health must include floor status.");
 
 assert(sections.orderLevelRows.includes("UNRESOLVED"), "Unresolved order-level components must remain visible.");
-assert(sections.orderLevelRows.includes("protectionPlan") || sections.orderLevelRows.includes("protection Plan"), "Protection Plan must remain order-level.");
-assert(sections.orderLevelRows.includes("storage"), "Storage must remain order-level.");
-assert(sections.orderLevelRows.includes("accessFees"), "Access fees must remain order-level.");
+assert(sections.orderLevelRows.includes("Protection Plan"), "Protection Plan must remain order-level in audit.");
+assert(sections.orderLevelRows.includes("Storage"), "Storage must remain order-level in audit.");
+assert(sections.orderLevelRows.includes("Access Fees"), "Access fees must remain order-level in audit.");
 
 assert(sections.actualRows.includes("—"), "Null actuals and variance values must render as dashes.");
-assert(sections.actualsMessage.includes("Actual completed-trip financial data is not available"), "Missing actual data message should be visible.");
+assert(sections.actualsMessage.includes("Actual completed-trip data is not available"), "Missing actual data message should be visible.");
+assert(!sections.actualRows.includes("rounded-lg"), "NOT_AVAILABLE actual state should not render empty metric cards.");
+assert(sections.actualsMessage.includes("Actual vs Quoted analysis will appear after actual financial data is attached"), "Compact Actual vs Quoted placeholder should be visible.");
 assert(sections.hasPartialLabor, "Partial labor status should be detected.");
 assert(sections.laborRows.includes("PARTIAL HANDLING ONLY"), "Partial handling-only labor status should render.");
+assert(sections.laborRows.includes("Partial Handling Only"), "Partial handling-only labor status should render as human-readable.");
 assert(sections.routeShadowNotice.includes("Shadow calculation only"), "SHADOW Route Economics notice should be visible.");
 assert(sections.routeRows.includes("Route Economics v2 Price"), "Route section should show v2 shadow price.");
 assert(sections.reconciliationRows.includes("Reconciled"), "Reconciliation status should render.");
 assert(sections.stageDetails.includes("Pickup Details"), "Route stage details should include Pickup.");
 assert(sections.stageDetails.includes("Interstate Details"), "Route stage details should include Interstate.");
 assert(sections.stageDetails.includes("Delivery Details"), "Route stage details should include Delivery.");
+assert(!sections.stageDetails.includes("No component details available"), "Stage detail blocks must not show empty component placeholders.");
+assert(sections.stageDetails.includes("Hard Cost Floor"), "Stage details should use contract financial fields.");
+assert(sections.reconciliationHasError === false, "Baseline reconciliation should not auto-open.");
+assert(sections.validationHasActionableWarnings === false, "Reporting-only warnings should not auto-open validation audit.");
 
 const toleranceClone = clone(financialOutput);
 toleranceClone.reconciliation.cost.delta = 0.01;
 const toleranceSections = context.window.CostBreakdownV3.renderFinancialSections(toleranceClone);
 assert(toleranceSections.reconciliationRows.includes("Reconciled"), "Delta at $0.01 should be reconciled.");
+assert(toleranceSections.reconciliationHasError === false, "Delta at $0.01 should not auto-open reconciliation.");
 toleranceClone.reconciliation.cost.delta = 0.02;
 const errorSections = context.window.CostBreakdownV3.renderFinancialSections(toleranceClone);
 assert(errorSections.reconciliationRows.includes("Reconciliation Error"), "Delta above $0.01 should be an error.");
+assert(errorSections.reconciliationHasError === true, "Delta above $0.01 should auto-open reconciliation.");
+
+const warningClone = clone(financialOutput);
+warningClone.validationWarnings.push({ code: "TEST_WARNING", level: "warning", message: "Actionable test warning." });
+const warningSections = context.window.CostBreakdownV3.renderFinancialSections(warningClone);
+assert(warningSections.validationHasActionableWarnings === true, "Warning/critical validation should auto-open.");
+
+const zeroComponentsClone = clone(financialOutput);
+Object.keys(zeroComponentsClone.orderLevel.components).forEach((key) => {
+  zeroComponentsClone.orderLevel.components[key].amount = 0;
+  zeroComponentsClone.orderLevel.components[key].priceImpact = false;
+});
+const zeroComponentSections = context.window.CostBreakdownV3.renderFinancialSections(zeroComponentsClone);
+assert(zeroComponentSections.orderComponentCards.includes("No additional charges for this quote."), "All-zero primary components should collapse to a compact empty state.");
+assert(zeroComponentSections.orderLevelRows.includes("Damage Reserve"), "Audit must keep zero-value components.");
 
 const missing = context.window.CostBreakdownV3.renderFinancialSections(null);
 assert(missing.unavailable, "Missing contract must show unavailable state.");

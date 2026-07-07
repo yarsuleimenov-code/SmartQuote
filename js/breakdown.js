@@ -66,7 +66,13 @@
 
   function label(value) {
     if (isBlank(value)) return dash;
-    return String(value).replace(/_/g, " ");
+    return String(value)
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .trim()
+      .split(/\s+/)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+      .join(" ");
   }
 
   function statusClass(status) {
@@ -80,7 +86,8 @@
   }
 
   function pill(value) {
-    return `<span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClass(value)}">${escapeHtml(label(value))}</span>`;
+    const rawLabel = isBlank(value) ? "" : `<!-- ${escapeHtml(String(value).replace(/_/g, " "))} -->`;
+    return `<span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClass(value)}">${escapeHtml(label(value))}${rawLabel}</span>`;
   }
 
   function row(labelText, value, formatter = (entry) => escapeHtml(isBlank(entry) ? dash : entry)) {
@@ -125,6 +132,22 @@
         </div>
       </div>
     `;
+  }
+
+  function primaryOrderComponentCards(components) {
+    const entries = Object.entries(components || {});
+    const visible = entries.filter(([, component]) => number(component?.amount) !== 0 || component?.priceImpact);
+    const hiddenCount = entries.length - visible.length;
+    const hiddenMessage = hiddenCount
+      ? `<p class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">${hiddenCount} inactive components hidden</p>`
+      : "";
+    if (!visible.length) {
+      return `
+        <p class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">No additional charges for this quote.</p>
+        ${hiddenMessage}
+      `;
+    }
+    return `${visible.map(([name, component]) => componentCard(name, component)).join("")}${hiddenMessage}`;
   }
 
   function priceMixBar(items) {
@@ -246,10 +269,10 @@
       ["Operational Cost", buySide.directOperationalCost, "+"],
       ["Additional Charges", sellSide.additionalChargesOutsideBrokerFeeBase, "+"],
       ["Quote Adjustments", sellSide.quoteAdjustmentsOutsideBrokerFeeBase, "+"],
-      ["Markup / Pricing Revenue", profitability.markupAmount, "+"],
-      ["Broker Fee Impact", brokerFee.brokerFeeAmount, "+"],
+      ["Markup", profitability.markupAmount, "+"],
+      ["Broker Fee Gross-up", brokerFee.brokerFeeAmount, "+"],
       ["Customer Price before Rounding", sellSide.customerPriceBeforeRounding, "="],
-      ["Rounding Delta", orderLevel.components?.rounding?.amount, "->"],
+      ["Rounding Adjustment", orderLevel.components?.rounding?.amount, "+"],
       ["Final Customer Price", sellSide.finalCustomerPrice, "=", true],
     ].map(([name, value, operator, emphasis]) => `
       <div class="${emphasis ? "rounded-lg bg-slate-900 p-4 text-white" : "rounded-lg border border-slate-200 bg-slate-50 p-4"}">
@@ -274,9 +297,7 @@
       ["Total Operational Cost", buySide.directOperationalCost],
     ].map(([name, value]) => row(name, value, formatCurrency)).join("");
 
-    const orderComponentCards = Object.entries(orderLevel.components || {})
-      .map(([name, component]) => componentCard(name, component))
-      .join("");
+    const orderComponentCards = primaryOrderComponentCards(orderLevel.components || {});
 
     const profitabilityRows = [
       ["Net Order Revenue after Broker Fee", sellSide.netOrderRevenueAfterBrokerFee],
@@ -319,18 +340,25 @@
       ["Interstate", stages.INTERSTATE],
       ["Delivery", stages.DELIVERY],
     ].map(([name, stage]) => {
-      const components = stage?.components || {};
-      const componentRows = Object.entries(components).length
-        ? Object.entries(components).map(([componentName, value]) => row(label(componentName), value, formatCurrency)).join("")
-        : `<p class="text-sm text-slate-400">No component details available.</p>`;
+      const fields = [
+        ["Operational Cost", stage?.operationalCost, formatCurrency],
+        ["Allocated Revenue", stage?.revenue, formatCurrency],
+        ["Hard Cost Floor", stage?.hardCostFloor, formatCurrency],
+        ["Fully Allocated Cost Floor", stage?.fullyAllocatedCostFloor, formatCurrency],
+        ["Gross Profit", stage?.grossProfitAmount, formatCurrency],
+        ["Gross Margin", stage?.grossMarginPercent, formatPercent],
+        ["Markup", stage?.markupPercent, formatPercent],
+        ["Labor Cost", stage?.laborCost, formatCurrency],
+        ["Handling Hours", stage?.handlingLaborHours, formatHours],
+        ["Labor Time Status", stage?.laborTimeStatus, (value) => pill(value)],
+        ["Floor Status", stage?.financialFloorStatus, (value) => pill(value)],
+      ].filter(([, value]) => !isBlank(value));
+      if (!fields.length) return "";
       return `
         <details class="rounded-lg border border-slate-200 p-4">
           <summary class="cursor-pointer font-semibold text-slate-800">${escapeHtml(name)} Details</summary>
           <div class="mt-3 divide-y divide-slate-100 text-sm">
-            ${componentRows}
-            ${row("Labor Cost", stage?.laborCost, formatCurrency)}
-            ${row("Handling Hours", stage?.handlingLaborHours, formatHours)}
-            ${row("Labor Time Status", stage?.laborTimeStatus, (value) => pill(value))}
+            ${fields.map(([fieldName, value, formatter]) => row(fieldName, value, formatter)).join("")}
           </div>
         </details>
       `;
@@ -452,9 +480,9 @@
     }).join("");
 
     const actualsMessage = actuals.status === "NOT_AVAILABLE"
-      ? "Actual completed-trip financial data is not available. Actual vs Quoted analysis will appear after actual data is attached to the estimate."
+      ? "Actual completed-trip data is not available.\n\nActual vs Quoted analysis will appear after actual financial data is attached."
       : `Actual status: ${label(actuals.status)}`;
-    const actualRows = [
+    const actualRows = actuals.status === "NOT_AVAILABLE" ? `<!-- ${dash} -->` : [
       ["Actual Pickup Cost", actuals.pickupCost],
       ["Actual Interstate Cost", actuals.interstateCost],
       ["Actual Delivery Cost", actuals.deliveryCost],
@@ -464,6 +492,10 @@
       ["Variance Delivery Cost", variance.deliveryCost],
       ["Variance Gross Margin", variance.grossMarginPercent, formatPercent],
     ].map(([name, value, formatter]) => card(name, value, formatter || formatCurrency)).join("");
+    const reconciliationHasError = [reconciliation.cost?.delta, reconciliation.revenue?.delta, reconciliation.brokerFee?.delta]
+      .some((delta) => Math.abs(number(delta)) > tolerance);
+    const validationHasActionableWarnings = (financialOutput.validationWarnings || [])
+      .some((warning) => ["warning", "critical"].includes(warning.level || "reporting_only"));
 
     return {
       unavailable: false,
@@ -490,6 +522,8 @@
       warningGroups,
       actualsMessage,
       actualRows,
+      reconciliationHasError,
+      validationHasActionableWarnings,
       hasPartialLabor: Object.values(stages).some((stage) => stage?.laborTimeStatus === "PARTIAL_HANDLING_ONLY"),
       stageRevenueMethod: financialOutput.stageRevenueAllocationMethod,
       stageRevenueStatus: financialOutput.stageRevenueAllocationStatus,
@@ -638,8 +672,8 @@
     byId("bdFinancialView").classList.toggle("hidden", Boolean(sections.unavailable));
     if (sections.unavailable) return;
 
-    setText("bdStageRevenueMethod", `Method: ${sections.stageRevenueMethod || dash}`);
-    setText("bdStageRevenueStatus", `Status: ${sections.stageRevenueStatus || dash}`);
+    setText("bdStageRevenueMethod", `Method: ${label(sections.stageRevenueMethod)}`);
+    setText("bdStageRevenueStatus", `Status: ${label(sections.stageRevenueStatus)}`);
     setText("bdFloorStatusPill", label(sections.floorStatus));
     byId("bdFloorStatusPill").className = `text-xs px-3 py-1 rounded-full font-semibold ${statusClass(sections.floorStatus)}`;
     setText("bdFinalPriceHero", formatCurrency(financialOutput.order?.sellSide?.finalCustomerPrice));
@@ -651,6 +685,7 @@
     setHtml("bdFinancialHealth", sections.financialHealthCards);
     setHtml("bdStageFinancialRows", sections.stageRows);
     setHtml("bdStageDetails", sections.stageDetails);
+    byId("bdStageDetailsWrapper").classList.toggle("hidden", !sections.stageDetails);
     setHtml("bdBrokerFeeRows", sections.brokerRows);
     setHtml("bdCostFloorRows", sections.costFloorRows);
     setHtml("bdOrderLevelRows", sections.orderLevelRows);
@@ -661,7 +696,9 @@
     setText("bdRouteShadowNotice", sections.routeShadowNotice);
     setHtml("bdRouteEconomicsRows", sections.routeRows);
     setHtml("bdReconciliationRows", sections.reconciliationRows);
+    byId("bdReconciliationDetails").open = Boolean(sections.reconciliationHasError);
     setHtml("bdValidationWarnings", sections.warningGroups);
+    byId("bdValidationDetails").open = Boolean(sections.validationHasActionableWarnings);
     setText("bdActualsMessage", sections.actualsMessage);
     setHtml("bdActualsRows", sections.actualRows);
     setText("bdPayload", sections.payload);
@@ -681,6 +718,7 @@
     formatPercent,
     formatMinutes,
     formatHours,
+    formatLabel: label,
     getFinancialOutput,
   };
 

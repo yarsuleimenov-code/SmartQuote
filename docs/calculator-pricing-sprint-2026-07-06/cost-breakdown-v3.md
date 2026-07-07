@@ -77,6 +77,14 @@ Final Customer Price -> order.sellSide.finalCustomerPrice
 
 The UI labels markup as markup. It does not call markup `Margin`.
 
+Current labels:
+
+```text
+Markup / Pricing Revenue -> Markup
+Broker Fee Impact -> Broker Fee Gross-up
+Rounding Delta -> Rounding Adjustment
+```
+
 ## Price Composition
 
 Operational Cost displays:
@@ -95,6 +103,17 @@ Additional and Order-Level Components displays every component from:
 ```text
 financialOutput.orderLevel.components
 ```
+
+In the primary composition block, components with:
+
+```text
+amount = 0
+priceImpact = false
+```
+
+are hidden to reduce visual noise. A compact inactive-count message is shown instead.
+
+The full component list, including zero-value components, remains available in `Financial Audit -> Order-Level Components`.
 
 Revenue and Profitability displays:
 
@@ -157,7 +176,8 @@ Order Level gross profit, gross margin, and markup are displayed as a dash unles
 The visible provisional warning is:
 
 ```text
-Stage revenue allocation is provisional and is not approved for payroll or branch accounting.
+Stage revenue allocation is provisional.
+Not approved for payroll or branch accounting.
 ```
 
 The UI also displays:
@@ -172,6 +192,45 @@ stageRevenueAllocationStatus
 Pickup, Interstate, and Delivery each have a collapsible detail block for available cost components and labor information.
 
 These details are secondary. They do not appear before the price explanation.
+
+Because the current Financial Output Contract does not expose detailed stage component breakdown, the detail blocks use only available contract fields:
+
+```text
+Operational Cost
+Allocated Revenue
+Hard Cost Floor
+Fully Allocated Cost Floor
+Gross Profit
+Gross Margin
+Markup
+Labor Cost
+Handling Hours
+Labor Time Status
+Floor Status
+```
+
+The UI does not show empty `No component details available` placeholders.
+
+## Human-Readable Labels
+
+The UI formats technical identifiers for display only. Contract field names are not changed.
+
+Supported input formats:
+
+```text
+camelCase
+snake_case
+UPPER_SNAKE_CASE
+```
+
+Examples:
+
+```text
+damageReserve -> Damage Reserve
+protectionPlan -> Protection Plan
+accessFees -> Access Fees
+PARTIAL_HANDLING_ONLY -> Partial Handling Only
+```
 
 ## Order-Level Components
 
@@ -217,6 +276,22 @@ Financial Output Contract Payload
 ```
 
 Raw contract payload remains the last audit block.
+
+Default accordion behavior:
+
+```text
+Stage Economics table -> collapsed
+Route Stage Details -> collapsed
+Broker Fee -> collapsed
+Order-Level Components -> collapsed
+Labor Time -> collapsed
+Route Economics -> collapsed
+Financial Output Contract Payload -> collapsed
+```
+
+Reconciliation opens automatically only when any reconciliation delta is greater than `$0.01`.
+
+Validation Warnings opens automatically only for `warning` or `critical` levels. `reporting_only` warnings do not auto-open the audit block.
 
 ## Broker Fee
 
@@ -285,9 +360,9 @@ When actual data is missing, the UI shows:
 
 ```text
 Actual completed-trip financial data is not available.
-Actual vs Quoted analysis will appear after actual data is attached to the estimate.
+Actual vs Quoted analysis will appear after actual financial data is attached.
 ```
 
-Null actual and variance fields render as a dash, not `$0`.
+The placeholder does not show empty metric cards.
 
 The full Actual vs Quoted UI is intentionally out of scope for this visual architecture pass.
