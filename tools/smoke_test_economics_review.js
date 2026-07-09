@@ -83,6 +83,11 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 ].forEach((label) => includes(js, label, `KPI ${label}`));
 assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as Margin Delta.");
 assert(!html.includes("id=\"erKpiCards\" class=\"grid"), "KPI block must not render as one flat grid.");
+assert(!js.includes("bg-slate-900 p-4"), "Executive Summary must not be a full dark heavy block.");
+includes(js, "xl:grid-cols-2", "secondary KPI groups should sit side-by-side on desktop");
+includes(js, "compactRoute", "Orders table should use compact route display");
+includes(js, "\\u2192", "Orders table should shorten route display with arrow");
+includes(html, "whitespace-nowrap", "Orders table should prevent wrapping in compact columns");
 
 [
   "Order / Estimate ID",

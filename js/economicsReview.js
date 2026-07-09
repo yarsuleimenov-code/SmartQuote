@@ -528,6 +528,10 @@
     return `${Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 })}${suffix}`;
   }
 
+  function compactRoute(value) {
+    return String(value || dash).replace(/\s*->\s*/g, " \u2192 ");
+  }
+
   function label(value) {
     return String(value || dash)
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -738,25 +742,27 @@
   function kpiCard(labelText, value, tone = "slate") {
     const toneClass = tone === "red" ? "text-red-700" : tone === "green" ? "text-green-700" : tone === "amber" ? "text-amber-700" : "text-slate-800";
     return `
-      <article class="rounded-lg border border-slate-200 bg-white p-4">
+      <article class="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
         <p class="text-xs text-slate-400">${escapeHtml(labelText)}</p>
-        <p class="mt-1 text-xl font-bold ${toneClass}">${escapeHtml(value)}</p>
+        <p class="mt-1 text-lg font-bold ${toneClass}">${escapeHtml(value)}</p>
       </article>
     `;
   }
 
-  function kpiGroup(title, description, cards, emphasis = false) {
-    const headerClass = emphasis ? "text-white" : "text-slate-800";
-    const descriptionClass = emphasis ? "text-slate-300" : "text-slate-500";
-    const containerClass = emphasis
-      ? "rounded-xl border border-slate-800 bg-slate-900 p-4"
+  function kpiGroup(title, description, cards, variant = "standard") {
+    const containerClass = variant === "executive"
+      ? "rounded-xl border border-teal-200 bg-white p-4 shadow-sm"
       : "rounded-xl border border-slate-200 bg-white p-4";
-    const gridClass = emphasis ? "mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" : "mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4";
+    const gridClass = variant === "risk"
+      ? "mt-3 grid gap-3 sm:grid-cols-2"
+      : variant === "executive"
+        ? "mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+        : "mt-3 grid gap-3 sm:grid-cols-2";
     return `
       <section class="${containerClass}">
-        <div>
-          <h3 class="font-bold ${headerClass}">${escapeHtml(title)}</h3>
-          <p class="mt-1 text-xs ${descriptionClass}">${escapeHtml(description)}</p>
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <h3 class="font-bold text-slate-800">${escapeHtml(title)}</h3>
+          <p class="text-xs text-slate-500">${escapeHtml(description)}</p>
         </div>
         <div class="${gridClass}">
           ${cards.map(([name, value, tone]) => kpiCard(name, value, tone)).join("")}
@@ -767,8 +773,7 @@
 
   function renderKpis(orders, pricingMode) {
     const summary = aggregateOrders(orders, pricingMode);
-    const groups = [
-      kpiGroup("Executive Summary", "CEO-level period economics. Production pricing remains unchanged.", [
+    const executiveSummary = kpiGroup("Executive Summary", "CEO-level period economics. Production pricing remains unchanged.", [
         ["Production Revenue", formatCurrency(summary.productionRevenue)],
         ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
         ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
@@ -777,26 +782,29 @@
         ["Gross Profit", formatCurrency(summary.profit), summary.profit < 0 ? "red" : "green"],
         ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
         ["Orders Count", String(summary.count)],
-      ], true),
-      kpiGroup("Revenue & Charges", "Order-level revenue components and deductions.", [
+      ], "executive");
+    const secondarySummary = `
+      <div class="grid gap-4 xl:grid-cols-2">
+        ${kpiGroup("Revenue & Charges", "Order-level revenue components and deductions.", [
         ["Average Revenue per Order", formatCurrency(summary.averageRevenuePerOrder)],
         ["Broker Fee Total", formatCurrency(summary.brokerFeeTotal)],
         ["Protection Plan Revenue", formatCurrency(summary.protectionPlanTotal)],
         ["Damage Surcharge / Reserve", formatCurrency(summary.damageSurchargeTotal)],
-      ]),
-      kpiGroup("Profitability & Efficiency", "Margin, markup, and Route Economics preview impact.", [
+        ])}
+        ${kpiGroup("Profitability & Efficiency", "Margin, markup, and Route Economics preview impact.", [
         ["Average Markup", formatPercent(summary.averageMarkup)],
         ["Average Profit per Order", formatCurrency(summary.averageProfitPerOrder), summary.averageProfitPerOrder < 0 ? "red" : "green"],
         ["Gross Profit Delta", formatCurrency(summary.grossProfitDelta), summary.grossProfitDelta < 0 ? "red" : "green"],
         ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), summary.grossMarginDelta < 0 ? "red" : "green"],
         ["Route Economics Impact", formatCurrency(summary.routeEconomicsImpact), summary.routeEconomicsImpact < 0 ? "red" : "green"],
-      ]),
-      kpiGroup("Risk & Quality", "Rows that need pricing or data review.", [
+        ])}
+      </div>
+    `;
+    const riskSummary = kpiGroup("Risk & Quality", "Rows that need pricing or data review.", [
         ["Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green"],
         ["Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green"],
-      ]),
-    ];
-    byId("erKpiCards").innerHTML = groups.join("");
+      ], "risk");
+    byId("erKpiCards").innerHTML = [executiveSummary, secondarySummary, riskSummary].join("");
   }
 
   function renderOverview(orders, pricingMode, filters) {
@@ -837,16 +845,16 @@
       const warnings = orderWarnings(order);
       return `
         <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtml(order.id)}</td>
-          <td class="px-3 py-2">${escapeHtml(order.date)}</td>
+          <td class="px-2 py-1.5 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(order.id)}</td>
+          <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(order.date)}</td>
           <td class="px-3 py-2">${escapeHtml(order.customer)}</td>
           <td class="px-3 py-2">${escapeHtml(order.broker)}</td>
           <td class="px-3 py-2">${escapeHtml(order.source)}</td>
-          <td class="px-3 py-2">${badge(order.status)}</td>
-          <td class="px-3 py-2">${escapeHtml(order.route)}</td>
-          <td class="px-3 py-2">${escapeHtml(order.direction)}</td>
-          <td class="px-3 py-2 text-right">${formatNumber(order.volume, " cu ft")}</td>
-          <td class="px-3 py-2 text-right">${formatNumber(order.weight, " lb")}</td>
+          <td class="px-2 py-1.5">${badge(order.status)}</td>
+          <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(compactRoute(order.route))}</td>
+          <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(compactRoute(order.direction))}</td>
+          <td class="px-2 py-1.5 text-right whitespace-nowrap">${formatNumber(order.volume, " cu ft")}</td>
+          <td class="px-2 py-1.5 text-right whitespace-nowrap">${formatNumber(order.weight, " lb")}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(order.productionPrice)}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(order.ceoPreviewPrice)}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(priceDelta(order))}</td>
