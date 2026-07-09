@@ -20,6 +20,7 @@ const mainItems = [
 
 const operationItems = [
   { label: "Cost Breakdown", href: "breakdown.html", icon: "file-text" },
+  { label: "Economics Review", href: "economics.html", icon: "chart-no-axes-combined" },
   { label: "Invoices", href: "invoices.html", icon: "wallet" },
   { label: "eBOL", href: "ebol.html", icon: "clipboard-check" },
   { label: "Orders", href: "orders.html", icon: "package-check" },
