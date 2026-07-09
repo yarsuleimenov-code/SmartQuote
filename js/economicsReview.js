@@ -657,6 +657,7 @@
 
   function getFilters() {
     return {
+      dataSourceMode: byId("erDataSourceMode").value,
       period: byId("erPeriod").value,
       route: byId("erRoute").value,
       direction: byId("erDirection").value,
@@ -742,9 +743,9 @@
   function kpiCard(labelText, value, tone = "slate") {
     const toneClass = tone === "red" ? "text-red-700" : tone === "green" ? "text-green-700" : tone === "amber" ? "text-amber-700" : "text-slate-800";
     return `
-      <article class="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+      <article class="rounded-lg border border-slate-200 bg-white px-3 py-2">
         <p class="text-xs text-slate-400">${escapeHtml(labelText)}</p>
-        <p class="mt-1 text-lg font-bold ${toneClass}">${escapeHtml(value)}</p>
+        <p class="mt-0.5 text-lg font-bold ${toneClass}">${escapeHtml(value)}</p>
       </article>
     `;
   }
@@ -753,11 +754,9 @@
     const containerClass = variant === "executive"
       ? "rounded-xl border border-teal-200 bg-white p-4 shadow-sm"
       : "rounded-xl border border-slate-200 bg-white p-4";
-    const gridClass = variant === "risk"
-      ? "mt-3 grid gap-3 sm:grid-cols-2"
-      : variant === "executive"
+    const gridClass = variant === "executive"
         ? "mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        : "mt-3 grid gap-3 sm:grid-cols-2";
+        : "mt-3 grid gap-2 sm:grid-cols-2";
     return `
       <section class="${containerClass}">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -771,17 +770,86 @@
     `;
   }
 
+  function ceoInsightBlock(summary) {
+    const revenueTone = summary.revenueDelta >= 0 ? "text-green-700" : "text-red-700";
+    const profitTone = summary.grossProfitDelta >= 0 ? "text-green-700" : "text-red-700";
+    const marginTone = summary.grossMarginDelta >= 0 ? "text-green-700" : "text-red-700";
+    const riskTone = summary.warningsCount || summary.belowFloorCount ? "text-amber-700" : "text-green-700";
+    return `
+      <section class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <h3 class="font-bold text-slate-900">CEO Preview Impact</h3>
+            <p class="text-xs text-slate-500">KPI snapshot for the selected period and data source.</p>
+          </div>
+          <div class="grid gap-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
+              <p class="text-xs text-slate-400">Revenue Delta</p>
+              <b class="${revenueTone}">${formatCurrency(summary.revenueDelta)}</b>
+            </div>
+            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
+              <p class="text-xs text-slate-400">Gross Profit Delta</p>
+              <b class="${profitTone}">${formatCurrency(summary.grossProfitDelta)}</b>
+            </div>
+            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
+              <p class="text-xs text-slate-400">Gross Margin Delta</p>
+              <b class="${marginTone}">${formatPercentagePoints(summary.grossMarginDelta)}</b>
+            </div>
+            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
+              <p class="text-xs text-slate-400">Review Load</p>
+              <b class="${riskTone}">${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor</b>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function compactSecondaryRow(summary) {
+    return `
+      <section class="rounded-xl border border-slate-200 bg-white px-4 py-3">
+        <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          ${[
+            ["Production Revenue", formatCurrency(summary.productionRevenue)],
+            ["Net Service Revenue", formatCurrency(summary.netRevenue)],
+            ["Operational Cost", formatCurrency(summary.cost)],
+            ["Orders Count", String(summary.count)],
+          ].map(([name, value]) => `
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
+              <span class="text-xs text-slate-500">${escapeHtml(name)}</span>
+              <b class="text-sm text-slate-900">${escapeHtml(value)}</b>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  function riskStrip(summary) {
+    const hasRisk = summary.belowFloorCount || summary.warningsCount;
+    return `
+      <section class="rounded-xl border ${hasRisk ? "border-amber-200 bg-amber-50" : "border-green-200 bg-green-50"} px-4 py-3">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900">Risk & Quality</h3>
+            <p class="text-xs text-slate-600">Compact review queue for floor and data warnings.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${kpiCard("Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green")}
+            ${kpiCard("Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green")}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   function renderKpis(orders, pricingMode) {
     const summary = aggregateOrders(orders, pricingMode);
     const executiveSummary = kpiGroup("Executive Summary", "CEO-level period economics. Production pricing remains unchanged.", [
-        ["Production Revenue", formatCurrency(summary.productionRevenue)],
         ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
         ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
-        ["Net Service Revenue", formatCurrency(summary.netRevenue)],
-        ["Operational Cost", formatCurrency(summary.cost)],
         ["Gross Profit", formatCurrency(summary.profit), summary.profit < 0 ? "red" : "green"],
         ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
-        ["Orders Count", String(summary.count)],
       ], "executive");
     const secondarySummary = `
       <div class="grid gap-4 xl:grid-cols-2">
@@ -800,11 +868,13 @@
         ])}
       </div>
     `;
-    const riskSummary = kpiGroup("Risk & Quality", "Rows that need pricing or data review.", [
-        ["Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green"],
-        ["Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green"],
-      ], "risk");
-    byId("erKpiCards").innerHTML = [executiveSummary, secondarySummary, riskSummary].join("");
+    byId("erKpiCards").innerHTML = [
+      ceoInsightBlock(summary),
+      executiveSummary,
+      compactSecondaryRow(summary),
+      secondarySummary,
+      riskStrip(summary),
+    ].join("");
   }
 
   function renderOverview(orders, pricingMode, filters) {
@@ -1210,15 +1280,26 @@
     };
   }
 
-  function loadOrders() {
+  function loadOrders(dataSourceMode = "Demo dataset") {
     const snapshots = window.CalculatorStorage?.listEstimateSnapshots?.() || [];
     const snapshotOrders = snapshots.map(fromSnapshot).filter(Boolean);
-    if (snapshotOrders.length) {
-      activeState.dataSource = "Local estimate snapshots";
+    if (dataSourceMode === "Local snapshots") {
+      activeState.dataSource = snapshotOrders.length ? "Local snapshots" : "Local snapshots (no records)";
       return snapshotOrders;
     }
-    activeState.dataSource = "Stable mock demo dataset";
+    activeState.dataSource = "Demo dataset";
     return DEMO_ORDERS;
+  }
+
+  function refreshDimensionFilters() {
+    fillSelect("erRoute", uniqueValues(activeState.orders, "route"), "All Routes");
+    fillSelect("erDirection", uniqueValues(activeState.orders, "direction"), "All Directions");
+    fillSelect("erBroker", uniqueValues(activeState.orders, "broker"), "All Brokers");
+  }
+
+  function reloadOrdersFromSelectedSource() {
+    activeState.orders = loadOrders(byId("erDataSourceMode").value);
+    refreshDimensionFilters();
   }
 
   function render() {
@@ -1264,8 +1345,9 @@
   }
 
   function attachEvents() {
-    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy"].forEach((id) => {
+    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy", "erDataSourceMode"].forEach((id) => {
       byId(id).addEventListener("change", () => {
+        if (id === "erDataSourceMode") reloadOrdersFromSelectedSource();
         if (id === "erGroupBy") applyGroupByBehavior(byId(id).value);
         render();
       });
@@ -1284,10 +1366,7 @@
   }
 
   function init() {
-    activeState.orders = loadOrders();
-    fillSelect("erRoute", uniqueValues(activeState.orders, "route"), "All Routes");
-    fillSelect("erDirection", uniqueValues(activeState.orders, "direction"), "All Directions");
-    fillSelect("erBroker", uniqueValues(activeState.orders, "broker"), "All Brokers");
+    reloadOrdersFromSelectedSource();
     attachEvents();
     setTab("overview");
     render();

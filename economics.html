@@ -54,8 +54,16 @@
           </div>
         </section>
 
-        <section class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
-          <div class="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-9">
+        <section class="bg-white rounded-xl border border-slate-200 p-5 mb-4">
+          <div class="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-10">
+            <label>
+              <span class="text-xs text-slate-400">Data Source</span>
+              <select id="erDataSourceMode" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+                <option>Local snapshots</option>
+                <option selected>Demo dataset</option>
+              </select>
+            </label>
+
             <label>
               <span class="text-xs text-slate-400">Period</span>
               <select id="erPeriod" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
@@ -142,20 +150,20 @@
           </div>
         </section>
 
+        <section class="bg-white rounded-xl border border-slate-200 px-3 py-3 mb-4">
+          <div id="erTabs" class="flex gap-2 overflow-x-auto text-sm font-semibold">
+            <button data-tab="overview" class="er-tab px-3 py-2 rounded-lg bg-slate-800 text-white" type="button">Overview</button>
+            <button data-tab="orders" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Orders</button>
+            <button data-tab="routes" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Routes</button>
+            <button data-tab="brokers" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Brokers</button>
+            <button data-tab="components" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Components</button>
+            <button data-tab="warnings" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Warnings</button>
+          </div>
+        </section>
+
         <section id="erKpiCards" class="mb-4 space-y-3"></section>
 
         <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div class="border-b border-slate-200 px-3 py-3">
-            <div id="erTabs" class="flex gap-2 overflow-x-auto text-sm font-semibold">
-              <button data-tab="overview" class="er-tab px-3 py-2 rounded-lg bg-slate-800 text-white" type="button">Overview</button>
-              <button data-tab="orders" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Orders</button>
-              <button data-tab="routes" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Routes</button>
-              <button data-tab="brokers" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Brokers</button>
-              <button data-tab="components" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Components</button>
-              <button data-tab="warnings" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Warnings</button>
-            </div>
-          </div>
-
           <div class="p-5">
             <section id="erOverviewPanel" data-panel="overview" class="space-y-5">
               <div class="grid gap-5 xl:grid-cols-3">

@@ -44,6 +44,9 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "Status",
   "Pricing Mode",
   "Group By",
+  "Data Source",
+  "Local snapshots",
+  "Demo dataset",
   "This Week",
   "Last Week",
   "This Month",
@@ -58,6 +61,7 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 
 [
   "Executive Summary",
+  "CEO Preview Impact",
   "Revenue & Charges",
   "Profitability & Efficiency",
   "Risk & Quality",
@@ -85,9 +89,15 @@ assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as 
 assert(!html.includes("id=\"erKpiCards\" class=\"grid"), "KPI block must not render as one flat grid.");
 assert(!js.includes("bg-slate-900 p-4"), "Executive Summary must not be a full dark heavy block.");
 includes(js, "xl:grid-cols-2", "secondary KPI groups should sit side-by-side on desktop");
+includes(js, "compactSecondaryRow", "Production revenue and operating metrics should move into compact secondary row");
+includes(js, "riskStrip", "Risk and Quality should render as compact alert strip");
+includes(js, "ceoInsightBlock", "CEO Preview Impact block should render");
+includes(js, "erDataSourceMode", "Data Source switch should drive data loading");
 includes(js, "compactRoute", "Orders table should use compact route display");
 includes(js, "\\u2192", "Orders table should shorten route display with arrow");
 includes(html, "whitespace-nowrap", "Orders table should prevent wrapping in compact columns");
+assert(!js.includes("CEO Preview changes quoted revenue"), "CEO insight block must not include hardcoded narrative text.");
+assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must not include scenario-specific margin narrative.");
 
 [
   "Order / Estimate ID",
