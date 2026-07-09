@@ -50,7 +50,7 @@ Actual Trip Input Form, form-to-record mapping, and actual record persistence ar
 | Pricing Calculator | IMPLEMENTED | Local JavaScript MVP pricing engine. |
 | Calculation Contract | IMPLEMENTED | Versioned calculation output and formula trace boundary. |
 | Financial Output Contract v3 | IMPLEMENTED | Canonical source for financial UI and audit. |
-| Cost Breakdown v3 | IMPLEMENTED | Contract-only financial rendering. |
+| Cost Breakdown v3 | IMPLEMENTED | Contract-only financial rendering with CEO Preview Route Economics audit. |
 | Actual Financial Contract | IMPLEMENTED | Normalized actual financial overlay. |
 | Quoted vs Actual Variance | IMPLEMENTED | Contract-level variance and reconciliation. |
 | Actual Financial Review UI | IMPLEMENTED | Browser QA passed for actual statuses and responsive widths. |
@@ -69,6 +69,7 @@ routeEconomicsActivationMode: SHADOW
 ```
 
 Route Economics is not active for customer pricing. Candidate values are audit-only until Product Owner approval.
+CEO Preview is also audit-only. It uses Route Economics shadow values for visibility and comparison, but it does not replace production customer price, estimate generation price, or customer-facing estimate document price.
 
 ## 5. Quote Domain
 
@@ -178,11 +179,26 @@ Implemented sections:
 - Price Storyline;
 - Price Composition;
 - Financial Health;
+- CEO Preview: Route Economics;
 - Stage Economics;
+- Component Margin Treatment;
 - Actual vs Quoted;
 - Financial Audit.
 
 Zero-value order-level components with `amount = 0` and `priceImpact = false` are hidden in the primary composition view. The full component list remains available in Financial Audit.
+
+CEO Preview Route Economics adds visibility for:
+
+- Production Price, Route Economics v1 Shadow Price, Route Economics v2 Shadow Price, CEO Preview Price, and delta versus production;
+- Interstate Manager Fee as a route-pair operational cost applied once per route pair, not once per order;
+- Route Utilization: vehicle capacity, planned utilization, planned commercial capacity, order amount, and fallback utilization;
+- Round-Trip Direction Balancing: current and opposite direction load, revenue allocation share, balancing adjustment, and price impact;
+- Component Margin Treatment for Pickup, Interstate, Delivery, Protection Plan / Insurance, Damage Surcharge, Broker Fee, Additional Charges, and Quote Adjustments;
+- Broker Fee audit values: Broker Fee Amount, Expected Net Revenue after Broker Fee, Actual Net Revenue after Broker Fee, and Reconciliation Delta.
+
+Protection Plan / Insurance and Damage Surcharge are visible in Component Margin Treatment. Their margin treatment is not production-approved; the current production formula includes them in service cost / financial reporting, but does not separately mark them up.
+
+Cost Breakdown shows handling hours for Pickup and Delivery. Driving time is explicitly not included, so these values are not full route labor time.
 
 ## 10. Actual vs Quoted
 
@@ -280,13 +296,24 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 - payroll use;
 - BI/reporting dashboards.
 
-## 16. Current Repository Checkpoint
+## 16. Logistics Operations Boundary
+
+Actual Trip Data / Logistics Operations is planned as a separate project and repository.
+
+SmartQuote `main` does not include:
+
+- `actual-trip.html`;
+- `js/actualTrip.js`;
+- `docs/logistics-project-bootstrap/**`;
+- Actual Trip Data Prototype entry point in `estimates.html`.
+
+## 17. Current Repository Checkpoint
 
 ```text
 Branch: main
 Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
 Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
-Current repository HEAD: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
+Current repository HEAD: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
 ```
 
 `outputs/timesheet_review/` remains an untracked local output folder and is not part of the project checkpoint.

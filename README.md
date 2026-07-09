@@ -16,7 +16,7 @@ Current implemented baseline:
 - local JavaScript pricing calculation aligned with accepted business test cases;
 - multiple local drafts and generated estimate snapshots;
 - Financial Output Contract v3 as the canonical financial UI/audit source;
-- Cost Breakdown v3 with Price Storyline, Price Composition, Financial Health, Stage Economics, Actual vs Quoted Financial Review, and Financial Audit;
+- Cost Breakdown v3 with Price Storyline, Price Composition, Financial Health, CEO Preview Route Economics audit, Stage Economics, Component Margin Treatment, Actual vs Quoted Financial Review, and Financial Audit;
 - Actual Financial Contract and Quoted vs Actual variance contract;
 - Actual Financial Review UI with browser QA passed;
 - Lifecycle Map redesigned as a Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed architecture reference;
@@ -31,7 +31,7 @@ Current checkpoints:
 ```text
 Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
 Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
-Current repository HEAD: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
+Current repository HEAD: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
 ```
 
 Active formula version:
@@ -39,6 +39,7 @@ Active formula version:
 - AS-IS local calculator baseline remains the executable pricing source.
 - Production pricing is active for customer price.
 - Route Economics v1 and v2 are `SHADOW COMPARISON` only.
+- CEO Preview Route Economics is an audit/shadow Cost Breakdown layer only. It does not change production quote price, estimate generation price, or customer-facing estimate document price.
 - Confirmed control values: Production `1470`, Route Economics v1 `1720`, Route Economics v2 `1580`, `routeEconomicsActivationMode = SHADOW`.
 - Other TO-BE formula outputs remain audit-only until a single Formula ID block is approved, implemented, and UAT-tested.
 
@@ -49,6 +50,8 @@ Current limitations:
 - Actual record persistence workflow is not implemented.
 - External actual-data integrations are not implemented.
 - Product Owner-approved stage revenue allocation, Route Economics activation, branch accounting, and payroll use are not implemented.
+- Protection Plan / Insurance and Damage Surcharge margin treatment is visible in Cost Breakdown, but it is not production-approved and is not separately marked up in the production formula.
+- Actual Trip Data / Logistics Operations is planned as a separate project and repository. SmartQuote `main` does not include `actual-trip.html`, `js/actualTrip.js`, or `docs/logistics-project-bootstrap/**`.
 
 Current documentation source:
 

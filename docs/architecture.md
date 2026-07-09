@@ -141,6 +141,7 @@ MVP используется для:
 - показать Price Storyline;
 - показать структуру operational cost, additional charges, quote adjustments, markup, broker fee gross-up, rounding и final customer price;
 - показать Financial Health и stage economics;
+- показать CEO Preview Route Economics audit для shadow-сравнения production, Route Economics v1 и Route Economics v2;
 - показать Actual vs Quoted Financial Review, если actual record доступен;
 - поддерживать CFO/CEO/product audit без пересчета финансовых значений в UI.
 
@@ -154,9 +155,12 @@ Current status:
 
 ```text
 Cost Breakdown v3: IMPLEMENTED
+CEO Preview Route Economics audit: IMPLEMENTED
 Actual Financial Review UI: IMPLEMENTED
 Actual Trip Input Form: NOT IMPLEMENTED
 ```
+
+CEO Preview is a review-layer display only. It uses Route Economics SHADOW values for visibility and does not change production customer price, estimate generation, or customer-facing estimate documents.
 
 ---
 

@@ -40,6 +40,8 @@ Current MVP exception:
 
 # 3. High-Level Pricing Flow
 
+## Production Pricing Flow
+
 Current implemented quote flow:
 
 ```text
@@ -51,6 +53,8 @@ Form Inputs
 -> Financial Output Contract
 -> Cost Breakdown
 ```
+
+Production pricing flow remains the source of customer price, estimate generation price, and customer-facing estimate document price.
 
 Detailed quote calculation flow:
 
@@ -85,6 +89,31 @@ Final Estimate
 ↓
 Snapshot Creation
 ```
+
+## CEO Preview / Route Economics Audit Flow
+
+CEO Preview uses Route Economics values for visibility and comparison only. It does not replace production customer price or estimate generation price.
+
+```text
+Financial Output Contract
++ Route Economics SHADOW audit values
+-> CEO Preview: Route Economics
+-> Cost Breakdown audit display
+```
+
+CEO Preview displays:
+
+- Production Price;
+- Route Economics v1 Shadow Price;
+- Route Economics v2 Shadow Price;
+- CEO Preview Price;
+- Delta vs Production;
+- Interstate Manager Fee;
+- Route Utilization;
+- Round-Trip Direction Balancing;
+- Component Margin Treatment.
+
+Route Economics remains `SHADOW` until Product Owner approval.
 
 Current MVP snapshot rule:
 - Drafts are live and recalculate against current runtime variables.
@@ -154,6 +183,8 @@ ACTIVE = Route Economics candidate becomes customer price
 ```
 
 `ACTIVE` uses v1 only unless Product Owner separately approves v2. V2 is `SHADOW CANDIDATE -- NOT APPROVED FOR ACTIVE PRICING`.
+
+CEO Preview is not a fourth activation state in pricing. It is a Cost Breakdown audit layer that displays Route Economics shadow values while production pricing remains active.
 
 Confirmed current control values:
 
@@ -620,6 +651,30 @@ Basic Liability:
 Дополнительно:
 - Full Coverage;
 - declared value impact.
+
+Current Cost Breakdown status:
+
+- Protection Plan / Insurance is visible in Component Margin Treatment.
+- Margin treatment is not production-approved.
+- Current production behavior shows it as included in service cost / financial reporting, not separately marked up in the production formula.
+
+## Damage Surcharge Logic
+
+Damage Surcharge / Damage Reserve is visible in Component Margin Treatment.
+
+Current production status:
+
+- margin treatment is not production-approved;
+- current production behavior shows it as included in service cost / financial reporting;
+- it is not separately marked up in the production formula.
+
+## Broker Fee Treatment
+
+Broker Fee is a deduction / commission and is not treated as an operational cost stage.
+
+Gross margin is calculated after broker fee deduction. Broker Fee Amount and Reconciliation Delta are separate audit values in Cost Breakdown.
+
+Broker Fee does not receive separate stage margin because it is not a service stage.
 
 ---
 

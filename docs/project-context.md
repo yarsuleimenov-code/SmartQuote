@@ -50,7 +50,8 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - The next masterdata sprint keeps two operational screens: Variables for concise active parameter control and References for business lookup tables. A separate System Registry is not planned because it has no current broker or operations value.
 - Operational masterdata mapping is generated from the normalized registries in `js/operationalMasterdata.js` and `docs/operational-masterdata-mapping.csv`. Variables exposes 53 business-owned values, including primary labor/time and access inputs, while retaining all 116 records for Formula Trace; References exposes all 40 records in six operational groups, including Fuel Prices.
 - Cost Breakdown v3 is the current admin/CFO explanation screen. It uses Financial Output Contract v3 only; legacy `totals.*`, `stageBreakdown.*`, and Route Economics audit fields must not be used for financial reconstruction when contract fields exist.
-- Cost Breakdown v3 includes Price Storyline, Price Composition, Financial Health, Stage Economics, Actual vs Quoted Financial Review, and Financial Audit.
+- Cost Breakdown v3 includes Price Storyline, Price Composition, Financial Health, CEO Preview Route Economics audit, Stage Economics, Component Margin Treatment, Actual vs Quoted Financial Review, and Financial Audit.
+- CEO Preview Route Economics is audit/shadow visibility only. It does not change production quote price, estimate generation price, or customer-facing estimate document price.
 - Actual Financial Contract v1 and Quoted vs Actual variance are implemented. Actual Trip Input Form, actual record persistence workflow, and external actual-data integrations are not implemented.
 - Lifecycle Map is a modern architecture reference for Quote -> Estimate -> Invoice -> Order -> eBOL -> Completed.
 - Vehicle depreciation / amortization is visible as audit/reference data only and does not affect AS-IS pricing.
@@ -67,6 +68,7 @@ Sales broker / admin user who needs fast, explainable, and reasonably accurate i
 - If both total weight and effective volume are `0`, item reference price is `0`.
 - `Item Ref. Price` must not be reused as customer/legal Declared Value.
 - Protection Plan is the current broker-facing product term. Insurance-related field names may remain only for legacy compatibility. `RV` maps to legacy Basic Liability behavior, `FVP` maps to legacy Full Coverage behavior, and `DV` is future-ready data capture only.
+- Protection Plan / Insurance and Damage Surcharge are visible in Component Margin Treatment. Their margin treatment is not production-approved and they are not separately marked up in the production formula.
 - Formula Sprint `TBE-FEE-002` remains active: FVP cost is `SUM(FVP declared value) x rate + fixed fee once per order`. The active formula version is now `route-pair-revenue-allocation-v1`, which adds editable NY <-> CA Route Economics defaults while preserving the FVP once-per-order rule.
 - DV must not use `Item Ref. Price` as Declared Value; new protection pricing logic is deferred.
 - Quote Draft does not show a separate Crate checkbox; custom crate handling should be captured through Packaging = Custom Crate while legacy `crated` data remains compatible.
@@ -132,3 +134,14 @@ This project-context file provides background only and must not be used as a com
 - `docs/implementation-plan.md` defines the phased delivery path.
 - `docs/broker-product-pipeline.md` defines near-term business priorities.
 - `docs/pricing-engine-flow.md` documents calculation flow and variable ownership.
+
+## Logistics Boundary
+
+Actual Trip Data / Logistics Operations is planned as a separate project and repository.
+
+SmartQuote `main` does not include:
+
+- `actual-trip.html`;
+- `js/actualTrip.js`;
+- `docs/logistics-project-bootstrap/**`;
+- Actual Trip Data Prototype entry point in `estimates.html`.

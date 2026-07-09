@@ -8,6 +8,8 @@ It does not change pricing formulas, Route Economics v1/v2, Broker Fee logic, st
 
 `routeEconomicsActivationMode` remains `SHADOW`.
 
+CEO Preview: Route Economics is an audit/shadow layer. It shows Route Economics impact for executive review, but it does not change production quote price, estimate generation price, or customer-facing estimate document price.
+
 ## Data Source
 
 The UI consumes these contract sections only:
@@ -41,9 +43,11 @@ The page now renders in this order:
 2. Price Storyline.
 3. Price Composition.
 4. Financial Health.
-5. Stage Economics.
-6. Actual vs Quoted Financial Review.
-7. Financial Audit.
+5. CEO Preview: Route Economics.
+6. Stage Economics.
+7. Component Margin Treatment.
+8. Actual vs Quoted Financial Review.
+9. Financial Audit.
 
 The first screen explains the customer price before showing detailed audit tables.
 
@@ -139,6 +143,37 @@ The UI includes this limitation:
 
 ```text
 Financial floor statuses are reporting-only and do not block quoting.
+
+## CEO Preview: Route Economics
+
+Status: `IMPLEMENTED`.
+
+CEO Preview displays Route Economics shadow values without activating Route Economics for production pricing.
+
+Displayed values:
+
+```text
+Production Price
+Route Economics v1 Shadow Price
+Route Economics v2 Shadow Price
+CEO Preview Price
+Delta vs Production
+Activation Mode: SHADOW / CEO_PREVIEW
+```
+
+The section also displays:
+
+```text
+Interstate Manager Fee
+Route Utilization
+Round-Trip Direction Balancing
+```
+
+Interstate Manager Fee shows Route Pair, Direction, Fee Type, Configured Fee, Applied Fee, and Application Level. The UI explicitly states that the fee is applied once per route pair, not once per order.
+
+Route Utilization shows vehicle capacity, planned utilization, planned commercial capacity, order volume, utilization impact, and fallback utilization.
+
+Round-Trip Direction Balancing shows outbound/return direction context, current and opposite direction load, revenue allocation share, balancing adjustment, and impact on Route Economics price.
 ```
 
 ## Stage Economics
@@ -252,6 +287,30 @@ Only handling time is available. Driving time is not included.
 ```
 
 Handling hours are not labelled as total labor hours.
+Driving time is not included, so these values are not full route labor time.
+
+## Component Margin Treatment
+
+Status: `IMPLEMENTED`.
+
+The Component Margin Treatment table shows how major price components are treated in production pricing and financial reporting.
+
+Rows include:
+
+```text
+Pickup
+Interstate
+Delivery
+Protection Plan / Insurance
+Damage Surcharge
+Broker Fee
+Additional Charges
+Quote Adjustments
+```
+
+Protection Plan / Insurance and Damage Surcharge are visible, but their margin treatment is not production-approved. Current production behavior shows them as included in service cost / financial reporting, not separately marked up in the production formula.
+
+Broker Fee is documented as a sell-side deduction / commission, not an operational cost stage. It does not receive separate stage margin.
 
 ## Financial Audit
 
@@ -303,7 +362,20 @@ finalCustomerPrice
 reconciliation.delta
 ```
 
+UI labels:
+
+```text
+Broker Fee Amount -> brokerFee.brokerFeeAmount
+Expected Net Revenue after Broker Fee -> brokerFee.reconciliation.netOrderRevenueAfterBrokerFee
+Actual Net Revenue after Broker Fee -> brokerFee.netOrderRevenueAfterBrokerFee
+Reconciliation Delta -> brokerFee.reconciliation.delta
+```
+
 The UI does not calculate Broker Fee.
+
+Broker Fee Amount and Reconciliation Delta are separate audit values. A `$0.00` reconciliation delta means the broker fee reconciles; it does not mean Broker Fee Amount is zero.
+
+Gross margin is calculated after broker fee deduction.
 
 ## Route Economics
 
