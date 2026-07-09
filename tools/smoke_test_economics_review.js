@@ -1,4 +1,5 @@
 const fs = require("fs");
+const vm = require("vm");
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -21,6 +22,7 @@ const combined = [html, js, sidebar].join("\n");
 includes(html, "Economics Review", "page title Economics Review");
 includes(html, "CEO Preview / Audit Layer", "CEO Preview / Audit Layer label");
 includes(html, "Production pricing remains unchanged", "production pricing unchanged note");
+includes(combined, "SHADOW", "Route Economics SHADOW mode visibility");
 includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 
 [
@@ -72,9 +74,11 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "Production Revenue",
   "CEO Preview Revenue",
   "Revenue Delta vs Production",
-  "Margin Delta",
+  "Gross Profit Delta",
+  "Gross Margin Delta",
   "Route Economics Impact",
 ].forEach((label) => includes(js, label, `KPI ${label}`));
+assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as Margin Delta.");
 
 [
   "Order / Estimate ID",
@@ -184,13 +188,58 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "CalculatorStorage",
   "loadOrders",
   "aggregateOrders",
+  "brokerFeeRate",
+  "brokerFeeAmount",
   "netServiceRevenue",
   "grossProfit",
   "grossMargin",
   "markup",
   "priceDelta",
   "stageRevenue",
+  "grossProfitDelta",
+  "grossMarginDelta",
+  "formatPercentagePoints",
 ].forEach((label) => includes(js, label, `data/formula helper ${label}`));
+
+includes(js, "Missing Broker Fee Rate", "missing broker fee rate warning");
+includes(js, "Group By Route/Broker/Direction switches to the relevant grouped tab", "Group By behavior explanation");
+includes(js, "applyGroupByBehavior", "Group By tab switching behavior");
+
+const documentStub = {
+  addEventListener() {},
+  getElementById() {
+    return null;
+  },
+  querySelectorAll() {
+    return [];
+  },
+};
+const context = {
+  window: {},
+  document: documentStub,
+  Intl,
+  URLSearchParams,
+};
+context.window.window = context.window;
+context.window.document = documentStub;
+vm.createContext(context);
+vm.runInContext(js, context, { filename: "js/economicsReview.js" });
+
+const economics = context.window.EconomicsReview;
+assert(economics, "EconomicsReview API must be exposed for smoke tests.");
+const demoOrder = economics.mockOrders.find((order) => order.id === "EST-291");
+assert(demoOrder, "Expected EST-291 demo order.");
+assert(demoOrder.brokerFeeRate === 0.1, "Mock order brokerFeeRate must be derived from production broker fee.");
+assert(economics.formulas.brokerFeeAmount(demoOrder, "Production") === 147, "Production Broker Fee must use production price x rate.");
+assert(economics.formulas.brokerFeeAmount(demoOrder, "CEO Preview") === 158, "CEO Preview Broker Fee must use CEO Preview price x rate.");
+assert(economics.formulas.netServiceRevenue(demoOrder, "CEO Preview") === 1422, "CEO Preview Net Revenue must use CEO Preview Broker Fee.");
+
+const oneOrderSummary = economics.aggregateOrders([demoOrder], "CEO Preview");
+assert(oneOrderSummary.productionNetRevenue === 1323, "Production net revenue must equal production price minus production broker fee.");
+assert(oneOrderSummary.ceoPreviewNetRevenue === 1422, "CEO Preview net revenue must equal CEO Preview price minus CEO Preview broker fee.");
+assert(oneOrderSummary.grossProfitDelta === 99, "Gross Profit Delta must be a currency/profit delta.");
+assert(Math.abs(oneOrderSummary.grossMarginDelta - 0.05399174297004314) < 0.000000001, "Gross Margin Delta must be a percentage/ratio delta.");
+assert(Number.isFinite(oneOrderSummary.grossMarginDelta), "Gross Margin Delta must be numeric for pp formatting.");
 
 [
   "Order Economics Details",

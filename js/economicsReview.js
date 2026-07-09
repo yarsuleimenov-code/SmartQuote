@@ -23,6 +23,7 @@
       routeEconomicsV1Price: 1720,
       routeEconomicsV2Price: 1580,
       brokerFee: 147,
+      brokerFeeRate: 0.1,
       protectionPlan: 95,
       damageSurcharge: 45,
       pickupCost: 301.02,
@@ -50,6 +51,7 @@
       routeEconomicsV1Price: 1380,
       routeEconomicsV2Price: 1215,
       brokerFee: 132,
+      brokerFeeRate: 0.1,
       protectionPlan: 0,
       damageSurcharge: 35,
       pickupCost: 210,
@@ -77,6 +79,7 @@
       routeEconomicsV1Price: 2760,
       routeEconomicsV2Price: 2680,
       brokerFee: 245,
+      brokerFeeRate: 0.1,
       protectionPlan: 180,
       damageSurcharge: 80,
       pickupCost: 410,
@@ -104,6 +107,7 @@
       routeEconomicsV1Price: 2090,
       routeEconomicsV2Price: 2010,
       brokerFee: 188,
+      brokerFeeRate: 0.1,
       protectionPlan: 120,
       damageSurcharge: 60,
       pickupCost: 310,
@@ -131,6 +135,7 @@
       routeEconomicsV1Price: 1260,
       routeEconomicsV2Price: 1190,
       brokerFee: 0,
+      brokerFeeRate: 0,
       protectionPlan: 130,
       damageSurcharge: 90,
       pickupCost: 190,
@@ -162,6 +167,7 @@
       routeEconomicsV1Price: 2890,
       routeEconomicsV2Price: 2550,
       brokerFee: 279,
+      brokerFeeRate: 0.1,
       protectionPlan: 250,
       damageSurcharge: 120,
       pickupCost: 590,
@@ -192,6 +198,7 @@
       routeEconomicsV1Price: 1710,
       routeEconomicsV2Price: 1660,
       brokerFee: 152,
+      brokerFeeRate: 0.1,
       protectionPlan: 0,
       damageSurcharge: 50,
       pickupCost: 270,
@@ -219,6 +226,7 @@
       routeEconomicsV1Price: 2520,
       routeEconomicsV2Price: 2445,
       brokerFee: 232,
+      brokerFeeRate: 0.1,
       protectionPlan: 210,
       damageSurcharge: 70,
       pickupCost: 390,
@@ -246,6 +254,7 @@
       routeEconomicsV1Price: 1040,
       routeEconomicsV2Price: 980,
       brokerFee: 69,
+      brokerFeeRate: 0.1,
       protectionPlan: 75,
       damageSurcharge: 65,
       pickupCost: 185,
@@ -276,6 +285,7 @@
       routeEconomicsV1Price: 2180,
       routeEconomicsV2Price: 1960,
       brokerFee: 205,
+      brokerFeeRate: 0.1,
       protectionPlan: 140,
       damageSurcharge: 55,
       pickupCost: 360,
@@ -303,6 +313,7 @@
       routeEconomicsV1Price: 1420,
       routeEconomicsV2Price: 1375,
       brokerFee: 126,
+      brokerFeeRate: 0.1,
       protectionPlan: 90,
       damageSurcharge: 0,
       pickupCost: 240,
@@ -333,6 +344,7 @@
       routeEconomicsV1Price: 3280,
       routeEconomicsV2Price: 3165,
       brokerFee: 302,
+      brokerFeeRate: 0.1,
       protectionPlan: 320,
       damageSurcharge: 150,
       pickupCost: 520,
@@ -360,6 +372,7 @@
       routeEconomicsV1Price: 1900,
       routeEconomicsV2Price: 1815,
       brokerFee: 167,
+      brokerFeeRate: 0.1,
       protectionPlan: 110,
       damageSurcharge: 50,
       pickupCost: 310,
@@ -387,6 +400,7 @@
       routeEconomicsV1Price: 1010,
       routeEconomicsV2Price: 910,
       brokerFee: 98,
+      brokerFeeRate: 0.1,
       protectionPlan: 0,
       damageSurcharge: 30,
       pickupCost: 210,
@@ -414,6 +428,7 @@
       routeEconomicsV1Price: 1915,
       routeEconomicsV2Price: 1860,
       brokerFee: 173,
+      brokerFeeRate: 0.1,
       protectionPlan: 115,
       damageSurcharge: 40,
       pickupCost: 320,
@@ -441,6 +456,7 @@
       routeEconomicsV1Price: 1510,
       routeEconomicsV2Price: 1435,
       brokerFee: 118,
+      brokerFeeRate: 0.1,
       protectionPlan: 85,
       damageSurcharge: 45,
       pickupCost: 280,
@@ -492,6 +508,13 @@
     return `${(Number(value) * 100).toFixed(1)}%`;
   }
 
+  function formatPercentagePoints(value) {
+    if (!Number.isFinite(Number(value))) return dash;
+    const points = Number(value) * 100;
+    const sign = points > 0 ? "+" : "";
+    return `${sign}${points.toFixed(1)} pp`;
+  }
+
   function formatNumber(value, suffix = "") {
     if (value === null || value === undefined || value === "") return dash;
     return `${Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 })}${suffix}`;
@@ -514,12 +537,40 @@
     return number(order.productionPrice);
   }
 
+  function brokerFeeRate(order) {
+    if (order.brokerFeeRate !== null && order.brokerFeeRate !== undefined && order.brokerFeeRate !== "") {
+      const explicitRate = Number(order.brokerFeeRate);
+      if (Number.isFinite(explicitRate) && explicitRate >= 0) return explicitRate;
+    }
+    const derivedRate = number(order.brokerFee) / number(order.productionPrice);
+    return Number.isFinite(derivedRate) && derivedRate >= 0 ? derivedRate : null;
+  }
+
+  function brokerFeeAmount(order, pricingMode) {
+    const rate = brokerFeeRate(order);
+    if (rate === null) return null;
+    return activePrice(order, pricingMode) * rate;
+  }
+
+  function orderWarnings(order) {
+    const warnings = [...(order.warnings || [])];
+    if (brokerFeeRate(order) === null) {
+      warnings.push({
+        severity: "Warning",
+        type: "Missing Broker Fee Rate",
+        impact: "Broker Fee cannot be recalculated for the selected pricing mode.",
+        action: "Confirm Broker Fee rate before CEO Preview review.",
+      });
+    }
+    return warnings;
+  }
+
   function priceDelta(order) {
     return number(order.ceoPreviewPrice) - number(order.productionPrice);
   }
 
   function netServiceRevenue(order, pricingMode) {
-    return activePrice(order, pricingMode) - number(order.brokerFee);
+    return activePrice(order, pricingMode) - number(brokerFeeAmount(order, pricingMode));
   }
 
   function operationalCost(order) {
@@ -624,7 +675,13 @@
     const productionRevenue = sum(orders.map((order) => order.productionPrice));
     const ceoPreviewRevenue = sum(orders.map((order) => order.ceoPreviewPrice));
     const activeRevenue = sum(orders.map((order) => activePrice(order, pricingMode)));
-    const brokerFeeTotal = sum(orders.map((order) => order.brokerFee));
+    const brokerFeeTotal = sum(orders.map((order) => brokerFeeAmount(order, pricingMode)));
+    const productionNetRevenue = sum(orders.map((order) => number(order.productionPrice) - number(brokerFeeAmount(order, "Production"))));
+    const ceoPreviewNetRevenue = sum(orders.map((order) => number(order.ceoPreviewPrice) - number(brokerFeeAmount(order, "CEO Preview"))));
+    const productionGrossProfit = productionNetRevenue - cost;
+    const ceoPreviewGrossProfit = ceoPreviewNetRevenue - cost;
+    const productionGrossMargin = productionNetRevenue ? productionGrossProfit / productionNetRevenue : 0;
+    const ceoPreviewGrossMargin = ceoPreviewNetRevenue ? ceoPreviewGrossProfit / ceoPreviewNetRevenue : 0;
     const routeEconomicsV2Revenue = sum(orders.map((order) => order.routeEconomicsV2Price));
 
     return {
@@ -633,7 +690,14 @@
       productionRevenue,
       ceoPreviewRevenue,
       revenueDelta: ceoPreviewRevenue - productionRevenue,
-      marginDelta: (ceoPreviewRevenue - brokerFeeTotal - cost) - (productionRevenue - brokerFeeTotal - cost),
+      productionNetRevenue,
+      ceoPreviewNetRevenue,
+      productionGrossProfit,
+      ceoPreviewGrossProfit,
+      productionGrossMargin,
+      ceoPreviewGrossMargin,
+      grossProfitDelta: ceoPreviewGrossProfit - productionGrossProfit,
+      grossMarginDelta: ceoPreviewGrossMargin - productionGrossMargin,
       routeEconomicsImpact: routeEconomicsV2Revenue - productionRevenue,
       netRevenue,
       cost,
@@ -660,7 +724,7 @@
   }
 
   function allWarnings(orders) {
-    return orders.flatMap((order) => (order.warnings || []).map((warning) => ({ ...warning, order })));
+    return orders.flatMap((order) => orderWarnings(order).map((warning) => ({ ...warning, order })));
   }
 
   function kpiCard(labelText, value, tone = "slate") {
@@ -693,7 +757,8 @@
       ["Production Revenue", formatCurrency(summary.productionRevenue)],
       ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
       ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
-      ["Margin Delta", formatCurrency(summary.marginDelta), summary.marginDelta < 0 ? "red" : "green"],
+      ["Gross Profit Delta", formatCurrency(summary.grossProfitDelta), summary.grossProfitDelta < 0 ? "red" : "green"],
+      ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), summary.grossMarginDelta < 0 ? "red" : "green"],
       ["Route Economics Impact", formatCurrency(summary.routeEconomicsImpact), summary.routeEconomicsImpact < 0 ? "red" : "green"],
     ];
     byId("erKpiCards").innerHTML = cards.map(([name, value, tone]) => kpiCard(name, value, tone)).join("");
@@ -702,7 +767,7 @@
   function renderOverview(orders, pricingMode, filters) {
     const summary = aggregateOrders(orders, pricingMode);
     const [, , periodLabel] = dateRangeForPeriod(filters.period);
-    byId("erOverviewText").textContent = `${filters.period} (${periodLabel}) includes ${summary.count} orders. Period Gross Margin is calculated as Period Gross Profit divided by Period Net Revenue after Broker Fee deduction, not by averaging order margins. Group By is currently ${filters.groupBy}.`;
+    byId("erOverviewText").textContent = `${filters.period} (${periodLabel}) includes ${summary.count} orders. Period Gross Margin is calculated as Period Gross Profit divided by Period Net Revenue after Broker Fee deduction, not by averaging order margins. Group By Route/Broker/Direction switches to the relevant grouped tab; Source/Week/Month are display context only in MVP. Current Group By is ${filters.groupBy}.`;
     byId("erRouteEconomicsComparison").innerHTML = [
       ["Production Revenue", summary.productionRevenue],
       ["CEO Preview Revenue", summary.ceoPreviewRevenue],
@@ -734,7 +799,7 @@
       const pickupRevenue = stageRevenue(order, order.pickupCost, pricingMode);
       const interstateRevenue = stageRevenue(order, order.interstateCost, pricingMode);
       const deliveryRevenue = stageRevenue(order, order.deliveryCost, pricingMode);
-      const warnings = order.warnings || [];
+      const warnings = orderWarnings(order);
       return `
         <tr class="hover:bg-slate-50">
           <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtml(order.id)}</td>
@@ -755,7 +820,7 @@
           <td class="px-3 py-2 text-right">${formatCurrency(grossProfit(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatPercent(grossMargin(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatPercent(markup(order, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.brokerFee)}</td>
+          <td class="px-3 py-2 text-right">${brokerFeeAmount(order, pricingMode) === null ? "Unavailable" : formatCurrency(brokerFeeAmount(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(order.protectionPlan)}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(order.damageSurcharge)}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(pickupRevenue)}</td>
@@ -875,8 +940,8 @@
       {
         component: "Broker Fee",
         type: "Deduction / commission",
-        base: sum(orders.map((order) => order.brokerFee)),
-        priceImpact: -sum(orders.map((order) => order.brokerFee)),
+        base: sum(orders.map((order) => brokerFeeAmount(order, pricingMode))),
+        priceImpact: -sum(orders.map((order) => brokerFeeAmount(order, pricingMode))),
         costReserve: 0,
         treatment: "Broker Fee is not operational cost. Reduces revenue base; Gross margin is calculated after Broker Fee deduction. No separate stage margin is calculated on Broker Fee.",
         brokerBase: "Not applicable",
@@ -978,7 +1043,7 @@
     const order = activeState.orders.find((entry) => entry.id === orderId);
     if (!order) return;
     const pricingMode = getFilters().pricingMode;
-    const warnings = order.warnings || [];
+    const warnings = orderWarnings(order);
     byId("erDetailsContent").innerHTML = `
       <div class="divide-y divide-slate-100 text-sm">
         ${detailRow("Order ID", escapeHtml(order.id))}
@@ -992,7 +1057,7 @@
         ${detailRow("Operational Cost", formatCurrency(operationalCost(order)))}
         ${detailRow("Gross Profit", formatCurrency(grossProfit(order, pricingMode)))}
         ${detailRow("Gross Margin", formatPercent(grossMargin(order, pricingMode)))}
-        ${detailRow("Broker Fee Amount", `${formatCurrency(order.brokerFee)} - deduction, not operational cost`)}
+        ${detailRow("Broker Fee Amount", `${brokerFeeAmount(order, pricingMode) === null ? "Unavailable" : formatCurrency(brokerFeeAmount(order, pricingMode))} - recalculated by ${brokerFeeRate(order) === null ? "unavailable" : formatPercent(brokerFeeRate(order))} rate; deduction, not operational cost`)}
         ${detailRow("Protection Plan Treatment", "Visible in reporting; not production-approved for separate margin")}
         ${detailRow("Damage Surcharge Treatment", "Reserve / surcharge; not production-approved for separate margin")}
       </div>
@@ -1075,6 +1140,7 @@
       routeEconomicsV1Price: number(shadow.routeEconomicsV1Price || productionPrice),
       routeEconomicsV2Price: number(shadow.routeEconomicsV2Price || ceoPreviewPrice),
       brokerFee: number(brokerFee.brokerFeeAmount),
+      brokerFeeRate: Number.isFinite(Number(brokerFee.brokerFeeRate)) ? Number(brokerFee.brokerFeeRate) : null,
       protectionPlan: number(components.protectionPlan?.amount),
       damageSurcharge: number(components.damageReserve?.amount || components.damageSurcharge?.amount),
       pickupCost: number(pickup.operationalCost),
@@ -1138,9 +1204,20 @@
     });
   }
 
+  function applyGroupByBehavior(groupByValue) {
+    if (groupByValue === "Route" || groupByValue === "Direction") {
+      setTab("routes");
+    } else if (groupByValue === "Broker") {
+      setTab("brokers");
+    }
+  }
+
   function attachEvents() {
     ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy"].forEach((id) => {
-      byId(id).addEventListener("change", render);
+      byId(id).addEventListener("change", () => {
+        if (id === "erGroupBy") applyGroupByBehavior(byId(id).value);
+        render();
+      });
     });
     document.querySelectorAll(".er-tab").forEach((button) => {
       button.addEventListener("click", () => setTab(button.dataset.tab));
@@ -1168,6 +1245,8 @@
   window.EconomicsReview = {
     formulas: {
       activePrice,
+      brokerFeeRate,
+      brokerFeeAmount,
       priceDelta,
       netServiceRevenue,
       operationalCost,
