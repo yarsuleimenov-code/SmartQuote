@@ -126,6 +126,34 @@
             <div id="bdFinancialHealth" class="mt-4 grid gap-3 md:grid-cols-3 xl:grid-cols-6"></div>
           </section>
 
+          <section id="bdCeoPreviewSection" class="hidden bg-white rounded-lg border border-slate-200 p-5">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+              <div>
+                <h3 class="font-bold text-slate-800">CEO Preview: Route Economics</h3>
+                <p class="mt-1 text-xs text-slate-500">Preview-only comparison. Production price, estimate generation, and customer documents remain unchanged.</p>
+              </div>
+              <span id="bdCeoPreviewMode" class="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Preview</span>
+            </div>
+            <div id="bdCeoPreviewRows" class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5"></div>
+            <div class="mt-4 grid gap-4 xl:grid-cols-3">
+              <article class="rounded-lg border border-slate-200 p-4">
+                <h4 class="font-semibold text-slate-800">Interstate Manager Fee</h4>
+                <p class="mt-1 text-xs text-slate-500">Applied once per route pair, not once per order.</p>
+                <div id="bdManagerFeeRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+              </article>
+              <article class="rounded-lg border border-slate-200 p-4">
+                <h4 class="font-semibold text-slate-800">Route Utilization</h4>
+                <p class="mt-1 text-xs text-slate-500">plannedCommercialCapacity = vehicleCapacity x plannedUtilization</p>
+                <div id="bdRouteUtilizationRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+              </article>
+              <article class="rounded-lg border border-slate-200 p-4">
+                <h4 class="font-semibold text-slate-800">Round-Trip Direction Balancing</h4>
+                <p class="mt-1 text-xs text-slate-500">More-loaded directions carry more route revenue; underloaded directions may decrease to improve route balance.</p>
+                <div id="bdDirectionBalancingRows" class="mt-3 divide-y divide-slate-100 text-sm"></div>
+              </article>
+            </div>
+          </section>
+
           <section class="bg-white rounded-lg border border-slate-200 p-5">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div>
@@ -165,6 +193,28 @@
               <summary class="cursor-pointer text-sm font-semibold text-slate-700">Route Stage Details</summary>
               <div id="bdStageDetails" class="mt-3 grid gap-3 lg:grid-cols-3"></div>
             </details>
+          </section>
+
+          <section class="bg-white rounded-lg border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800">Component Margin Treatment</h3>
+            <p class="mt-1 text-xs text-slate-500">CEO-facing visibility of how each component is treated in production pricing and reporting.</p>
+            <div class="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="min-w-[1180px] w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                  <tr>
+                    <th class="text-left px-4 py-3">Component</th>
+                    <th class="text-left px-4 py-3">Component Type</th>
+                    <th class="text-right px-4 py-3">Base Amount</th>
+                    <th class="text-left px-4 py-3">Markup / Margin Treatment</th>
+                    <th class="text-left px-4 py-3">Included in Stage Margin</th>
+                    <th class="text-left px-4 py-3">Included in Broker Fee Base</th>
+                    <th class="text-left px-4 py-3">Customer Price Impact</th>
+                    <th class="text-left px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bdComponentMarginRows" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
           </section>
 
           <section class="bg-white rounded-lg border border-slate-200 p-5">
@@ -278,10 +328,10 @@
                       <tr>
                         <th class="text-left px-4 py-3">Stage</th>
                         <th class="text-right px-4 py-3">Labor Cost</th>
-                        <th class="text-right px-4 py-3">Handling Minutes</th>
-                        <th class="text-right px-4 py-3">Handling Hours</th>
+                        <th class="text-right px-4 py-3">Handling Minutes Only</th>
+                        <th class="text-right px-4 py-3">Handling Hours Only</th>
                         <th class="text-right px-4 py-3">Driving Cost</th>
-                        <th class="text-right px-4 py-3">Driving Minutes</th>
+                        <th class="text-right px-4 py-3">Driving Minutes (Not Included)</th>
                         <th class="text-right px-4 py-3">Total Minutes</th>
                         <th class="text-right px-4 py-3">Total Hours</th>
                         <th class="text-left px-4 py-3">Status</th>

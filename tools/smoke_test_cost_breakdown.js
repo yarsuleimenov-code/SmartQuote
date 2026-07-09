@@ -100,9 +100,14 @@ const combinedHtml = [
   sections.orderComponentCards,
   sections.profitabilityRows,
   sections.financialHealthCards,
+  sections.ceoPreviewRows,
+  sections.managerFeeRows,
+  sections.routeUtilizationRows,
+  sections.directionBalancingRows,
   sections.summaryCards,
   sections.stageRows,
   sections.stageDetails,
+  sections.componentMarginRows,
   sections.brokerRows,
   sections.costFloorRows,
   sections.orderLevelRows,
@@ -150,6 +155,23 @@ assert(sections.profitabilityRows.includes("Markup Rate"), "Markup rate must be 
 assert(!sections.summaryCards.includes("Markup Margin"), "Markup must not be labelled as margin.");
 assert(sections.financialHealthCards.includes("Hard Cost Floor"), "Financial Health must include hard cost floor.");
 assert(sections.financialHealthCards.includes("Financial Floor Status"), "Financial Health must include floor status.");
+assert(sections.ceoPreviewVisible === true, "CEO Preview should be visible when Route Economics data exists.");
+assert(sections.ceoPreviewMode.includes("CEO_PREVIEW"), "CEO Preview mode label should be explicit.");
+assert(sections.ceoPreviewRows.includes("Production Price"), "CEO Preview must show production price.");
+assert(sections.ceoPreviewRows.includes("Route Economics v1 Shadow Price"), "CEO Preview must show v1 shadow price.");
+assert(sections.ceoPreviewRows.includes("Route Economics v2 Shadow Price"), "CEO Preview must show v2 shadow price.");
+assert(sections.ceoPreviewRows.includes("CEO Preview Price"), "CEO Preview must show preview price.");
+assert(sections.ceoPreviewRows.includes("Delta vs Production"), "CEO Preview must show delta vs production.");
+assert(sections.managerFeeRows.includes("Interstate Manager Fee") === false, "Manager fee rows should be rendered under the Interstate Manager Fee heading, not duplicate the heading.");
+assert(sections.managerFeeRows.includes("Route Pair Operational Cost"), "Manager Fee visibility must show application level.");
+assert(sections.managerFeeRows.includes("$250.00"), "Manager Fee visibility must show configured/applied fee.");
+assert(sections.routeUtilizationRows.includes("Vehicle Capacity"), "Route utilization must show vehicle capacity.");
+assert(sections.routeUtilizationRows.includes("Planned Utilization"), "Route utilization must show planned utilization.");
+assert(sections.routeUtilizationRows.includes("Planned Commercial Capacity"), "Route utilization must show planned commercial capacity.");
+assert(sections.routeUtilizationRows.includes("Fallback Utilization"), "Route utilization must show fallback utilization.");
+assert(sections.directionBalancingRows.includes("Round-Trip") === false, "Direction balancing rows should be rendered under the Round-Trip Direction Balancing heading, not duplicate the heading.");
+assert(sections.directionBalancingRows.includes("Revenue Allocation Share"), "Direction balancing must show revenue allocation share.");
+assert(sections.directionBalancingRows.includes("Impact on Route Economics Price"), "Direction balancing must show price impact.");
 
 assert(sections.orderLevelRows.includes("UNRESOLVED"), "Unresolved order-level components must remain visible.");
 assert(sections.orderLevelRows.includes("Protection Plan"), "Protection Plan must remain order-level in audit.");
@@ -165,6 +187,16 @@ assert(sections.laborRows.includes("PARTIAL HANDLING ONLY"), "Partial handling-o
 assert(sections.laborRows.includes("Partial Handling Only"), "Partial handling-only labor status should render as human-readable.");
 assert(sections.routeShadowNotice.includes("Shadow calculation only"), "SHADOW Route Economics notice should be visible.");
 assert(sections.routeRows.includes("Route Economics v2 Price"), "Route section should show v2 shadow price.");
+assert(sections.brokerRows.includes("Broker Fee Amount"), "Broker Fee audit must show Broker Fee Amount.");
+assert(sections.brokerRows.includes("Expected Net Revenue after Broker Fee"), "Broker Fee audit must show expected net revenue.");
+assert(sections.brokerRows.includes("Actual Net Revenue after Broker Fee"), "Broker Fee audit must show actual net revenue.");
+assert(sections.reconciliationRows.includes("Broker Fee Amount"), "Broker Fee reconciliation must not show only delta.");
+assert(sections.reconciliationRows.includes("Reconciliation Delta"), "Broker Fee reconciliation must keep reconciliation delta.");
+assert(sections.componentMarginRows.includes("Component Margin Treatment") === false, "Component rows should be rendered under the Component Margin Treatment heading, not duplicate the heading.");
+assert(sections.componentMarginRows.includes("Protection Plan / Insurance"), "Component margin treatment must include Protection Plan / Insurance.");
+assert(sections.componentMarginRows.includes("Damage Surcharge"), "Component margin treatment must include Damage Surcharge.");
+assert(sections.componentMarginRows.includes("Margin treatment not production-approved"), "Unapproved component margin treatment must be visible.");
+assert(sections.componentMarginRows.includes("Broker Fee is deducted") || sections.componentMarginRows.includes("Deducted from customer price"), "Broker Fee treatment must be clarified.");
 assert(sections.reconciliationRows.includes("Reconciled"), "Reconciliation status should render.");
 assert(sections.stageDetails.includes("Pickup Details"), "Route stage details should include Pickup.");
 assert(sections.stageDetails.includes("Interstate Details"), "Route stage details should include Interstate.");
@@ -173,6 +205,10 @@ assert(!sections.stageDetails.includes("<details"), "Route stage detail cards mu
 assert(!sections.stageDetails.includes("<summary"), "Route stage detail cards must not use summary dropdown headers.");
 assert(!sections.stageDetails.includes("No component details available"), "Stage detail blocks must not show empty component placeholders.");
 assert(sections.stageDetails.includes("Hard Cost Floor"), "Stage details should use contract financial fields.");
+assert(sections.stageDetails.includes("Pickup Handling Hours"), "Stage details should label pickup handling hours explicitly.");
+assert(sections.stageDetails.includes("Delivery Handling Hours"), "Stage details should label delivery handling hours explicitly.");
+assert(sections.stageDetails.includes("Driving Hours"), "Stage details should show driving hours status.");
+assert(sections.stageDetails.includes("Not Included"), "Stage details should make clear that driving hours are not included.");
 assert(sections.reconciliationHasError === false, "Baseline reconciliation should not auto-open.");
 assert(sections.validationHasActionableWarnings === false, "Reporting-only warnings should not auto-open validation audit.");
 
@@ -234,7 +270,12 @@ const breakdownJs = fs.readFileSync("js/breakdown.js", "utf8");
   "Additional and Order-Level Components",
   "Revenue and Profitability",
   "Financial Health",
+  "CEO Preview: Route Economics",
+  "Interstate Manager Fee",
+  "Route Utilization",
+  "Round-Trip Direction Balancing",
   "Stage Economics",
+  "Component Margin Treatment",
   "Financial Audit",
   "Order-Level Components",
   "Labor Time",

@@ -519,6 +519,7 @@
     const routeDetail = routePair?.active || routePair?.candidate || routePair || {};
     const routeV2 = routePair?.routeEconomicsV2 || {};
     const shadow = routePair?.shadowComparison || {};
+    const routePreview = routeV2?.orderInterstateRevenue ? routeV2 : routeDetail;
     const reconciliation = financialOutput.reconciliation || {};
     const actualReview = renderActualReview(financialOutput, actualFinancialRecord);
 
@@ -606,7 +607,8 @@
         ["Gross Margin", stage?.grossMarginPercent, formatPercent],
         ["Markup", stage?.markupPercent, formatPercent],
         ["Labor Cost", stage?.laborCost, formatCurrency],
-        ["Handling Hours", stage?.handlingLaborHours, formatHours],
+        [`${name} Handling Hours`, stage?.handlingLaborHours, formatHours],
+        ["Driving Hours", "Not Included", (value) => escapeHtml(value)],
         ["Labor Time Status", stage?.laborTimeStatus, (value) => pill(value)],
         ["Floor Status", stage?.financialFloorStatus, (value) => pill(value)],
       ].filter(([, value]) => !isBlank(value));
@@ -628,6 +630,8 @@
       ["Broker Fee Amount", brokerFee.brokerFeeAmount],
       ["Net Service Revenue after Broker Fee", brokerFee.netServiceRevenueAfterBrokerFee],
       ["Net Order Revenue after Broker Fee", brokerFee.netOrderRevenueAfterBrokerFee],
+      ["Expected Net Revenue after Broker Fee", brokerFee.reconciliation?.netOrderRevenueAfterBrokerFee],
+      ["Actual Net Revenue after Broker Fee", brokerFee.netOrderRevenueAfterBrokerFee],
       ["Additional Charges outside Broker Fee Base", brokerFee.additionalChargesOutsideBrokerFeeBase],
       ["Quote Adjustments outside Broker Fee Base", brokerFee.quoteAdjustmentsOutsideBrokerFeeBase],
       ["Customer Price before Rounding", brokerFee.customerPriceBeforeRounding],
@@ -671,6 +675,78 @@
       `;
     }).join("");
 
+    const ceoPreviewPrice = shadow.routeEconomicsV2Price ?? shadow.routeEconomicsV1Price ?? shadow.candidatePrice;
+    const ceoPreviewDelta = shadow.v2Delta ?? shadow.v1Delta ?? shadow.priceDelta;
+    const ceoPreviewRows = routePair ? [
+      ["Production Price", shadow.productionPrice || sellSide.finalCustomerPrice],
+      ["Route Economics v1 Shadow Price", shadow.routeEconomicsV1Price],
+      ["Route Economics v2 Shadow Price", shadow.routeEconomicsV2Price],
+      ["CEO Preview Price", ceoPreviewPrice],
+      ["Delta vs Production", ceoPreviewDelta],
+    ].map(([name, value]) => card(name, value, formatCurrency)).join("") : "";
+
+    const managerFeeRows = routePair ? [
+      ["Route Pair", routePreview.routePairName || routePreview.routePairId, (value) => escapeHtml(value || dash)],
+      ["Direction", [routePreview.originMarket, routePreview.destinationMarket].filter(Boolean).join(" -> "), (value) => escapeHtml(value || dash)],
+      ["Fee Type", routePreview.managerFeeApplication || routeDetail.managerFeeApplication, (value) => escapeHtml(label(value))],
+      ["Configured Fee", routePreview.managerFee ?? routeDetail.managerFee, formatCurrency],
+      ["Applied Fee", routePreview.managerFee ?? routeDetail.managerFee, formatCurrency],
+      ["Application Level", "Route Pair Operational Cost", (value) => escapeHtml(value)],
+    ].map(([name, value, formatter]) => row(name, value, formatter)).join("") : "";
+
+    const routeUnit = routePreview.capacityUnit || routeDetail.capacityUnit || "";
+    const orderAmount = routePreview.directionUnitRevenue
+      ? number(routePreview.orderInterstateRevenue) / number(routePreview.directionUnitRevenue)
+      : routeDetail.directionUnitRevenue
+        ? number(routeDetail.orderInterstateRevenue) / number(routeDetail.directionUnitRevenue)
+        : null;
+    const routeUtilizationRows = routePair ? [
+      ["Vehicle Capacity", routePreview.calculatedCapacity ?? routeDetail.calculatedCapacity, (value) => formatNumber(value, routeUnit ? ` ${routeUnit}` : "")],
+      ["Planned Utilization %", routePreview.plannedUtilization ?? routeDetail.plannedUtilization, formatPercent],
+      ["Planned Commercial Capacity", routePreview.plannedCommercialCapacity ?? routeDetail.plannedCommercialCapacity, (value) => formatNumber(value, routeUnit ? ` ${routeUnit}` : "")],
+      ["Order Volume", orderAmount, (value) => formatNumber(value, routeUnit ? ` ${routeUnit}` : "")],
+      ["Utilization Impact", `Capacity priced at ${formatPercent(routePreview.plannedUtilization ?? routeDetail.plannedUtilization)} of vehicle capacity`, (value) => escapeHtml(value)],
+      ["Fallback Utilization %", routePreview.fallbackPlannedUtilization ?? routeDetail.fallbackPlannedUtilization, formatPercent],
+    ].map(([name, value, formatter]) => row(name, value, formatter)).join("") : "";
+
+    const directionFloors = routeV2.directionCostFloors || [];
+    const oppositeDirection = directionFloors.find((direction) => direction.routeDirectionId !== routePreview.routeDirectionId);
+    const balancingAdjustment = routePreview.orderOperationalComponents?.routeMarginAndBalancing
+      ?? routeDetail.orderOperationalComponents?.routeMarginAndBalancing
+      ?? routeV2.allocatedResidualRevenue
+      ?? null;
+    const directionBalancingRows = routePair ? [
+      ["Outbound Direction", [routePreview.originMarket, routePreview.destinationMarket].filter(Boolean).join(" -> "), (value) => escapeHtml(value || dash)],
+      ["Return Direction", [routePreview.destinationMarket, routePreview.originMarket].filter(Boolean).join(" -> "), (value) => escapeHtml(value || oppositeDirection?.routeDirectionId || dash)],
+      ["Current Direction Load %", routePreview.plannedUtilization ?? routeDetail.plannedUtilization, formatPercent],
+      ["Opposite Direction Load %", oppositeDirection?.plannedUtilization, formatPercent],
+      ["Revenue Allocation Share", routePreview.revenueAllocationShare ?? routeDetail.revenueAllocationShare, formatPercent],
+      ["Balancing Adjustment", balancingAdjustment, formatCurrency],
+      ["Impact on Route Economics Price", ceoPreviewDelta, formatCurrency],
+    ].map(([name, value, formatter]) => row(name, value, formatter)).join("") : "";
+
+    const componentMarginRows = [
+      ["Pickup", "Operational cost component", stages.PICKUP?.operationalCost, "Eligible for stage margin / markup reporting", "Yes", "Yes", "Included in customer price", "Implemented"],
+      ["Interstate", "Operational cost component", stages.INTERSTATE?.operationalCost, "Production uses current formula; Route Economics preview includes route markup and balancing", "Yes", "Yes", "Included in customer price", "Implemented / Shadow Preview"],
+      ["Delivery", "Operational cost component", stages.DELIVERY?.operationalCost, "Eligible for stage margin / markup reporting", "Yes", "Yes", "Included in customer price", "Implemented"],
+      ["Protection Plan / Insurance", "Order-level component", orderLevel.components?.protectionPlan?.amount, "Included in service cost / financial reporting; not separately marked up in production formula", "No separate production markup", "Yes", "Included when selected", "Margin treatment not production-approved"],
+      ["Damage Surcharge", "Order-level reserve / surcharge", orderLevel.components?.damageReserve?.amount, "Included in service cost / financial reporting; not separately marked up in production formula", "No separate production markup", "Yes", "Included in customer price", "Margin treatment not production-approved"],
+      ["Broker Fee", "Sell-side deduction / gross-up", brokerFee.brokerFeeAmount, "Deducted from customer price; gross margin uses Net Service Revenue after Broker Fee", "No", "Not applicable", "Gross-up affects customer price", "Implemented"],
+      ["Additional Charges", "Order-level additional charge", sellSide.additionalChargesOutsideBrokerFeeBase, "Outside Broker Fee base; allocation unresolved unless owner-approved", "No", "No", "Added to customer price", "Unresolved allocation"],
+      ["Quote Adjustments", "Order-level adjustment", sellSide.quoteAdjustmentsOutsideBrokerFeeBase, "Outside Broker Fee base; allocation unresolved unless owner-approved", "No", "No", "Added to customer price", "Unresolved allocation"],
+    ].map(([component, type, amount, treatment, stageMargin, brokerBase, priceImpact, status]) => `
+      <tr>
+        <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(component)}</td>
+        <td class="px-4 py-3">${escapeHtml(type)}</td>
+        <td class="px-4 py-3 text-right">${formatCurrency(amount)}</td>
+        <td class="px-4 py-3 text-slate-600">${escapeHtml(treatment)}</td>
+        <td class="px-4 py-3">${escapeHtml(stageMargin)}</td>
+        <td class="px-4 py-3">${escapeHtml(brokerBase)}</td>
+        <td class="px-4 py-3">${escapeHtml(priceImpact)}</td>
+        <td class="px-4 py-3">${pill(status)}</td>
+      </tr>
+    `).join("");
+
     const routeRows = routePair ? [
       ["Formula Version", routeDetail.formulaVersion || routeV2.formulaVersion || financialOutput.formulaVersion, (value) => escapeHtml(value || dash)],
       ["Configuration Version", routeDetail.routeEconomicsConfigVersion || routeV2.routeEconomicsConfigVersion || financialOutput.configurationVersion, (value) => escapeHtml(value || dash)],
@@ -704,7 +780,10 @@
         ["Delta", reconciliation.revenue?.delta],
       ]],
       ["Broker Fee", reconciliation.brokerFee, [
-        ["Delta", reconciliation.brokerFee?.delta],
+        ["Broker Fee Amount", brokerFee.brokerFeeAmount],
+        ["Expected Net Revenue after Broker Fee", brokerFee.reconciliation?.netOrderRevenueAfterBrokerFee],
+        ["Actual Net Revenue after Broker Fee", brokerFee.netOrderRevenueAfterBrokerFee],
+        ["Reconciliation Delta", reconciliation.brokerFee?.delta],
       ]],
     ].map(([name, values, rows]) => `
       <article class="rounded-lg border border-slate-200 p-4">
@@ -752,11 +831,18 @@
       financialHealthCards,
       stageRows,
       stageDetails,
+      ceoPreviewRows,
+      managerFeeRows,
+      routeUtilizationRows,
+      directionBalancingRows,
+      componentMarginRows,
       brokerRows,
       costFloorRows,
       orderLevelRows,
       laborRows,
       routeVisible: Boolean(routePair),
+      ceoPreviewVisible: Boolean(routePair),
+      ceoPreviewMode: routePair ? `${shadow.activationMode || routePair?.activationMode || "SHADOW"} / CEO_PREVIEW` : dash,
       routeRows,
       routeActivationMode: shadow.activationMode || routePair?.activationMode || dash,
       routeShadowNotice: (shadow.activationMode || routePair?.activationMode) === "SHADOW"
@@ -929,9 +1015,16 @@
     setHtml("bdOrderComponentCards", sections.orderComponentCards);
     setHtml("bdProfitabilityRows", sections.profitabilityRows);
     setHtml("bdFinancialHealth", sections.financialHealthCards);
+    byId("bdCeoPreviewSection").classList.toggle("hidden", !sections.ceoPreviewVisible);
+    setText("bdCeoPreviewMode", sections.ceoPreviewMode);
+    setHtml("bdCeoPreviewRows", sections.ceoPreviewRows);
+    setHtml("bdManagerFeeRows", sections.managerFeeRows);
+    setHtml("bdRouteUtilizationRows", sections.routeUtilizationRows);
+    setHtml("bdDirectionBalancingRows", sections.directionBalancingRows);
     setHtml("bdStageFinancialRows", sections.stageRows);
     setHtml("bdStageDetails", sections.stageDetails);
     byId("bdStageDetailsWrapper").classList.toggle("hidden", !sections.stageDetails);
+    setHtml("bdComponentMarginRows", sections.componentMarginRows);
     setHtml("bdBrokerFeeRows", sections.brokerRows);
     setHtml("bdCostFloorRows", sections.costFloorRows);
     setHtml("bdOrderLevelRows", sections.orderLevelRows);
