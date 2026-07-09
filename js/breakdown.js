@@ -612,12 +612,12 @@
       ].filter(([, value]) => !isBlank(value));
       if (!fields.length) return "";
       return `
-        <details class="rounded-lg border border-slate-200 p-4">
-          <summary class="cursor-pointer font-semibold text-slate-800">${escapeHtml(name)} Details</summary>
+        <article class="rounded-lg border border-slate-200 p-4">
+          <h4 class="font-semibold text-slate-800">${escapeHtml(name)} Details</h4>
           <div class="mt-3 divide-y divide-slate-100 text-sm">
             ${fields.map(([fieldName, value, formatter]) => row(fieldName, value, formatter)).join("")}
           </div>
-        </details>
+        </article>
       `;
     }).join("");
 

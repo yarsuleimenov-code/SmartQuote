@@ -169,6 +169,8 @@ assert(sections.reconciliationRows.includes("Reconciled"), "Reconciliation statu
 assert(sections.stageDetails.includes("Pickup Details"), "Route stage details should include Pickup.");
 assert(sections.stageDetails.includes("Interstate Details"), "Route stage details should include Interstate.");
 assert(sections.stageDetails.includes("Delivery Details"), "Route stage details should include Delivery.");
+assert(!sections.stageDetails.includes("<details"), "Route stage detail cards must not be collapsible.");
+assert(!sections.stageDetails.includes("<summary"), "Route stage detail cards must not use summary dropdown headers.");
 assert(!sections.stageDetails.includes("No component details available"), "Stage detail blocks must not show empty component placeholders.");
 assert(sections.stageDetails.includes("Hard Cost Floor"), "Stage details should use contract financial fields.");
 assert(sections.reconciliationHasError === false, "Baseline reconciliation should not auto-open.");
