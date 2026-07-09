@@ -57,8 +57,11 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 ].forEach((label) => includes(html, label, `filter/control ${label}`));
 
 [
+  "Executive Summary",
+  "Revenue & Charges",
+  "Profitability & Efficiency",
+  "Risk & Quality",
   "Orders Count",
-  "Total Customer Price",
   "Net Service Revenue",
   "Operational Cost",
   "Gross Profit",
@@ -79,6 +82,7 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "Route Economics Impact",
 ].forEach((label) => includes(js, label, `KPI ${label}`));
 assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as Margin Delta.");
+assert(!html.includes("id=\"erKpiCards\" class=\"grid"), "KPI block must not render as one flat grid.");
 
 [
   "Order / Estimate ID",
@@ -130,10 +134,23 @@ assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as 
 ].forEach((label) => includes(html, label, `Routes table field ${label}`));
 
 [
+  "Status",
   "Average Order Value",
   "Broker Fee Total",
   "CEO can compare sales economics by broker",
 ].forEach((label) => includes(html, label, `Brokers table field ${label}`));
+
+[
+  "Local Broker",
+  "sales@zaberman.com",
+  "sales1@zaberman.com",
+  "sales2@zaberman.com",
+  "sales3@zaberman.com",
+  "sales4@zaberman.com",
+  "sales5@zaberman.com",
+  "Active",
+  "No orders",
+].forEach((label) => includes(js, label, `Brokers demo row ${label}`));
 
 [
   "Component",
@@ -240,6 +257,18 @@ assert(oneOrderSummary.ceoPreviewNetRevenue === 1422, "CEO Preview net revenue m
 assert(oneOrderSummary.grossProfitDelta === 99, "Gross Profit Delta must be a currency/profit delta.");
 assert(Math.abs(oneOrderSummary.grossMarginDelta - 0.05399174297004314) < 0.000000001, "Gross Margin Delta must be a percentage/ratio delta.");
 assert(Number.isFinite(oneOrderSummary.grossMarginDelta), "Gross Margin Delta must be numeric for pp formatting.");
+const emptyBrokerSummary = economics.aggregateOrders([], "CEO Preview");
+assert(emptyBrokerSummary.count === 0, "Placeholder broker rows must show zero orders.");
+assert(emptyBrokerSummary.productionRevenue === 0, "Placeholder broker rows must show zero production revenue.");
+assert(emptyBrokerSummary.ceoPreviewRevenue === 0, "Placeholder broker rows must show zero CEO Preview revenue.");
+assert(emptyBrokerSummary.netRevenue === 0, "Placeholder broker rows must show zero net service revenue.");
+assert(emptyBrokerSummary.cost === 0, "Placeholder broker rows must show zero operational cost.");
+assert(emptyBrokerSummary.profit === 0, "Placeholder broker rows must show zero gross profit.");
+assert(emptyBrokerSummary.grossMargin === 0, "Placeholder broker rows must show zero gross margin.");
+assert(emptyBrokerSummary.averageRevenuePerOrder === 0, "Placeholder broker rows must show zero average order value.");
+assert(emptyBrokerSummary.brokerFeeTotal === 0, "Placeholder broker rows must show zero broker fee total.");
+assert(emptyBrokerSummary.belowFloorCount === 0, "Placeholder broker rows must show zero below-floor orders.");
+assert(emptyBrokerSummary.warningsCount === 0, "Placeholder broker rows must show zero warnings.");
 
 [
   "Order Economics Details",

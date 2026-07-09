@@ -5,6 +5,14 @@
     orders: [],
     dataSource: "Demo dataset",
   };
+  const BROKER_PLACEHOLDER_ROWS = [
+    "sales@zaberman.com",
+    "sales1@zaberman.com",
+    "sales2@zaberman.com",
+    "sales3@zaberman.com",
+    "sales4@zaberman.com",
+    "sales5@zaberman.com",
+  ];
 
   const DEMO_ORDERS = [
     {
@@ -606,7 +614,7 @@
     const normalized = String(value || "").toLowerCase();
     if (normalized.includes("critical") || normalized.includes("negative") || normalized.includes("below")) return "bg-red-100 text-red-700";
     if (normalized.includes("warning") || normalized.includes("review") || normalized.includes("low") || normalized.includes("missing")) return "bg-amber-100 text-amber-800";
-    if (normalized.includes("approved") || normalized.includes("standard")) return "bg-green-100 text-green-700";
+    if (normalized.includes("approved") || normalized.includes("standard") || normalized.includes("active")) return "bg-green-100 text-green-700";
     if (normalized.includes("info") || normalized.includes("viewed")) return "bg-blue-100 text-blue-700";
     return "bg-slate-100 text-slate-600";
   }
@@ -730,38 +738,65 @@
   function kpiCard(labelText, value, tone = "slate") {
     const toneClass = tone === "red" ? "text-red-700" : tone === "green" ? "text-green-700" : tone === "amber" ? "text-amber-700" : "text-slate-800";
     return `
-      <article class="bg-white rounded-xl border border-slate-200 p-4">
+      <article class="rounded-lg border border-slate-200 bg-white p-4">
         <p class="text-xs text-slate-400">${escapeHtml(labelText)}</p>
         <p class="mt-1 text-xl font-bold ${toneClass}">${escapeHtml(value)}</p>
       </article>
     `;
   }
 
+  function kpiGroup(title, description, cards, emphasis = false) {
+    const headerClass = emphasis ? "text-white" : "text-slate-800";
+    const descriptionClass = emphasis ? "text-slate-300" : "text-slate-500";
+    const containerClass = emphasis
+      ? "rounded-xl border border-slate-800 bg-slate-900 p-4"
+      : "rounded-xl border border-slate-200 bg-white p-4";
+    const gridClass = emphasis ? "mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" : "mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4";
+    return `
+      <section class="${containerClass}">
+        <div>
+          <h3 class="font-bold ${headerClass}">${escapeHtml(title)}</h3>
+          <p class="mt-1 text-xs ${descriptionClass}">${escapeHtml(description)}</p>
+        </div>
+        <div class="${gridClass}">
+          ${cards.map(([name, value, tone]) => kpiCard(name, value, tone)).join("")}
+        </div>
+      </section>
+    `;
+  }
+
   function renderKpis(orders, pricingMode) {
     const summary = aggregateOrders(orders, pricingMode);
-    const cards = [
-      ["Orders Count", String(summary.count)],
-      ["Total Customer Price", formatCurrency(summary.activeRevenue)],
-      ["Net Service Revenue", formatCurrency(summary.netRevenue)],
-      ["Operational Cost", formatCurrency(summary.cost)],
-      ["Gross Profit", formatCurrency(summary.profit), summary.profit < 0 ? "red" : "green"],
-      ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
-      ["Average Markup", formatPercent(summary.averageMarkup)],
-      ["Broker Fee Total", formatCurrency(summary.brokerFeeTotal)],
-      ["Protection Plan Revenue", formatCurrency(summary.protectionPlanTotal)],
-      ["Damage Surcharge / Reserve", formatCurrency(summary.damageSurchargeTotal)],
-      ["Average Revenue per Order", formatCurrency(summary.averageRevenuePerOrder)],
-      ["Average Profit per Order", formatCurrency(summary.averageProfitPerOrder), summary.averageProfitPerOrder < 0 ? "red" : "green"],
-      ["Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green"],
-      ["Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green"],
-      ["Production Revenue", formatCurrency(summary.productionRevenue)],
-      ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
-      ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
-      ["Gross Profit Delta", formatCurrency(summary.grossProfitDelta), summary.grossProfitDelta < 0 ? "red" : "green"],
-      ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), summary.grossMarginDelta < 0 ? "red" : "green"],
-      ["Route Economics Impact", formatCurrency(summary.routeEconomicsImpact), summary.routeEconomicsImpact < 0 ? "red" : "green"],
+    const groups = [
+      kpiGroup("Executive Summary", "CEO-level period economics. Production pricing remains unchanged.", [
+        ["Production Revenue", formatCurrency(summary.productionRevenue)],
+        ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
+        ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
+        ["Net Service Revenue", formatCurrency(summary.netRevenue)],
+        ["Operational Cost", formatCurrency(summary.cost)],
+        ["Gross Profit", formatCurrency(summary.profit), summary.profit < 0 ? "red" : "green"],
+        ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
+        ["Orders Count", String(summary.count)],
+      ], true),
+      kpiGroup("Revenue & Charges", "Order-level revenue components and deductions.", [
+        ["Average Revenue per Order", formatCurrency(summary.averageRevenuePerOrder)],
+        ["Broker Fee Total", formatCurrency(summary.brokerFeeTotal)],
+        ["Protection Plan Revenue", formatCurrency(summary.protectionPlanTotal)],
+        ["Damage Surcharge / Reserve", formatCurrency(summary.damageSurchargeTotal)],
+      ]),
+      kpiGroup("Profitability & Efficiency", "Margin, markup, and Route Economics preview impact.", [
+        ["Average Markup", formatPercent(summary.averageMarkup)],
+        ["Average Profit per Order", formatCurrency(summary.averageProfitPerOrder), summary.averageProfitPerOrder < 0 ? "red" : "green"],
+        ["Gross Profit Delta", formatCurrency(summary.grossProfitDelta), summary.grossProfitDelta < 0 ? "red" : "green"],
+        ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), summary.grossMarginDelta < 0 ? "red" : "green"],
+        ["Route Economics Impact", formatCurrency(summary.routeEconomicsImpact), summary.routeEconomicsImpact < 0 ? "red" : "green"],
+      ]),
+      kpiGroup("Risk & Quality", "Rows that need pricing or data review.", [
+        ["Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green"],
+        ["Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green"],
+      ]),
     ];
-    byId("erKpiCards").innerHTML = cards.map(([name, value, tone]) => kpiCard(name, value, tone)).join("");
+    byId("erKpiCards").innerHTML = groups.join("");
   }
 
   function renderOverview(orders, pricingMode, filters) {
@@ -879,11 +914,19 @@
   }
 
   function renderBrokers(orders, pricingMode) {
-    const rows = [...groupBy(orders, (order) => order.broker).entries()].map(([broker, group]) => {
+    const brokerRows = [["Local Broker", orders, "Active", false]];
+    BROKER_PLACEHOLDER_ROWS.forEach((broker) => {
+      brokerRows.push([broker, [], "No orders", true]);
+    });
+
+    const rows = brokerRows.map(([broker, group, status, isPlaceholder]) => {
       const summary = aggregateOrders(group, pricingMode);
+      const mutedClass = isPlaceholder ? "bg-slate-50 text-slate-400" : "";
+      const brokerClass = isPlaceholder ? "font-semibold text-slate-500" : "font-semibold text-slate-800";
       return `
-        <tr>
-          <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(broker)}</td>
+        <tr class="${mutedClass}">
+          <td class="px-4 py-3 ${brokerClass}">${escapeHtml(broker)}</td>
+          <td class="px-4 py-3">${badge(status)}</td>
           <td class="px-4 py-3 text-right">${group.length}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.productionRevenue)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.ceoPreviewRevenue)}</td>
@@ -894,11 +937,11 @@
           <td class="px-4 py-3 text-right">${formatCurrency(summary.averageRevenuePerOrder)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.brokerFeeTotal)}</td>
           <td class="px-4 py-3 text-right">${summary.belowFloorCount}</td>
-          <td class="px-4 py-3">${summary.warningsCount ? badge(`${summary.warningsCount} warnings`) : dash}</td>
+          <td class="px-4 py-3">${summary.warningsCount ? badge(`${summary.warningsCount} warnings`) : "0"}</td>
         </tr>
       `;
     });
-    byId("erBrokerRows").innerHTML = rows.length ? rows.join("") : `<tr><td colspan="12" class="px-4 py-10 text-center text-slate-500">No broker economics data.</td></tr>`;
+    byId("erBrokerRows").innerHTML = rows.join("");
   }
 
   function renderComponents(orders, pricingMode) {
