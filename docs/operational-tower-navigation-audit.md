@@ -382,7 +382,7 @@ Dispatching
   Dispatch Alerts [P]
 
 Logistics
-  Actual Trip Data [B — frozen concept in logistics-operations-extraction]
+  Actual Trip Data [P — frozen concept in logistics-operations-extraction]
 
 Warehouse
   Loading Control [P]
@@ -446,6 +446,8 @@ Hidden pending ownership: Invoices.
 ```
 
 Names were shortened where possible. Logistics intentionally has one item because the frozen baseline is one trip-centric screen with internal sections. Route Timeline, Manifest, Trip Legs, Warehouse Event, Allocation and Issues are not duplicated as sidebar pages. Separate `Vehicles` is omitted because it is currently a References subview, not an independent route. Warehouse/Analytics report menu items are reduced to cross-domain Analytics rather than duplicated per module.
+
+`Actual Trip Data` has `navigationStatus: planned` and `productMaturity: prototype`. It remains a non-link until a separate approved Logistics integration task provides a current application route.
 
 ## 13. Existing-to-New Mapping
 
@@ -645,20 +647,16 @@ Operational entities and external apps should be estimated separately after owne
 
 ## 23. Recommended Next Task
 
-Implement **Phase 1: Navigation Foundation only** in a dedicated change:
+Execute **Phase 2: Browser QA and Navigation Release Sign-off**:
 
-- configuration and renderer;
-- exact current URLs;
-- nine business modules;
-- permanent Broker Calculator entry for `estimate-document.html` plus existing estimate-specific context links;
-- one Logistics entry based on the frozen `actual-trip.html` concept, with no invented section routes;
-- approved status behavior;
-- one-module accordion with persistence;
-- fixed utility footer and responsive drawer compatibility;
-- accessibility and automated route/link checks;
-- no role filtering beyond existing behavior until the matrix is approved;
-- no planned HTML pages and no business/data/formula changes.
+- complete browser QA for all current routes using admin and basic visibility;
+- verify desktop, laptop, drawer breakpoint, and low-height behavior;
+- verify active route, accordion persistence, Planned non-links, Beta badges, fixed utility footer, keyboard focus, Escape, backdrop, and link-close behavior;
+- verify `Estimate Document` menu and estimate-context navigation with query parameters;
+- confirm `Actual Trip Data` remains Planned and non-interactive;
+- record screenshots, console status, defects, fixes, and final release decision;
+- rerun navigation and full smoke suites after any approved navigation-only fix.
 
-The task must read the baseline from `logistics-operations-extraction` and must not edit, copy back into `main`, rename, or restructure the frozen Logistics files unless a separate integration decision explicitly authorizes it.
+Do not integrate, copy, rename, or modify the frozen Logistics concept during release sign-off. Do not introduce RBAC, Planned pages, business actions, data changes, or pricing changes.
 
-Acceptance target: every current page still loads at its current URL, active route is visible, planned rows cannot navigate, mobile drawer still works, and production pricing smoke tests remain unchanged.
+Acceptance target: Navigation Foundation receives documented browser release sign-off across required routes, roles, states, and responsive viewports with all smoke tests unchanged.

@@ -318,11 +318,13 @@ SmartQuote `main` does not include:
 
 ```text
 Branch: main
-Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
-Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
-Current repository HEAD: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
+Navigation Foundation implementation checkpoint: 833397c7c1ee42f285d0ec3c7868e4e40404a9b4
+
+Historical pricing implementation baseline: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
+Historical documentation synchronization baseline: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
+Historical repository checkpoint: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
 ```
 
-Navigation Foundation implementation details are maintained in `docs/operational-tower-navigation-foundation.md`. The final implementation commit is recorded in that task's Git history; the historical checkpoint block above remains the pricing/documentation baseline until the next full checkpoint synchronization.
+Navigation Foundation implementation details are maintained in `docs/operational-tower-navigation-foundation.md`. The historical hashes above remain the pricing/documentation baseline and are not the current Navigation Foundation implementation checkpoint. This document intentionally does not identify the documentation-sync commit as Current HEAD.
 
 `outputs/timesheet_review/` remains an untracked local output folder and is not part of the project checkpoint.
