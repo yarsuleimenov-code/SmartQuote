@@ -30,20 +30,21 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "Orders",
   "Routes",
   "Brokers",
-  "Components",
+  "Component Audit",
   "Warnings",
 ].forEach((label) => includes(html, label, `tab label ${label}`));
 
 [
   "Period",
-  "Date Range",
+  "Custom Date Range",
   "Route",
   "Direction",
   "Broker",
   "Source",
   "Status",
-  "Pricing Mode",
+  "Scenario",
   "Group By",
+  "Advanced Filters",
   "Data Source",
   "Local snapshots",
   "Demo dataset",
@@ -53,11 +54,10 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
   "Last Month",
   "This Quarter",
   "Custom",
-  "Production",
-  "Route Economics v1 Shadow",
-  "Route Economics v2 Shadow",
   "CEO Preview",
 ].forEach((label) => includes(html, label, `filter/control ${label}`));
+assert(!html.includes("<option>Route Economics v1 Shadow</option>"), "Route Economics v1 must not be a primary Scenario selector option.");
+assert(!html.includes("<option>Route Economics v2 Shadow</option>"), "Route Economics v2 must not be a primary Scenario selector option.");
 
 [
   "Executive Summary",
@@ -119,7 +119,7 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "Damage Surcharge / Reserve",
   "Orders Below Floor",
   "Warnings Count",
-  "Review Load = Warnings Count / Orders Below Floor",
+  "Review Load показывает Warnings Count и Orders Below Floor вместе",
   "14 warnings / 4 below floor",
   "Чем выше Review Load",
   "Pickup Handling Hours / Delivery Handling Hours",
@@ -137,19 +137,22 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "Date",
   "Customer",
   "Broker",
-  "Source",
-  "Status",
   "Route",
   "Direction",
-  "Volume",
-  "Weight",
   "Production Price",
-  "CEO Preview Price",
-  "Price Delta",
+  "Scenario Price",
+  "Delta",
   "Net Service Revenue",
   "Operational Cost",
   "Gross Profit",
   "Gross Margin",
+  "Floor Status",
+  "Warnings",
+  "Actions",
+  "Open Cost Breakdown",
+  "View Details",
+].forEach((label) => includes(combined, label, `Orders table field ${label}`));
+[
   "Markup",
   "Broker Fee",
   "Protection Plan",
@@ -165,28 +168,43 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "Delivery Margin",
   "Pickup Handling Hours",
   "Delivery Handling Hours",
-  "Floor Status",
-  "Warnings",
-  "Actions",
-  "Open Cost Breakdown",
-  "View Details",
-].forEach((label) => includes(combined, label, `Orders table field ${label}`));
+].forEach((label) => {
+  assert(!html.includes(`<th class="text-right px-3 py-3">${label}</th>`), `${label} must not be a default Orders table column.`);
+});
 
+[
+  "Scenario Revenue",
+  "Revenue Delta",
+  "Net Service Revenue",
+  "Operational Cost",
+  "Gross Profit",
+  "Gross Margin",
+  "Orders Below Floor",
+].forEach((label) => includes(html, label, `Routes table field ${label}`));
 [
   "Total Volume",
   "Total Weight",
   "Average Utilization",
   "Route Economics v1",
   "Route Economics v2",
-  "Orders Below Floor",
-].forEach((label) => includes(html, label, `Routes table field ${label}`));
+].forEach((label) => {
+  assert(!html.includes(`<th class="text-right px-4 py-3">${label}</th>`), `${label} must not be a default Routes table column.`);
+});
 
 [
-  "Status",
-  "Average Order Value",
+  "Show brokers with no orders",
+  "Scenario Revenue",
   "Broker Fee Total",
   "CEO can compare sales economics by broker",
 ].forEach((label) => includes(html, label, `Brokers table field ${label}`));
+const brokersPanel = html.slice(html.indexOf('id="erBrokersPanel"'), html.indexOf('id="erComponentsPanel"'));
+[
+  "Status",
+  "Operational Cost",
+  "Average Order Value",
+].forEach((label) => {
+  assert(!brokersPanel.includes(`>${label}</th>`), `${label} must not be a default Brokers table column.`);
+});
 
 [
   "Local Broker",
@@ -210,7 +228,7 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "Margin Treatment",
   "Included in Broker Fee Base",
   "Production Approved",
-].forEach((label) => includes(html, label, `Components table field ${label}`));
+].forEach((label) => includes(html, label, `Component Audit table field ${label}`));
 
 [
   "Pickup",
@@ -339,6 +357,6 @@ console.log(JSON.stringify({
   status: "passed",
   page: "economics.html",
   script: "js/economicsReview.js",
-  tabs: ["Overview", "Orders", "Routes", "Brokers", "Components", "Warnings"],
+  tabs: ["Overview", "Orders", "Routes", "Brokers", "Component Audit", "Warnings"],
   logisticsReferences: "none",
 }, null, 2));

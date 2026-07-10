@@ -47,7 +47,7 @@
 
             <div class="grid gap-x-6 gap-y-1 text-sm text-slate-500 sm:grid-cols-2 xl:text-right">
               <p>Data source: <b id="erDataSource" class="text-slate-700">Demo dataset</b></p>
-              <p>Mode: <b id="erModeLabel" class="text-slate-700">CEO Preview</b></p>
+              <p>Scenario: <b id="erModeLabel" class="text-slate-700">CEO Preview</b></p>
               <p>Period: <b id="erPeriodLabel" class="text-slate-700">This Month</b></p>
               <p>Records: <b id="erRecordCount" class="text-slate-700">0</b></p>
             </div>
@@ -55,7 +55,7 @@
         </section>
 
         <section class="bg-white rounded-xl border border-slate-200 p-5 mb-4">
-          <div class="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-10">
+          <div class="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-5">
             <label>
               <span class="text-xs text-slate-400">Data Source</span>
               <select id="erDataSourceMode" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
@@ -77,21 +77,9 @@
             </label>
 
             <label>
-              <span class="text-xs text-slate-400">Date Range</span>
-              <input id="erDateRange" class="mt-1 w-full border rounded-lg px-3 py-2" value="Jul 1 - Jul 31, 2026" />
-            </label>
-
-            <label>
               <span class="text-xs text-slate-400">Route</span>
               <select id="erRoute" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
                 <option>All Routes</option>
-              </select>
-            </label>
-
-            <label>
-              <span class="text-xs text-slate-400">Direction</span>
-              <select id="erDirection" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
-                <option>All Directions</option>
               </select>
             </label>
 
@@ -103,51 +91,65 @@
             </label>
 
             <label>
-              <span class="text-xs text-slate-400">Source</span>
-              <select id="erSource" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
-                <option>All Sources</option>
-                <option>Website</option>
-                <option>Referral</option>
-                <option>Repeat</option>
-                <option>Phone</option>
-              </select>
-            </label>
-
-            <label>
-              <span class="text-xs text-slate-400">Status</span>
-              <select id="erStatus" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
-                <option>All Statuses</option>
-                <option>Generated</option>
-                <option>Sent</option>
-                <option>Viewed</option>
-                <option>Approved</option>
-                <option>Review</option>
-              </select>
-            </label>
-
-            <label>
-              <span class="text-xs text-slate-400">Pricing Mode</span>
+              <span class="text-xs text-slate-400">Scenario</span>
               <select id="erPricingMode" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
-                <option>Production</option>
-                <option>Route Economics v1 Shadow</option>
-                <option>Route Economics v2 Shadow</option>
                 <option selected>CEO Preview</option>
               </select>
             </label>
-
-            <label>
-              <span class="text-xs text-slate-400">Group By</span>
-              <select id="erGroupBy" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
-                <option>None</option>
-                <option>Route</option>
-                <option>Direction</option>
-                <option>Broker</option>
-                <option>Source</option>
-                <option>Week</option>
-                <option>Month</option>
-              </select>
-            </label>
           </div>
+
+          <details class="mt-4 rounded-lg border border-slate-200 bg-slate-50">
+            <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700">Advanced Filters</summary>
+            <div class="grid gap-4 border-t border-slate-200 p-4 text-sm md:grid-cols-2 xl:grid-cols-5">
+              <label>
+                <span class="text-xs text-slate-400">Custom Date Range</span>
+                <input id="erDateRange" class="mt-1 w-full border rounded-lg px-3 py-2 disabled:bg-slate-100 disabled:text-slate-400" value="Jul 1 - Jul 31, 2026" disabled readonly />
+              </label>
+
+              <label>
+                <span class="text-xs text-slate-400">Direction</span>
+                <select id="erDirection" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+                  <option>All Directions</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="text-xs text-slate-400">Source</span>
+                <select id="erSource" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+                  <option>All Sources</option>
+                  <option>Website</option>
+                  <option>Referral</option>
+                  <option>Repeat</option>
+                  <option>Phone</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="text-xs text-slate-400">Status</span>
+                <select id="erStatus" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+                  <option>All Statuses</option>
+                  <option>Generated</option>
+                  <option>Sent</option>
+                  <option>Viewed</option>
+                  <option>Approved</option>
+                  <option>Review</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="text-xs text-slate-400">Group By</span>
+                <select id="erGroupBy" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+                  <option>None</option>
+                  <option>Route</option>
+                  <option>Direction</option>
+                  <option>Broker</option>
+                  <option>Source</option>
+                  <option>Week</option>
+                  <option>Month</option>
+                </select>
+              </label>
+            </div>
+          </details>
         </section>
 
         <section id="erKpiCards" class="mb-4 space-y-3"></section>
@@ -230,7 +232,7 @@
                 <h3 class="font-bold text-slate-800">8. Warnings Count и Review Load</h3>
                 <p class="mt-2"><span class="font-semibold text-slate-700">Warnings Count.</span> Количество предупреждений по данным, расчетам или финансовой логике.</p>
                 <p class="mt-3"><span class="font-semibold text-slate-700">Review Load.</span> Сводный показатель нагрузки на проверку.</p>
-                <p class="mt-1"><code>Review Load = Warnings Count / Orders Below Floor</code></p>
+                <p class="mt-1">Review Load показывает Warnings Count и Orders Below Floor вместе.</p>
                 <p class="mt-1">Формат отображения: 14 warnings / 4 below floor.</p>
                 <p class="mt-2">Чем выше Review Load, тем больше заявок требуют ручной проверки.</p>
               </section>
@@ -243,10 +245,10 @@
               </section>
 
               <section class="rounded-lg bg-slate-50 p-4">
-                <h3 class="font-bold text-slate-800">10. Pricing Mode</h3>
+                <h3 class="font-bold text-slate-800">10. Scenario</h3>
                 <p class="mt-2"><span class="font-semibold text-slate-700">Production.</span> Действующая production-логика расчета.</p>
-                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v1 Shadow.</span> Preview-расчет Route Economics v1. Не меняет production price.</p>
-                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v2 Shadow.</span> Preview-расчет Route Economics v2. Не меняет production price.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v1 Shadow.</span> Preview-расчет Route Economics v1 для advanced audit. Не меняет production price.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v2 Shadow.</span> Preview-расчет Route Economics v2 для advanced audit. Не меняет production price.</p>
                 <p class="mt-2"><span class="font-semibold text-slate-700">CEO Preview.</span> Режим демонстрации альтернативной экономики. Production pricing остается неизменным.</p>
               </section>
 
@@ -266,7 +268,7 @@
             <button data-tab="orders" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Orders</button>
             <button data-tab="routes" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Routes</button>
             <button data-tab="brokers" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Brokers</button>
-            <button data-tab="components" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Components</button>
+            <button data-tab="components" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Component Audit</button>
             <button data-tab="warnings" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Warnings</button>
           </div>
         </section>
@@ -292,46 +294,27 @@
               <div class="mb-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <h3 class="font-bold text-slate-800">Orders Period Economics</h3>
-                  <p class="text-xs text-slate-500">Handling hours are handling-only. Driving hours are not included in these fields.</p>
+                <p class="text-xs text-slate-500">Default view shows decision-level economics. Stage and component details remain in the details drawer and Cost Breakdown.</p>
                 </div>
                 <p class="text-xs text-slate-500">Horizontal scroll enabled for wide economics columns.</p>
               </div>
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-xs min-w-[2800px]">
+                <table class="w-full text-xs min-w-[1500px]">
                   <thead class="bg-slate-50 text-slate-500 sticky top-0">
                     <tr>
                       <th class="text-left px-2 py-2 whitespace-nowrap">Order / Estimate ID</th>
                       <th class="text-left px-2 py-2 whitespace-nowrap">Date</th>
                       <th class="text-left px-3 py-3">Customer</th>
                       <th class="text-left px-3 py-3">Broker</th>
-                      <th class="text-left px-3 py-3">Source</th>
-                      <th class="text-left px-2 py-2">Status</th>
                       <th class="text-left px-2 py-2 whitespace-nowrap">Route</th>
                       <th class="text-left px-2 py-2 whitespace-nowrap">Direction</th>
-                      <th class="text-right px-2 py-2 whitespace-nowrap">Volume</th>
-                      <th class="text-right px-2 py-2 whitespace-nowrap">Weight</th>
                       <th class="text-right px-3 py-3">Production Price</th>
-                      <th class="text-right px-3 py-3">CEO Preview Price</th>
-                      <th class="text-right px-3 py-3">Price Delta</th>
+                      <th class="text-right px-3 py-3">Scenario Price</th>
+                      <th class="text-right px-3 py-3">Delta</th>
                       <th class="text-right px-3 py-3">Net Service Revenue</th>
                       <th class="text-right px-3 py-3">Operational Cost</th>
                       <th class="text-right px-3 py-3">Gross Profit</th>
                       <th class="text-right px-3 py-3">Gross Margin</th>
-                      <th class="text-right px-3 py-3">Markup</th>
-                      <th class="text-right px-3 py-3">Broker Fee</th>
-                      <th class="text-right px-3 py-3">Protection Plan</th>
-                      <th class="text-right px-3 py-3">Damage Surcharge</th>
-                      <th class="text-right px-3 py-3">Pickup Revenue</th>
-                      <th class="text-right px-3 py-3">Pickup Cost</th>
-                      <th class="text-right px-3 py-3">Pickup Margin</th>
-                      <th class="text-right px-3 py-3">Interstate Revenue</th>
-                      <th class="text-right px-3 py-3">Interstate Cost</th>
-                      <th class="text-right px-3 py-3">Interstate Margin</th>
-                      <th class="text-right px-3 py-3">Delivery Revenue</th>
-                      <th class="text-right px-3 py-3">Delivery Cost</th>
-                      <th class="text-right px-3 py-3">Delivery Margin</th>
-                      <th class="text-right px-3 py-3">Pickup Handling Hours</th>
-                      <th class="text-right px-3 py-3">Delivery Handling Hours</th>
                       <th class="text-left px-3 py-3">Floor Status</th>
                       <th class="text-left px-3 py-3">Warnings</th>
                       <th class="text-right px-3 py-3">Actions</th>
@@ -344,24 +327,19 @@
 
             <section id="erRoutesPanel" data-panel="routes" class="hidden">
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-sm min-w-[1700px]">
+                <table class="w-full text-sm min-w-[1300px]">
                   <thead class="bg-slate-50 text-slate-500">
                     <tr>
                       <th class="text-left px-4 py-3">Route</th>
                       <th class="text-left px-4 py-3">Direction</th>
                       <th class="text-right px-4 py-3">Orders</th>
-                      <th class="text-right px-4 py-3">Total Volume</th>
-                      <th class="text-right px-4 py-3">Total Weight</th>
                       <th class="text-right px-4 py-3">Production Revenue</th>
-                      <th class="text-right px-4 py-3">CEO Preview Revenue</th>
+                      <th class="text-right px-4 py-3">Scenario Revenue</th>
                       <th class="text-right px-4 py-3">Revenue Delta</th>
                       <th class="text-right px-4 py-3">Net Service Revenue</th>
                       <th class="text-right px-4 py-3">Operational Cost</th>
                       <th class="text-right px-4 py-3">Gross Profit</th>
                       <th class="text-right px-4 py-3">Gross Margin</th>
-                      <th class="text-right px-4 py-3">Average Utilization</th>
-                      <th class="text-right px-4 py-3">Route Economics v1</th>
-                      <th class="text-right px-4 py-3">Route Economics v2</th>
                       <th class="text-right px-4 py-3">Orders Below Floor</th>
                       <th class="text-left px-4 py-3">Warnings</th>
                     </tr>
@@ -375,21 +353,22 @@
               <div class="mb-3">
                 <h3 class="font-bold text-slate-800">Broker Economics</h3>
                 <p class="text-xs text-slate-500">CEO can compare sales economics by broker without opening individual Cost Breakdown pages.</p>
+                <label class="mt-3 inline-flex items-center gap-2 text-xs text-slate-600">
+                  <input id="erShowEmptyBrokers" type="checkbox" class="rounded border-slate-300" />
+                  Show brokers with no orders
+                </label>
               </div>
               <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="w-full text-sm min-w-[1400px]">
+                <table class="w-full text-sm min-w-[1100px]">
                   <thead class="bg-slate-50 text-slate-500">
                     <tr>
                       <th class="text-left px-4 py-3">Broker</th>
-                      <th class="text-left px-4 py-3">Status</th>
                       <th class="text-right px-4 py-3">Orders</th>
                       <th class="text-right px-4 py-3">Production Revenue</th>
-                      <th class="text-right px-4 py-3">CEO Preview Revenue</th>
+                      <th class="text-right px-4 py-3">Scenario Revenue</th>
                       <th class="text-right px-4 py-3">Net Service Revenue</th>
-                      <th class="text-right px-4 py-3">Operational Cost</th>
                       <th class="text-right px-4 py-3">Gross Profit</th>
                       <th class="text-right px-4 py-3">Gross Margin</th>
-                      <th class="text-right px-4 py-3">Average Order Value</th>
                       <th class="text-right px-4 py-3">Broker Fee Total</th>
                       <th class="text-right px-4 py-3">Orders Below Floor</th>
                       <th class="text-left px-4 py-3">Warnings</th>
@@ -402,7 +381,7 @@
 
             <section id="erComponentsPanel" data-panel="components" class="hidden">
               <div class="mb-3">
-                <h3 class="font-bold text-slate-800">Component Treatment</h3>
+                <h3 class="font-bold text-slate-800">Component Audit</h3>
                 <p class="text-xs text-slate-500">Broker Fee is a deduction. Protection Plan and Damage Surcharge are visible reporting components, not production-approved separate margin logic.</p>
               </div>
               <div class="overflow-x-auto border border-slate-200 rounded-xl">

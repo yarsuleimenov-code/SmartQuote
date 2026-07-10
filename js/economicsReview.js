@@ -577,8 +577,8 @@
     return warnings;
   }
 
-  function priceDelta(order) {
-    return number(order.ceoPreviewPrice) - number(order.productionPrice);
+  function priceDelta(order, pricingMode = "CEO Preview") {
+    return activePrice(order, pricingMode) - number(order.productionPrice);
   }
 
   function netServiceRevenue(order, pricingMode) {
@@ -639,6 +639,15 @@
     return ranges[period] || ranges["This Month"];
   }
 
+  function syncDateRangeControl(period, periodLabel) {
+    const dateRangeInput = byId("erDateRange");
+    const isCustom = period === "Custom";
+    if (!isCustom) dateRangeInput.value = periodLabel;
+    if (isCustom && dateRangeInput.disabled) dateRangeInput.value = "Custom date range";
+    dateRangeInput.disabled = !isCustom;
+    dateRangeInput.readOnly = !isCustom;
+  }
+
   function isInPeriod(order, period) {
     const [start, end] = dateRangeForPeriod(period);
     if (!start || !end) return true;
@@ -695,7 +704,6 @@
     const ceoPreviewGrossProfit = ceoPreviewNetRevenue - cost;
     const productionGrossMargin = productionNetRevenue ? productionGrossProfit / productionNetRevenue : 0;
     const ceoPreviewGrossMargin = ceoPreviewNetRevenue ? ceoPreviewGrossProfit / ceoPreviewNetRevenue : 0;
-    const routeEconomicsV2Revenue = sum(orders.map((order) => order.routeEconomicsV2Price));
 
     return {
       count: orders.length,
@@ -703,6 +711,7 @@
       productionRevenue,
       ceoPreviewRevenue,
       revenueDelta: ceoPreviewRevenue - productionRevenue,
+      scenarioRevenueDelta: activeRevenue - productionRevenue,
       productionNetRevenue,
       ceoPreviewNetRevenue,
       productionGrossProfit,
@@ -711,7 +720,7 @@
       ceoPreviewGrossMargin,
       grossProfitDelta: ceoPreviewGrossProfit - productionGrossProfit,
       grossMarginDelta: ceoPreviewGrossMargin - productionGrossMargin,
-      routeEconomicsImpact: routeEconomicsV2Revenue - productionRevenue,
+      routeEconomicsImpact: activeRevenue - productionRevenue,
       netRevenue,
       cost,
       profit,
@@ -883,8 +892,8 @@
     byId("erOverviewText").textContent = `${filters.period} (${periodLabel}) includes ${summary.count} orders. Period Gross Margin is calculated as Period Gross Profit divided by Period Net Revenue after Broker Fee deduction, not by averaging order margins. Group By Route/Broker/Direction switches to the relevant grouped tab; Source/Week/Month are display context only in MVP. Current Group By is ${filters.groupBy}.`;
     byId("erRouteEconomicsComparison").innerHTML = [
       ["Production Revenue", summary.productionRevenue],
-      ["CEO Preview Revenue", summary.ceoPreviewRevenue],
-      ["Revenue Impact", summary.revenueDelta],
+      ["Scenario Revenue", summary.activeRevenue],
+      ["Scenario Impact", summary.scenarioRevenueDelta],
     ].map(([name, value]) => `
       <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
         <p class="text-xs text-slate-500">${escapeHtml(name)}</p>
@@ -909,9 +918,6 @@
 
   function renderOrders(orders, pricingMode) {
     byId("erOrderRows").innerHTML = orders.length ? orders.map((order) => {
-      const pickupRevenue = stageRevenue(order, order.pickupCost, pricingMode);
-      const interstateRevenue = stageRevenue(order, order.interstateCost, pricingMode);
-      const deliveryRevenue = stageRevenue(order, order.deliveryCost, pricingMode);
       const warnings = orderWarnings(order);
       return `
         <tr class="hover:bg-slate-50">
@@ -919,34 +925,15 @@
           <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(order.date)}</td>
           <td class="px-3 py-2">${escapeHtml(order.customer)}</td>
           <td class="px-3 py-2">${escapeHtml(order.broker)}</td>
-          <td class="px-3 py-2">${escapeHtml(order.source)}</td>
-          <td class="px-2 py-1.5">${badge(order.status)}</td>
           <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(compactRoute(order.route))}</td>
           <td class="px-2 py-1.5 whitespace-nowrap">${escapeHtml(compactRoute(order.direction))}</td>
-          <td class="px-2 py-1.5 text-right whitespace-nowrap">${formatNumber(order.volume, " cu ft")}</td>
-          <td class="px-2 py-1.5 text-right whitespace-nowrap">${formatNumber(order.weight, " lb")}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(order.productionPrice)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.ceoPreviewPrice)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(priceDelta(order))}</td>
+          <td class="px-3 py-2 text-right">${formatCurrency(activePrice(order, pricingMode))}</td>
+          <td class="px-3 py-2 text-right">${formatCurrency(priceDelta(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(netServiceRevenue(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(operationalCost(order))}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(grossProfit(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatPercent(grossMargin(order, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatPercent(markup(order, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${brokerFeeAmount(order, pricingMode) === null ? "Unavailable" : formatCurrency(brokerFeeAmount(order, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.protectionPlan)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.damageSurcharge)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(pickupRevenue)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.pickupCost)}</td>
-          <td class="px-3 py-2 text-right">${formatPercent(stageMargin(order, order.pickupCost, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(interstateRevenue)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.interstateCost)}</td>
-          <td class="px-3 py-2 text-right">${formatPercent(stageMargin(order, order.interstateCost, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(deliveryRevenue)}</td>
-          <td class="px-3 py-2 text-right">${formatCurrency(order.deliveryCost)}</td>
-          <td class="px-3 py-2 text-right">${formatPercent(stageMargin(order, order.deliveryCost, pricingMode))}</td>
-          <td class="px-3 py-2 text-right">${formatNumber(order.pickupHandlingHours, " hr")}</td>
-          <td class="px-3 py-2 text-right">${formatNumber(order.deliveryHandlingHours, " hr")}</td>
           <td class="px-3 py-2">${badge(order.floorStatus)}</td>
           <td class="px-3 py-2">${warnings.length ? warnings.map((warning) => badge(warning.type)).join(" ") : dash}</td>
           <td class="px-3 py-2 text-right">
@@ -957,45 +944,41 @@
           </td>
         </tr>
       `;
-    }).join("") : `<tr><td colspan="35" class="px-4 py-10 text-center text-slate-500">No economics data for selected period.</td></tr>`;
+    }).join("") : `<tr><td colspan="16" class="px-4 py-10 text-center text-slate-500">No economics data for selected period.</td></tr>`;
   }
 
   function renderRoutes(orders, pricingMode) {
     const rows = [...groupBy(orders, (order) => `${order.route}|${order.direction}`).entries()].map(([key, group]) => {
       const [route, direction] = key.split("|");
       const summary = aggregateOrders(group, pricingMode);
-      const utilizationValues = group.map((order) => order.utilization).filter((value) => value !== null && value !== undefined);
-      const avgUtilization = utilizationValues.length ? sum(utilizationValues) / utilizationValues.length : null;
       return `
         <tr>
           <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(route)}</td>
           <td class="px-4 py-3">${escapeHtml(direction)}</td>
           <td class="px-4 py-3 text-right">${group.length}</td>
-          <td class="px-4 py-3 text-right">${formatNumber(sum(group.map((order) => order.volume)), " cu ft")}</td>
-          <td class="px-4 py-3 text-right">${formatNumber(sum(group.map((order) => order.weight)), " lb")}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.productionRevenue)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(summary.ceoPreviewRevenue)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(summary.revenueDelta)}</td>
+          <td class="px-4 py-3 text-right">${formatCurrency(summary.activeRevenue)}</td>
+          <td class="px-4 py-3 text-right">${formatCurrency(summary.scenarioRevenueDelta)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.netRevenue)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.cost)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.profit)}</td>
           <td class="px-4 py-3 text-right">${formatPercent(summary.grossMargin)}</td>
-          <td class="px-4 py-3 text-right">${avgUtilization === null ? dash : formatPercent(avgUtilization)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(sum(group.map((order) => order.routeEconomicsV1Price)))}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(sum(group.map((order) => order.routeEconomicsV2Price)))}</td>
           <td class="px-4 py-3 text-right">${summary.belowFloorCount}</td>
           <td class="px-4 py-3">${summary.warningsCount ? badge(`${summary.warningsCount} warnings`) : dash}</td>
         </tr>
       `;
     });
-    byId("erRouteRows").innerHTML = rows.length ? rows.join("") : `<tr><td colspan="17" class="px-4 py-10 text-center text-slate-500">No route economics data.</td></tr>`;
+    byId("erRouteRows").innerHTML = rows.length ? rows.join("") : `<tr><td colspan="12" class="px-4 py-10 text-center text-slate-500">No route economics data.</td></tr>`;
   }
 
   function renderBrokers(orders, pricingMode) {
+    const showEmptyBrokers = Boolean(byId("erShowEmptyBrokers")?.checked);
     const brokerRows = [["Local Broker", orders, "Active", false]];
-    BROKER_PLACEHOLDER_ROWS.forEach((broker) => {
-      brokerRows.push([broker, [], "No orders", true]);
-    });
+    if (showEmptyBrokers) {
+      BROKER_PLACEHOLDER_ROWS.forEach((broker) => {
+        brokerRows.push([broker, [], "No orders", true]);
+      });
+    }
 
     const rows = brokerRows.map(([broker, group, status, isPlaceholder]) => {
       const summary = aggregateOrders(group, pricingMode);
@@ -1003,16 +986,18 @@
       const brokerClass = isPlaceholder ? "font-semibold text-slate-500" : "font-semibold text-slate-800";
       return `
         <tr class="${mutedClass}">
-          <td class="px-4 py-3 ${brokerClass}">${escapeHtml(broker)}</td>
-          <td class="px-4 py-3">${badge(status)}</td>
+          <td class="px-4 py-3 ${brokerClass}">
+            <div class="flex flex-col gap-1">
+              <span>${escapeHtml(broker)}</span>
+              <span>${badge(status)}</span>
+            </div>
+          </td>
           <td class="px-4 py-3 text-right">${group.length}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.productionRevenue)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(summary.ceoPreviewRevenue)}</td>
+          <td class="px-4 py-3 text-right">${formatCurrency(summary.activeRevenue)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.netRevenue)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(summary.cost)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.profit)}</td>
           <td class="px-4 py-3 text-right">${formatPercent(summary.grossMargin)}</td>
-          <td class="px-4 py-3 text-right">${formatCurrency(summary.averageRevenuePerOrder)}</td>
           <td class="px-4 py-3 text-right">${formatCurrency(summary.brokerFeeTotal)}</td>
           <td class="px-4 py-3 text-right">${summary.belowFloorCount}</td>
           <td class="px-4 py-3">${summary.warningsCount ? badge(`${summary.warningsCount} warnings`) : "0"}</td>
@@ -1172,8 +1157,8 @@
         ${detailRow("Route", escapeHtml(order.route))}
         ${detailRow("Broker", escapeHtml(order.broker))}
         ${detailRow("Production Price", formatCurrency(order.productionPrice))}
-        ${detailRow("CEO Preview Price", formatCurrency(order.ceoPreviewPrice))}
-        ${detailRow("Price Delta", formatCurrency(priceDelta(order)))}
+        ${detailRow("Scenario Price", formatCurrency(activePrice(order, pricingMode)))}
+        ${detailRow("Price Delta", formatCurrency(priceDelta(order, pricingMode)))}
         ${detailRow("Net Service Revenue", formatCurrency(netServiceRevenue(order, pricingMode)))}
         ${detailRow("Operational Cost", formatCurrency(operationalCost(order)))}
         ${detailRow("Gross Profit", formatCurrency(grossProfit(order, pricingMode)))}
@@ -1305,7 +1290,7 @@
   function render() {
     const filters = getFilters();
     const [, , periodLabel] = dateRangeForPeriod(filters.period);
-    byId("erDateRange").value = periodLabel;
+    syncDateRangeControl(filters.period, periodLabel);
     const orders = filteredOrders();
     byId("erDataSource").textContent = activeState.dataSource;
     byId("erModeLabel").textContent = filters.pricingMode;
@@ -1345,7 +1330,7 @@
   }
 
   function attachEvents() {
-    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy", "erDataSourceMode"].forEach((id) => {
+    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy", "erDataSourceMode", "erShowEmptyBrokers"].forEach((id) => {
       byId(id).addEventListener("change", () => {
         if (id === "erDataSourceMode") reloadOrdersFromSelectedSource();
         if (id === "erGroupBy") applyGroupByBehavior(byId(id).value);
