@@ -761,16 +761,6 @@
     return orders.flatMap((order) => orderWarnings(order).map((warning) => ({ ...warning, order })));
   }
 
-  function kpiCard(labelText, value, tone = "slate") {
-    const toneClass = tone === "red" ? "text-red-700" : tone === "green" ? "text-green-700" : tone === "amber" ? "text-amber-700" : "text-slate-800";
-    return `
-      <article class="rounded-lg border border-slate-200 bg-white px-3 py-2">
-        <p class="text-xs text-slate-400">${escapeHtml(labelText)}</p>
-        <p class="mt-0.5 text-lg font-bold ${toneClass}">${escapeHtml(value)}</p>
-      </article>
-    `;
-  }
-
   function toneForDelta(value, neutralTone = "slate") {
     const numeric = number(value);
     if (numeric > 0) return "green";
@@ -784,15 +774,6 @@
     if (tone === "amber") return "text-amber-700";
     if (tone === "blue") return "text-blue-700";
     return "text-slate-800";
-  }
-
-  function overviewMetricCard(labelText, value, tone = "slate") {
-    return `
-      <article class="rounded-lg bg-slate-50 px-3 py-2">
-        <p class="text-[11px] uppercase text-slate-400">${escapeHtml(labelText)}</p>
-        <p class="mt-0.5 text-sm font-bold ${toneTextClass(tone)}">${escapeHtml(value)}</p>
-      </article>
-    `;
   }
 
   function overviewListItem(title, value, reason, tone = "slate", rank = null) {
@@ -863,7 +844,9 @@
 
   function topRisks(orders) {
     const typeCounts = warningCountByType(orders);
+    const belowFloorCount = orders.filter((order) => order.floorStatus === "Below Floor").length;
     const warningRisks = [...typeCounts.entries()]
+      .filter(([type]) => !(belowFloorCount && type === "Below Floor"))
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([type, count]) => ({
@@ -872,7 +855,6 @@
         reason: "Warning queue",
         tone: type.toLowerCase().includes("negative") || type.toLowerCase().includes("below") ? "red" : "amber",
       }));
-    const belowFloorCount = orders.filter((order) => order.floorStatus === "Below Floor").length;
     return [
       belowFloorCount ? {
         title: "Orders below floor",
@@ -918,74 +900,27 @@
     return actions.slice(0, 5);
   }
 
-  function kpiGroup(title, description, cards, variant = "standard") {
-    const containerClass = variant === "executive"
-      ? "rounded-xl border border-teal-200 bg-white p-4 shadow-sm"
-      : "rounded-xl border border-slate-200 bg-white p-4";
-    const gridClass = variant === "executive"
-        ? "mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        : "mt-3 grid gap-2 sm:grid-cols-2";
-    return `
-      <section class="${containerClass}">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h3 class="font-bold text-slate-800">${escapeHtml(title)}</h3>
-          <p class="text-xs text-slate-500">${escapeHtml(description)}</p>
-        </div>
-        <div class="${gridClass}">
-          ${cards.map(([name, value, tone]) => kpiCard(name, value, tone)).join("")}
-        </div>
-      </section>
-    `;
-  }
-
-  function ceoInsightBlock(summary) {
-    const revenueTone = summary.revenueDelta >= 0 ? "text-green-700" : "text-red-700";
-    const profitTone = summary.grossProfitDelta >= 0 ? "text-green-700" : "text-red-700";
-    const marginTone = summary.grossMarginDelta >= 0 ? "text-green-700" : "text-red-700";
-    const riskTone = summary.warningsCount || summary.belowFloorCount ? "text-amber-700" : "text-green-700";
-    return `
-      <section class="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3">
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 class="font-bold text-slate-900">CEO Preview Impact</h3>
-            <p class="text-xs text-slate-500">KPI snapshot for the selected period and data source.</p>
-          </div>
-          <div class="grid gap-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
-              <p class="text-xs text-slate-400">Revenue Delta</p>
-              <b class="${revenueTone}">${formatCurrency(summary.revenueDelta)}</b>
-            </div>
-            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
-              <p class="text-xs text-slate-400">Gross Profit Delta</p>
-              <b class="${profitTone}">${formatCurrency(summary.grossProfitDelta)}</b>
-            </div>
-            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
-              <p class="text-xs text-slate-400">Gross Margin Delta</p>
-              <b class="${marginTone}">${formatPercentagePoints(summary.grossMarginDelta)}</b>
-            </div>
-            <div class="rounded-lg bg-white px-3 py-2 border border-teal-100">
-              <p class="text-xs text-slate-400">Review Load</p>
-              <b class="${riskTone}">${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor</b>
-            </div>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
-  function compactSecondaryRow(summary) {
+  function periodSnapshot(summary) {
+    const metrics = [
+      ["Production Revenue", formatCurrency(summary.productionRevenue), "slate"],
+      ["Scenario Revenue", formatCurrency(summary.activeRevenue), "slate"],
+      ["Revenue Delta", formatCurrencyDelta(summary.scenarioRevenueDelta), toneForDelta(summary.scenarioRevenueDelta)],
+      ["Net Service Revenue", formatCurrency(summary.netRevenue), "slate"],
+      ["Gross Profit", formatCurrency(summary.profit), toneForDelta(summary.profit)],
+      ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
+      ["Review Load", `${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor`, summary.belowFloorCount ? "red" : summary.warningsCount ? "amber" : "green"],
+    ];
     return `
       <section class="rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          ${[
-            ["Production Revenue", formatCurrency(summary.productionRevenue)],
-            ["Net Service Revenue", formatCurrency(summary.netRevenue)],
-            ["Operational Cost", formatCurrency(summary.cost)],
-            ["Orders Count", String(summary.count)],
-          ].map(([name, value]) => `
-            <div class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2">
-              <span class="text-xs text-slate-500">${escapeHtml(name)}</span>
-              <b class="text-sm text-slate-900">${escapeHtml(value)}</b>
+        <div class="mb-2 flex items-baseline justify-between gap-3">
+          <h3 class="font-bold text-slate-900">Period Economics Snapshot</h3>
+          <p class="text-xs text-slate-500">Production baseline + CEO Preview scenario</p>
+        </div>
+        <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+          ${metrics.map(([name, value, tone]) => `
+            <div class="min-w-0 border-t border-slate-100 pt-2 xl:border-l xl:border-t-0 xl:pl-3 xl:first:border-l-0 xl:first:pl-0">
+              <p class="text-[11px] leading-4 text-slate-500">${escapeHtml(name)}</p>
+              <p class="mt-0.5 break-words text-sm font-bold ${toneTextClass(tone)}">${escapeHtml(value)}</p>
             </div>
           `).join("")}
         </div>
@@ -993,70 +928,15 @@
     `;
   }
 
-  function riskStrip(summary) {
-    const hasRisk = summary.belowFloorCount || summary.warningsCount;
-    return `
-      <section class="rounded-xl border ${hasRisk ? "border-amber-200 bg-amber-50" : "border-green-200 bg-green-50"} px-4 py-3">
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h3 class="font-bold text-slate-900">Risk & Quality</h3>
-            <p class="text-xs text-slate-600">Compact review queue for floor and data warnings.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${kpiCard("Orders Below Floor", String(summary.belowFloorCount), summary.belowFloorCount ? "red" : "green")}
-            ${kpiCard("Warnings Count", String(summary.warningsCount), summary.warningsCount ? "amber" : "green")}
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
   function renderKpis(orders, pricingMode) {
     const summary = aggregateOrders(orders, pricingMode);
-    const executiveSummary = kpiGroup("Executive Summary", "CEO-level period economics. Production pricing remains unchanged.", [
-        ["CEO Preview Revenue", formatCurrency(summary.ceoPreviewRevenue)],
-        ["Revenue Delta vs Production", formatCurrency(summary.revenueDelta), summary.revenueDelta < 0 ? "red" : "green"],
-        ["Gross Profit", formatCurrency(summary.profit), summary.profit < 0 ? "red" : "green"],
-        ["Gross Margin", formatPercent(summary.grossMargin), summary.grossMargin < 0.15 ? "amber" : "green"],
-      ], "executive");
-    const secondarySummary = `
-      <div class="grid gap-4 xl:grid-cols-2">
-        ${kpiGroup("Revenue & Charges", "Order-level revenue components and deductions.", [
-        ["Average Revenue per Order", formatCurrency(summary.averageRevenuePerOrder)],
-        ["Broker Fee Total", formatCurrency(summary.brokerFeeTotal)],
-        ["Protection Plan Revenue", formatCurrency(summary.protectionPlanTotal)],
-        ["Damage Surcharge / Reserve", formatCurrency(summary.damageSurchargeTotal)],
-        ])}
-        ${kpiGroup("Profitability & Efficiency", "Margin, markup, and Route Economics preview impact.", [
-        ["Average Markup", formatPercent(summary.averageMarkup)],
-        ["Average Profit per Order", formatCurrency(summary.averageProfitPerOrder), summary.averageProfitPerOrder < 0 ? "red" : "green"],
-        ["Gross Profit Delta", formatCurrency(summary.grossProfitDelta), summary.grossProfitDelta < 0 ? "red" : "green"],
-        ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), summary.grossMarginDelta < 0 ? "red" : "green"],
-        ["Route Economics Impact", formatCurrency(summary.routeEconomicsImpact), summary.routeEconomicsImpact < 0 ? "red" : "green"],
-        ])}
-      </div>
-    `;
-    byId("erKpiCards").innerHTML = [
-      ceoInsightBlock(summary),
-      executiveSummary,
-      compactSecondaryRow(summary),
-      secondarySummary,
-      riskStrip(summary),
-    ].join("");
+    byId("erKpiCards").innerHTML = periodSnapshot(summary);
   }
 
   function renderOverview(orders, pricingMode, filters) {
     const summary = aggregateOrders(orders, pricingMode);
     const [, , periodLabel] = dateRangeForPeriod(filters.period);
     byId("erOverviewPeriod").textContent = `${filters.period} (${periodLabel})`;
-
-    byId("erDecisionSummary").innerHTML = [
-      ["Scenario Revenue", formatCurrency(summary.activeRevenue), "blue"],
-      ["Revenue Delta", formatCurrencyDelta(summary.scenarioRevenueDelta), toneForDelta(summary.scenarioRevenueDelta)],
-      ["Gross Profit Delta", formatCurrencyDelta(summary.grossProfitDelta), toneForDelta(summary.grossProfitDelta)],
-      ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), toneForDelta(summary.grossMarginDelta)],
-      ["Review Load", `${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor`, summary.belowFloorCount ? "red" : summary.warningsCount ? "amber" : "green"],
-    ].map(([name, value, tone]) => overviewMetricCard(name, value, tone)).join("");
 
     const comparisonRows = [
       ["Revenue", summary.productionRevenue, summary.activeRevenue, summary.scenarioRevenueDelta, "currency"],
@@ -1517,7 +1397,7 @@
   }
 
   function attachEvents() {
-    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erPricingMode", "erGroupBy", "erDataSourceMode", "erShowEmptyBrokers"].forEach((id) => {
+    ["erPeriod", "erRoute", "erDirection", "erBroker", "erSource", "erStatus", "erGroupBy", "erDataSourceMode", "erShowEmptyBrokers"].forEach((id) => {
       byId(id).addEventListener("change", () => {
         if (id === "erDataSourceMode") reloadOrdersFromSelectedSource();
         if (id === "erGroupBy") applyGroupByBehavior(byId(id).value);

@@ -58,44 +58,26 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 ].forEach((label) => includes(html, label, `filter/control ${label}`));
 assert(!html.includes("<option>Route Economics v1 Shadow</option>"), "Route Economics v1 must not be a primary Scenario selector option.");
 assert(!html.includes("<option>Route Economics v2 Shadow</option>"), "Route Economics v2 must not be a primary Scenario selector option.");
-const scenarioSelector = html.match(/<select id="erPricingMode"[\s\S]*?<\/select>/)?.[0] || "";
-assert(scenarioSelector.includes("<option selected>CEO Preview</option>"), "Scenario selector must default to CEO Preview.");
-assert(!scenarioSelector.includes("Production"), "Production must remain a baseline, not a primary Scenario option.");
-assert((scenarioSelector.match(/<option/g) || []).length === 1, "Scenario selector must expose one primary scenario.");
+assert(html.includes('id="erPricingMode" type="hidden" value="CEO Preview"'), "Scenario must keep a JS-compatible hidden CEO Preview value.");
+assert(!html.includes('<select id="erPricingMode"'), "Scenario must be read-only, not an interactive selector.");
+includes(html, "Production unchanged", "read-only Scenario badge should confirm Production is unchanged");
 
 [
-  "Executive Summary",
-  "CEO Preview Impact",
-  "Revenue & Charges",
-  "Profitability & Efficiency",
-  "Risk & Quality",
-  "Orders Count",
+  "Period Economics Snapshot",
+  "Scenario Revenue",
   "Net Service Revenue",
-  "Operational Cost",
   "Gross Profit",
   "Gross Margin",
-  "Average Markup",
-  "Broker Fee Total",
-  "Protection Plan Revenue",
-  "Damage Surcharge / Reserve",
-  "Average Revenue per Order",
-  "Average Profit per Order",
-  "Orders Below Floor",
-  "Warnings Count",
   "Production Revenue",
-  "CEO Preview Revenue",
-  "Revenue Delta vs Production",
-  "Gross Profit Delta",
-  "Gross Margin Delta",
-  "Route Economics Impact",
+  "Revenue Delta",
+  "Review Load",
 ].forEach((label) => includes(js, label, `KPI ${label}`));
 assert(!js.includes("[\"Margin Delta\""), "Currency KPI must not be labelled as Margin Delta.");
 assert(!html.includes("id=\"erKpiCards\" class=\"grid"), "KPI block must not render as one flat grid.");
 assert(!js.includes("bg-slate-900 p-4"), "Executive Summary must not be a full dark heavy block.");
-includes(js, "xl:grid-cols-2", "secondary KPI groups should sit side-by-side on desktop");
-includes(js, "compactSecondaryRow", "Production revenue and operating metrics should move into compact secondary row");
-includes(js, "riskStrip", "Risk and Quality should render as compact alert strip");
-includes(js, "ceoInsightBlock", "CEO Preview Impact block should render");
+includes(js, "periodSnapshot", "global metrics should render as one compact Period Economics Snapshot");
+assert(!js.includes("ceoInsightBlock"), "Legacy CEO Preview Impact block must be removed.");
+assert(!js.includes("kpiGroup("), "Global KPI groups must not duplicate the summary hierarchy.");
 includes(js, "erDataSourceMode", "Data Source switch should drive data loading");
 includes(js, "compactRoute", "Orders table should use compact route display");
 includes(js, "\\u2192", "Orders table should shorten route display with arrow");
@@ -104,18 +86,17 @@ assert(!js.includes("CEO Preview changes quoted revenue"), "CEO insight block mu
 assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must not include scenario-specific margin narrative.");
 
 [
-  "CEO Decision Summary",
   "Production vs Scenario Comparison",
   "Main Business Drivers",
   "Opportunities",
   "Risks",
   "Recommended Actions",
   "Production is the approved baseline",
-  "selected Scenario",
+  "selected preview",
 ].forEach((label) => includes(html, label, `Overview executive section ${label}`));
+assert(!html.includes("CEO Decision Summary"), "Overview must not duplicate the global KPI summary.");
 
 [
-  "erDecisionSummary",
   "erScenarioComparisonRows",
   "erPositiveDrivers",
   "erRiskDrivers",
@@ -123,6 +104,8 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "erTopRisks",
   "erRecommendedActions",
 ].forEach((label) => includes(html, label, `Overview container ${label}`));
+assert(!js.includes('"erPricingMode", "erGroupBy"'), "Scenario field must not receive a change listener.");
+includes(js, '.filter(([type]) => !(belowFloorCount && type === "Below Floor"))', "aggregated below-floor risk should suppress duplicate Below Floor warning type");
 const overviewPanel = html.slice(html.indexOf('id="erOverviewPanel"'), html.indexOf('id="erOrdersPanel"'));
 assert(!overviewPanel.includes("Route Economics v1"), "Overview must not expose Route Economics v1 as a primary pricing truth.");
 assert(!overviewPanel.includes("Route Economics v2"), "Overview must not expose Route Economics v2 as a primary pricing truth.");
