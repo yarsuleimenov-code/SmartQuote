@@ -1003,10 +1003,10 @@
           <td class="px-3 py-2 text-right">${formatPercent(grossMargin(order, pricingMode))}</td>
           <td class="px-3 py-2">${badge(order.floorStatus)}</td>
           <td class="px-3 py-2">${warnings.length ? warnings.map((warning) => badge(warning.type)).join(" ") : dash}</td>
-          <td class="px-3 py-2 text-right">
-            <div class="flex justify-end gap-2">
-              <a href="breakdown.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Open Cost Breakdown</a>
-              <button type="button" data-view-details="${escapeHtml(order.id)}" class="px-2 py-1 rounded-lg bg-teal-500 text-white hover:bg-teal-600">View Details</button>
+          <td class="min-w-[220px] whitespace-nowrap px-3 py-2 text-right">
+            <div class="flex flex-nowrap justify-end gap-1.5">
+              <a href="breakdown.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="whitespace-nowrap rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">Cost Breakdown</a>
+              <button type="button" data-view-details="${escapeHtml(order.id)}" class="whitespace-nowrap rounded-md bg-teal-500 px-2.5 py-1.5 text-xs text-white hover:bg-teal-600">Details</button>
             </div>
           </td>
         </tr>

@@ -180,9 +180,13 @@ assert(!html.includes("Review Load = Warnings Count / Orders Below Floor"), "Rev
   "Floor Status",
   "Warnings",
   "Actions",
-  "Open Cost Breakdown",
-  "View Details",
+  "Cost Breakdown",
+  "Details",
 ].forEach((label) => includes(combined, label, `Orders table field ${label}`));
+includes(html, 'min-w-[220px] whitespace-nowrap px-3 py-3 text-right">Actions', "Orders Actions header should be non-wrapping and wide enough for both buttons");
+includes(js, 'class="flex flex-nowrap justify-end gap-1.5"', "Orders actions should stay in one horizontal row");
+includes(js, 'whitespace-nowrap rounded-md border border-slate-300 px-2.5 py-1.5 text-xs', "Cost Breakdown action should use compact non-wrapping styling");
+includes(js, 'whitespace-nowrap rounded-md bg-teal-500 px-2.5 py-1.5 text-xs', "Details action should use compact non-wrapping styling");
 [
   "Markup",
   "Broker Fee",
