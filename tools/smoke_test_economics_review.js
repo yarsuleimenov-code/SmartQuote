@@ -16,14 +16,14 @@ function includes(source, value, label = value) {
 
 const html = read("economics.html");
 const js = read("js/economicsReview.js");
-const sidebar = read("sidebar.js");
-const combined = [html, js, sidebar].join("\n");
+const navigationConfig = read("js/navigationConfig.js");
+const combined = [html, js].join("\n");
 
 includes(html, "Economics Review", "page title Economics Review");
 includes(html, "CEO Preview / Audit Layer", "CEO Preview / Audit Layer label");
 includes(html, "Production pricing remains unchanged", "production pricing unchanged note");
 includes(combined, "SHADOW", "Route Economics SHADOW mode visibility");
-includes(sidebar, "Economics Review", "sidebar Economics Review entry");
+includes(navigationConfig, "Economics Review", "navigation registry Economics Review entry");
 
 [
   "Overview",

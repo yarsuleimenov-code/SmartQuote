@@ -1,0 +1,244 @@
+# Zaberman Operational Tower — Navigation Foundation
+
+## 1. Scope
+
+Phase 1 replaces the historical `MAIN / OPERATIONS / PRICING ENGINE / FUTURE / REFERENCE` sidebar grouping with a configuration-driven business navigation shell.
+
+Implemented:
+
+- one declarative registry;
+- one renderer;
+- nine collapsible business modules;
+- active, beta, planned, hidden, and deprecated navigation behavior;
+- independent product maturity metadata;
+- pathname-based active route detection;
+- one-module accordion with versioned persistence;
+- dense 232px three-zone sidebar;
+- existing admin/basic visibility compatibility;
+- responsive off-canvas drawer;
+- automated navigation smoke coverage.
+
+Not changed: page contents, URLs, pricing, contracts, data sources, business workflows, authentication endpoints, or frozen Logistics files.
+
+## 2. Implemented Architecture
+
+```text
+existing HTML pages
+  -> sidebar.js compatibility loader
+  -> js/navigationConfig.js registry
+  -> js/navigation.js renderer/runtime
+  -> #sidebar
+```
+
+Existing pages continue loading `sidebar.js`; no mass HTML update is required. The loader fetches the registry and renderer in order. The renderer injects the shared navigation markup and the minimal shell styles.
+
+## 3. File Structure
+
+| File | Responsibility |
+| --- | --- |
+| `js/navigationConfig.js` | Declarative modules, pages, targets, ownership, statuses, maturity, ordering, legacy visibility, future role/permission metadata and frozen-source metadata |
+| `js/navigation.js` | Rendering, active route, role compatibility, accordion, persistence, drawer, utility area and accessibility |
+| `sidebar.js` | Backward-compatible entry point used by existing HTML pages |
+| `tools/smoke_test_operational_tower_navigation.js` | Registry, route, ownership, status, role and renderer-contract checks |
+
+## 4. Registry Schema
+
+Top-level fields:
+
+```javascript
+{
+  version: 1,
+  storageKey: "zot-nav:v1:expanded-module",
+  modules: [],
+  hiddenItems: []
+}
+```
+
+Module fields: `id`, `label`, `icon`, `status`, `order`, `legacyVisibility`, `roles`, `permissions`, and `items`.
+
+Page fields: `id`, `label`, `target`, `navigationStatus`, `productMaturity`, `owner`, `order`, `legacyVisibility`, `roles`, `permissions`, and optional `source`.
+
+Empty `roles` and `permissions` arrays are metadata placeholders only. They do not grant access and are not an RBAC implementation.
+
+## 5. Module Tree
+
+```text
+Broker Calculator
+  Quick Quote
+  Quote Draft
+  Drafts
+  Estimates
+  Estimate Document
+  Cost Summary [Planned]
+
+Dispatching
+  Orders [Beta]
+  Schedule Board [Planned]
+  Pickup Schedule [Planned]
+  Delivery Schedule [Planned]
+  Dispatch Alerts [Planned]
+
+Logistics
+  Actual Trip Data [Planned, frozen concept]
+
+Warehouse
+  Loading Control [Planned]
+  Receiving [Planned]
+  Packing [Planned]
+  Cargo Places [Planned]
+  eBOL [Beta]
+  Storage [Planned]
+
+Analytics
+  Operational Analytics [Planned]
+  Sales Analytics [Planned]
+  Dispatch Analytics [Planned]
+  Logistics Analytics [Planned]
+  Warehouse Analytics [Planned]
+  Financial Analytics [Planned]
+  Data Exports [Planned]
+
+CEO
+  Executive Overview [Planned]
+  Economics Review [Beta]
+  Order Economics [Planned]
+  Trip Economics [Planned]
+  Profitability [Planned]
+  Risks & Exceptions [Planned]
+  Internal Cost Breakdown
+
+Administration
+  Users [Planned]
+  Roles & Permissions [Planned]
+  Branches [Planned]
+  Integrations [Planned]
+  Audit Log [Planned]
+  Feature Flags [Planned]
+  System Settings [Planned]
+
+Engine
+  Variables [Beta]
+  References [Beta]
+  ZIP Coverage [Beta]
+  Formulas [Beta]
+  Pricing Rules [Planned]
+  Configuration Versions [Planned]
+  Automation Rules [Planned]
+
+Knowledge Base
+  User Guides [Planned]
+  SOP [Planned]
+  Business Processes [Planned]
+  Calculator Methodology [Planned]
+  Technical Documentation [Planned]
+  System Lifecycle [Beta]
+  Release Notes [Planned]
+```
+
+`Invoices` remains a registered hidden prototype with direct route `invoices.html`. It is not rendered and no Billing module was introduced.
+
+## 6. Status Model
+
+Navigation status and product maturity are independent.
+
+| Navigation status | Renderer behavior |
+| --- | --- |
+| `active` | Working link; active route highlighted |
+| `beta` | Working link with one compact Beta badge |
+| `planned` | Non-anchor, `aria-disabled`, Planned tooltip/label |
+| `hidden` | Not rendered; direct route retained |
+| `deprecated` | Working subdued link with Legacy marker |
+
+Product maturity values are `production`, `beta`, `prototype`, `planned`, `deprecated`, and `unknown`.
+
+## 7. Legacy Admin/Basic Compatibility
+
+- `basic` sees the five existing Broker Calculator routes: Quick Quote, Quote Draft, Drafts, Estimates, and Estimate Document.
+- `admin` sees all nine modules and the current admin routes.
+- Planned-only modules and items are admin-only until a business role matrix is approved.
+- The role hint remains `zabermanUserRole`; `?role=basic` retains its existing downgrade behavior.
+- `/api/admin/session`, login, logout, and reload behavior are unchanged.
+- UI visibility is not route authorization.
+
+## 8. Active Route Detection
+
+The renderer uses the final normalized `location.pathname` segment. Query strings and fragments are ignored, so `estimate-document.html?estimateId=...` activates the same registry item as `estimate-document.html`.
+
+The active module overrides stored accordion state on page load.
+
+## 9. Accordion Persistence
+
+Only one module is expanded. Opening another closes the previous module. The state key is:
+
+```text
+zot-nav:v1:expanded-module
+```
+
+The active module is opened automatically. A valid stored module is restored when the current route is not represented in the visible navigation.
+
+## 10. Responsive Behavior
+
+- Desktop: fixed 232px sidebar.
+- Sidebar zones: fixed brand header, independently scrolling module list, fixed utility footer.
+- Below 1280px: off-canvas drawer, backdrop and menu button.
+- Drawer closes on link navigation, backdrop click, or Escape.
+- Body scrolling is blocked while the drawer is open.
+- No icon-only mode was added.
+
+## 11. Accessibility
+
+- Module disclosures are buttons with `aria-expanded` and `aria-controls`.
+- Active page uses `aria-current="page"` and a left accent plus background.
+- Planned items use non-interactive semantic content with `aria-disabled="true"`.
+- Tab and native Enter/Space button behavior are supported.
+- Focus-visible styles are explicit.
+- Escape closes the drawer.
+- Reduced-motion preference disables sidebar and chevron transitions.
+
+## 12. Logistics Frozen Concept Handling
+
+`Actual Trip Data` is a Planned, non-link item with product maturity `prototype`. Its registry source records:
+
+```text
+branch: logistics-operations-extraction
+commit: a1741fada8629f39791892747bb392f2ebfd12fa
+route: actual-trip.html
+```
+
+The frozen files were not copied or modified. The item becomes a Beta route only after a separate approved integration task.
+
+## 13. Estimate Document Mapping
+
+`Estimate Document` is a permanent active Broker Calculator item using the existing `estimate-document.html` route. Existing estimate-specific links and query parameters remain unchanged. No duplicate route was created.
+
+## 14. Known Limitations
+
+- Role/permission fields are not enforced RBAC.
+- Help is visible as a disabled future utility because no approved Help destination exists.
+- Planned modules expose target architecture to admin users but have no routes.
+- Dynamic dependency loading may briefly delay sidebar content on a cold CDN/browser load; the fixed shell width applies immediately after renderer initialization.
+- Browser QA could not run in the Codex in-app browser because it could not connect to the workspace localhost server. Automated registry/renderer checks cover the navigation contract; visual cross-browser QA remains required before release.
+
+## 15. Test Coverage
+
+`tools/smoke_test_operational_tower_navigation.js` validates:
+
+- registry/runtime loading;
+- nine modules and unique IDs;
+- unique routes and retained route files;
+- active/beta/planned/hidden rules;
+- Planned non-anchor rendering;
+- required ownership;
+- Estimate Document permanence;
+- frozen Logistics metadata and single item;
+- hidden Invoices;
+- query-safe active route detection;
+- active-module priority and stored state;
+- admin/basic non-expansion;
+- `sidebar.js` compatibility loading.
+
+The full existing smoke suite remains the pricing/workflow regression gate.
+
+## 16. Next Implementation Phase
+
+Phase 2 should perform approved existing-page mapping and browser/cross-viewport sign-off only. It must not integrate Actual Trip Data, introduce RBAC, or create Planned pages. Logistics integration, business role matrix, Help destination, and Invoice ownership remain separate decisions.

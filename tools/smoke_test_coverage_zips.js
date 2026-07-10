@@ -30,7 +30,7 @@ const activeZipMap = context.window.CalculatorZoneZipMap;
 const html = fs.readFileSync("coverage-zips.html", "utf8");
 const ui = fs.readFileSync("js/coverageZips.js", "utf8");
 const coverageAdapter = fs.readFileSync("js/zipCoverage.js", "utf8");
-const sidebar = fs.readFileSync("sidebar.js", "utf8");
+const navigationConfig = fs.readFileSync("js/navigationConfig.js", "utf8");
 const middleware = fs.readFileSync("functions/_middleware.js", "utf8");
 
 assert(source.sourceFile === "coverage_zip_route_zone_map.xlsx", "Expected workbook source metadata.");
@@ -90,7 +90,7 @@ assert(ui.includes("Math.min(2, Math.max(0.5"), "Expected coefficient validation
 assert(html.includes("ZIP Coefficient"), "Expected ZIP coefficient table column.");
 assert(html.includes("Coverage"), "Expected Coverage table column.");
 assert(html.includes('aria-live="polite"'), "Expected accessible save status announcements.");
-assert(sidebar.includes('href: "coverage-zips.html"'), "Expected ZIP Coverage navigation.");
+assert(navigationConfig.includes('"coverage-zips.html"'), "Expected ZIP Coverage navigation registry entry.");
 assert(middleware.includes('"/coverage-zips.html"'), "Expected admin middleware protection.");
 
 console.log(JSON.stringify({

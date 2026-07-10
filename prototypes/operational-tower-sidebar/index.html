@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zaberman Operational Tower — Sidebar Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar" aria-label="Operational Tower navigation">
+    <header class="brand">
+      <span class="brand-mark" aria-hidden="true">Z</span>
+      <span><strong>Zaberman</strong><small>Operational Tower</small></span>
+    </header>
+    <nav id="moduleList" class="module-list" aria-label="Business modules"></nav>
+    <footer class="utility">
+      <button type="button"><span aria-hidden="true">?</span>Help</button>
+      <button type="button"><span aria-hidden="true">!</span>Report an Issue</button>
+      <button type="button"><span aria-hidden="true">↪</span>Sign Out</button>
+    </footer>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><p>Dispatching</p><h1>Orders</h1></div>
+      <div class="top-actions"><label><span class="sr-only">Search orders</span><input type="search" placeholder="Search orders…" /></label><button type="button">Filters</button></div>
+    </header>
+    <section class="workspace" aria-labelledby="orders-title">
+      <div class="section-heading"><div><h2 id="orders-title">Orders</h2><p>Local pickup and delivery execution</p></div><button class="primary" type="button">Create Order</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Status</th><th>Route</th><th>Pickup</th><th>Delivery</th><th>Assigned to</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ORD-7842</strong></td><td><span class="dot blue"></span>New</td><td>Chicago → Dallas</td><td>May 19 · 08:00</td><td>May 21 · 17:00</td><td>Unassigned</td></tr>
+            <tr><td><strong>ORD-7841</strong></td><td><span class="dot green"></span>Dispatched</td><td>Memphis → Atlanta</td><td>May 18 · 09:00</td><td>May 20 · 18:00</td><td>D. Martinez</td></tr>
+            <tr><td><strong>ORD-7840</strong></td><td><span class="dot violet"></span>In Transit</td><td>Indianapolis → Houston</td><td>May 17 · 07:30</td><td>May 19 · 16:00</td><td>S. Patel</td></tr>
+            <tr><td><strong>ORD-7839</strong></td><td><span class="dot orange"></span>At Pickup</td><td>Kansas City → Denver</td><td>May 17 · 11:00</td><td>May 19 · 20:00</td><td>R. Johnson</td></tr>
+            <tr><td><strong>ORD-7838</strong></td><td><span class="dot amber"></span>Pending</td><td>Los Angeles → Phoenix</td><td>May 20 · 10:00</td><td>May 21 · 19:00</td><td>Unassigned</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prototype-note">Isolated navigation prototype. No production routes or data are connected.</p>
+    </section>
+  </main>
+  <script src="prototype.js"></script>
+</body>
+</html>

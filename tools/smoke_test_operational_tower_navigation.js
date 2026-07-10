@@ -1,0 +1,115 @@
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const root = path.resolve(__dirname, "..");
+const context = {
+  window: {},
+  document: { readyState: "loading", addEventListener() {} },
+  URLSearchParams,
+  Set,
+  console,
+};
+context.window.window = context.window;
+context.window.document = context.document;
+context.window.location = { pathname: "/index.html", search: "" };
+context.window.localStorage = { getItem() { return null; }, setItem() {}, removeItem() {} };
+vm.createContext(context);
+
+for (const file of ["js/navigationConfig.js", "js/navigation.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
+}
+
+const registry = context.window.OperationalTowerNavigation;
+const runtime = context.window.OperationalTowerNavigationRuntime;
+assert(registry && runtime, "Registry and runtime must load.");
+assert.strictEqual(registry.modules.length, 9, "Expected exactly nine business modules.");
+assert.strictEqual(registry.storageKey, "zot-nav:v1:expanded-module", "Expected versioned accordion storage key.");
+
+const moduleIds = registry.modules.map((module) => module.id);
+assert.strictEqual(new Set(moduleIds).size, moduleIds.length, "Module IDs must be unique.");
+const items = registry.modules.flatMap((module) => module.items);
+const hiddenItems = registry.hiddenItems || [];
+const allItems = [...items, ...hiddenItems];
+const itemIds = allItems.map((item) => item.id);
+assert.strictEqual(new Set(itemIds).size, itemIds.length, "Page IDs must be unique.");
+
+const routedItems = allItems.filter((item) => item.target?.href);
+const routes = routedItems.map((item) => item.target.href);
+assert.strictEqual(new Set(routes).size, routes.length, "Routes must not be duplicated without an alias.");
+
+for (const item of allItems) {
+  if (["active", "beta", "deprecated"].includes(item.navigationStatus)) {
+    assert(item.target?.href, `${item.id} must have a route.`);
+  }
+  if (item.navigationStatus === "planned") {
+    assert.strictEqual(item.target, null, `${item.id} planned target must be null.`);
+    assert(!runtime.renderItem(item, false).includes("<a"), `${item.id} must not render as an anchor.`);
+    assert(runtime.renderItem(item, false).includes('aria-disabled="true"'), `${item.id} must be aria-disabled.`);
+  }
+}
+
+const byModule = Object.fromEntries(registry.modules.map((module) => [module.id, module]));
+const broker = byModule["broker-calculator"];
+const estimateDocument = broker.items.find((item) => item.id === "estimate-document");
+assert(estimateDocument, "Estimate Document must be in Broker Calculator.");
+assert.strictEqual(estimateDocument.target.href, "estimate-document.html");
+assert.strictEqual(estimateDocument.navigationStatus, "active");
+assert.strictEqual(estimateDocument.owner, "broker-calculator");
+
+const logistics = byModule.logistics;
+assert.deepStrictEqual(Array.from(logistics.items, (item) => item.label), ["Actual Trip Data"]);
+const actualTrip = logistics.items[0];
+assert.strictEqual(actualTrip.navigationStatus, "planned");
+assert.strictEqual(actualTrip.target, null);
+assert.strictEqual(actualTrip.productMaturity, "prototype");
+assert.strictEqual(actualTrip.source.branch, "logistics-operations-extraction");
+assert.strictEqual(actualTrip.source.commit, "a1741fada8629f39791892747bb392f2ebfd12fa");
+for (const forbidden of ["Interstate Trips", "Route Schedule", "In-Transit Control", "Exceptions"]) {
+  assert(!logistics.items.some((item) => item.label === forbidden), `Logistics must not include ${forbidden}.`);
+}
+
+const invoices = hiddenItems.find((item) => item.id === "invoices");
+assert(invoices && invoices.navigationStatus === "hidden", "Invoices must be hidden.");
+assert(!runtime.visibleModules(registry, "admin").flatMap((module) => module.items).some((item) => item.id === "invoices"), "Hidden items must not render.");
+
+const ownership = {
+  orders: "dispatching",
+  ebol: "warehouse",
+  "economics-review": "ceo",
+  "internal-cost-breakdown": "ceo",
+  "system-lifecycle": "knowledge-base",
+};
+for (const [id, owner] of Object.entries(ownership)) {
+  assert.strictEqual(items.find((item) => item.id === id)?.owner, owner, `${id} owner must be ${owner}.`);
+}
+
+assert.strictEqual(runtime.normalizeRoute("/estimates.html?estimateId=ES-1#review"), "estimates.html");
+const adminModules = runtime.visibleModules(registry, "admin");
+const activeEstimate = runtime.findActiveEntry(adminModules, "/estimate-document.html?estimateId=ES-1");
+assert.strictEqual(activeEstimate.item.id, "estimate-document", "Query parameters must not break active route detection.");
+assert.strictEqual(runtime.resolveInitialExpanded(adminModules, activeEstimate, "engine"), "broker-calculator", "Active module must override saved state.");
+assert.strictEqual(runtime.resolveInitialExpanded(adminModules, { module: null }, "engine"), "engine", "Valid saved module must be restored.");
+
+const basicModules = runtime.visibleModules(registry, "basic");
+assert.deepStrictEqual(Array.from(basicModules, (module) => module.id), ["broker-calculator"], "Basic visibility must not expand access.");
+assert.strictEqual(adminModules.length, 9, "Admin must see all nine modules.");
+
+for (const route of routes) {
+  assert(fs.existsSync(path.join(root, route)), `Existing route file is missing: ${route}`);
+}
+assert(fs.existsSync(path.join(root, "admin-login.html")), "Admin Login route must remain.");
+
+const loader = fs.readFileSync(path.join(root, "sidebar.js"), "utf8");
+assert(loader.includes("js/navigationConfig.js") && loader.includes("js/navigation.js"), "sidebar.js must remain the compatibility entry point.");
+
+console.log(JSON.stringify({
+  status: "passed",
+  modules: registry.modules.length,
+  pages: allItems.length,
+  activeAndBetaRoutes: allItems.filter((item) => ["active", "beta"].includes(item.navigationStatus)).length,
+  plannedItems: allItems.filter((item) => item.navigationStatus === "planned").length,
+  hiddenItems: hiddenItems.length,
+  storageKey: registry.storageKey,
+}, null, 2));

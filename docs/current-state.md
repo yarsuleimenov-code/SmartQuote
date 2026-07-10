@@ -56,6 +56,7 @@ Actual Trip Input Form, form-to-record mapping, and actual record persistence ar
 | Actual Financial Review UI | IMPLEMENTED | Browser QA passed for actual statuses and responsive widths. |
 | Draft Review | IMPLEMENTED | Live draft Cost Breakdown. |
 | Estimate Snapshot Review | IMPLEMENTED | Frozen snapshot Cost Breakdown. |
+| Operational Tower Navigation Foundation | IMPLEMENTED | Configuration-driven nine-module sidebar with legacy admin/basic compatibility; business pages and URLs unchanged. |
 
 ## 4. Active Pricing Mode
 
@@ -264,6 +265,9 @@ Confirmed smoke tests include:
 - Cost Breakdown v3;
 - Cost Breakdown actuals UI;
 - workflow.
+- Operational Tower navigation registry, renderer contract, routes, statuses, ownership, persistence metadata, and admin/basic visibility.
+
+Operational Tower browser QA is not recorded as passed. The Codex in-app browser could not connect to the workspace localhost server during implementation; automated navigation and regression checks passed, but visual cross-browser verification remains required before release.
 
 Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 
@@ -295,6 +299,9 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 - branch accounting;
 - payroll use;
 - BI/reporting dashboards.
+- Operational Tower role/permission matrix and server-side route authorization;
+- frozen Actual Trip Data integration;
+- Planned Operational Tower business pages.
 
 ## 16. Logistics Operations Boundary
 
@@ -315,5 +322,7 @@ Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
 Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
 Current repository HEAD: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
 ```
+
+Navigation Foundation implementation details are maintained in `docs/operational-tower-navigation-foundation.md`. The final implementation commit is recorded in that task's Git history; the historical checkpoint block above remains the pricing/documentation baseline until the next full checkpoint synchronization.
 
 `outputs/timesheet_review/` remains an untracked local output folder and is not part of the project checkpoint.

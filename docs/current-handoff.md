@@ -47,3 +47,13 @@ The following areas are now superseded by current documentation:
 - current limitations and implementation status.
 
 Use `docs/current-state.md` for all current project state, active pricing mode, implemented components, limitations, and checkpoint metadata.
+
+## Current Navigation Reference
+
+Operational Tower Navigation Foundation was implemented after this historical handoff. Use:
+
+```text
+docs/operational-tower-navigation-foundation.md
+```
+
+for the current navigation registry, module tree, legacy visibility, responsive behavior, limitations, and test coverage.
