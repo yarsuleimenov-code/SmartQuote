@@ -58,6 +58,10 @@ includes(sidebar, "Economics Review", "sidebar Economics Review entry");
 ].forEach((label) => includes(html, label, `filter/control ${label}`));
 assert(!html.includes("<option>Route Economics v1 Shadow</option>"), "Route Economics v1 must not be a primary Scenario selector option.");
 assert(!html.includes("<option>Route Economics v2 Shadow</option>"), "Route Economics v2 must not be a primary Scenario selector option.");
+const scenarioSelector = html.match(/<select id="erPricingMode"[\s\S]*?<\/select>/)?.[0] || "";
+assert(scenarioSelector.includes("<option selected>CEO Preview</option>"), "Scenario selector must default to CEO Preview.");
+assert(!scenarioSelector.includes("Production"), "Production must remain a baseline, not a primary Scenario option.");
+assert((scenarioSelector.match(/<option/g) || []).length === 1, "Scenario selector must expose one primary scenario.");
 
 [
   "Executive Summary",
@@ -100,6 +104,49 @@ assert(!js.includes("CEO Preview changes quoted revenue"), "CEO insight block mu
 assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must not include scenario-specific margin narrative.");
 
 [
+  "CEO Decision Summary",
+  "Production vs Scenario Comparison",
+  "Main Business Drivers",
+  "Opportunities",
+  "Risks",
+  "Recommended Actions",
+  "Production is the approved baseline",
+  "selected Scenario",
+].forEach((label) => includes(html, label, `Overview executive section ${label}`));
+
+[
+  "erDecisionSummary",
+  "erScenarioComparisonRows",
+  "erPositiveDrivers",
+  "erRiskDrivers",
+  "erTopOpportunities",
+  "erTopRisks",
+  "erRecommendedActions",
+].forEach((label) => includes(html, label, `Overview container ${label}`));
+const overviewPanel = html.slice(html.indexOf('id="erOverviewPanel"'), html.indexOf('id="erOrdersPanel"'));
+assert(!overviewPanel.includes("Route Economics v1"), "Overview must not expose Route Economics v1 as a primary pricing truth.");
+assert(!overviewPanel.includes("Route Economics v2"), "Overview must not expose Route Economics v2 as a primary pricing truth.");
+
+[
+  "scenarioNetRevenue",
+  "scenarioGrossProfit",
+  "scenarioGrossMargin",
+  "buildExecutiveActions",
+  "topOpportunities",
+  "topRisks",
+  "mainBusinessDrivers",
+  "warningCountByType",
+  "formatCurrencyDelta",
+  "No major risk drivers for selected period.",
+  "Review below-floor orders before approval",
+  "Review warning queue",
+  "Validate missing Broker Fee cases",
+  "Confirm handling hours assumptions",
+  "Continue CEO Preview shadow review",
+  "Review margin pressure before scenario approval",
+].forEach((label) => includes(js, label, `Overview dynamic helper ${label}`));
+
+[
   "Notes / Термины и методология расчета",
   "Production Revenue = sum(Production Price)",
   "CEO Preview Revenue = sum(CEO Preview Price)",
@@ -131,6 +178,7 @@ assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must
   "Local snapshots",
   "Demo dataset не является production-данными",
 ].forEach((label) => includes(html, label, `Russian notes methodology ${label}`));
+assert(!html.includes("Review Load = Warnings Count / Orders Below Floor"), "Review Load must not be presented as a division formula.");
 
 [
   "Order / Estimate ID",
@@ -285,7 +333,6 @@ const brokersPanel = html.slice(html.indexOf('id="erBrokersPanel"'), html.indexO
 ].forEach((label) => includes(js, label, `data/formula helper ${label}`));
 
 includes(js, "Missing Broker Fee Rate", "missing broker fee rate warning");
-includes(js, "Group By Route/Broker/Direction switches to the relevant grouped tab", "Group By behavior explanation");
 includes(js, "applyGroupByBehavior", "Group By tab switching behavior");
 
 const documentStub = {

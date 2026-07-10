@@ -507,6 +507,12 @@
     return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(number(value));
   }
 
+  function formatCurrencyDelta(value) {
+    const numeric = number(value);
+    const sign = numeric > 0 ? "+" : "";
+    return `${sign}${formatCurrency(numeric)}`;
+  }
+
   function formatCurrencyPrecise(value) {
     return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number(value));
   }
@@ -704,6 +710,9 @@
     const ceoPreviewGrossProfit = ceoPreviewNetRevenue - cost;
     const productionGrossMargin = productionNetRevenue ? productionGrossProfit / productionNetRevenue : 0;
     const ceoPreviewGrossMargin = ceoPreviewNetRevenue ? ceoPreviewGrossProfit / ceoPreviewNetRevenue : 0;
+    const scenarioNetRevenue = netRevenue;
+    const scenarioGrossProfit = profit;
+    const scenarioGrossMargin = netRevenue ? profit / netRevenue : 0;
 
     return {
       count: orders.length,
@@ -714,12 +723,15 @@
       scenarioRevenueDelta: activeRevenue - productionRevenue,
       productionNetRevenue,
       ceoPreviewNetRevenue,
+      scenarioNetRevenue,
       productionGrossProfit,
       ceoPreviewGrossProfit,
+      scenarioGrossProfit,
       productionGrossMargin,
       ceoPreviewGrossMargin,
-      grossProfitDelta: ceoPreviewGrossProfit - productionGrossProfit,
-      grossMarginDelta: ceoPreviewGrossMargin - productionGrossMargin,
+      scenarioGrossMargin,
+      grossProfitDelta: scenarioGrossProfit - productionGrossProfit,
+      grossMarginDelta: scenarioGrossMargin - productionGrossMargin,
       routeEconomicsImpact: activeRevenue - productionRevenue,
       netRevenue,
       cost,
@@ -757,6 +769,153 @@
         <p class="mt-0.5 text-lg font-bold ${toneClass}">${escapeHtml(value)}</p>
       </article>
     `;
+  }
+
+  function toneForDelta(value, neutralTone = "slate") {
+    const numeric = number(value);
+    if (numeric > 0) return "green";
+    if (numeric < 0) return "red";
+    return neutralTone;
+  }
+
+  function toneTextClass(tone) {
+    if (tone === "red") return "text-red-700";
+    if (tone === "green") return "text-green-700";
+    if (tone === "amber") return "text-amber-700";
+    if (tone === "blue") return "text-blue-700";
+    return "text-slate-800";
+  }
+
+  function overviewMetricCard(labelText, value, tone = "slate") {
+    return `
+      <article class="rounded-lg bg-slate-50 px-3 py-2">
+        <p class="text-[11px] uppercase text-slate-400">${escapeHtml(labelText)}</p>
+        <p class="mt-0.5 text-sm font-bold ${toneTextClass(tone)}">${escapeHtml(value)}</p>
+      </article>
+    `;
+  }
+
+  function overviewListItem(title, value, reason, tone = "slate", rank = null) {
+    return `
+      <div class="flex items-start justify-between gap-3 py-2">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold text-slate-800">${rank ? `${rank}. ` : ""}${escapeHtml(title)}</p>
+          <p class="mt-0.5 truncate text-xs text-slate-500">${escapeHtml(reason)}</p>
+        </div>
+        <b class="shrink-0 whitespace-nowrap text-sm ${toneTextClass(tone)}">${escapeHtml(value)}</b>
+      </div>
+    `;
+  }
+
+  function emptyOverviewState(text) {
+    return `<p class="py-2 text-sm text-slate-500">${escapeHtml(text)}</p>`;
+  }
+
+  function warningCountByType(orders) {
+    return allWarnings(orders).reduce((counts, warning) => {
+      counts.set(warning.type, (counts.get(warning.type) || 0) + 1);
+      return counts;
+    }, new Map());
+  }
+
+  function warningCountIncludes(typeCounts, text) {
+    const needle = text.toLowerCase();
+    return [...typeCounts.entries()].reduce((count, [type, value]) => (
+      type.toLowerCase().includes(needle) ? count + value : count
+    ), 0);
+  }
+
+  function groupedSummaries(orders, pricingMode, keyFn) {
+    return [...groupBy(orders, keyFn).entries()]
+      .map(([key, group]) => ({ key, group, summary: aggregateOrders(group, pricingMode) }))
+      .filter((entry) => entry.group.length);
+  }
+
+  function topOpportunities(orders, pricingMode) {
+    if (!orders.length) return [];
+    const routeGroups = groupedSummaries(orders, pricingMode, (order) => order.route);
+    const brokerGroups = groupedSummaries(orders, pricingMode, (order) => order.broker);
+    const bestRoute = routeGroups.sort((a, b) => b.summary.profit - a.summary.profit)[0];
+    const bestBroker = brokerGroups.sort((a, b) => b.summary.profit - a.summary.profit)[0];
+    const highestUplift = [...orders].sort((a, b) => priceDelta(b, pricingMode) - priceDelta(a, pricingMode))[0];
+
+    return [
+      bestRoute && {
+        title: "Best route by gross profit",
+        value: formatCurrency(bestRoute.summary.profit),
+        reason: compactRoute(bestRoute.key),
+        score: bestRoute.summary.profit,
+      },
+      bestBroker && {
+        title: "Best broker by gross profit",
+        value: formatCurrency(bestBroker.summary.profit),
+        reason: bestBroker.key,
+        score: bestBroker.summary.profit,
+      },
+      highestUplift && {
+        title: "Highest scenario uplift order",
+        value: formatCurrencyDelta(priceDelta(highestUplift, pricingMode)),
+        reason: highestUplift.id,
+        score: priceDelta(highestUplift, pricingMode),
+      },
+    ].filter(Boolean).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+  }
+
+  function topRisks(orders) {
+    const typeCounts = warningCountByType(orders);
+    const warningRisks = [...typeCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([type, count]) => ({
+        title: type,
+        value: `${count} ${count === 1 ? "case" : "cases"}`,
+        reason: "Warning queue",
+        tone: type.toLowerCase().includes("negative") || type.toLowerCase().includes("below") ? "red" : "amber",
+      }));
+    const belowFloorCount = orders.filter((order) => order.floorStatus === "Below Floor").length;
+    return [
+      belowFloorCount ? {
+        title: "Orders below floor",
+        value: String(belowFloorCount),
+        reason: "Requires pricing review",
+        tone: "red",
+      } : null,
+      ...warningRisks,
+    ].filter(Boolean).slice(0, 5);
+  }
+
+  function mainBusinessDrivers(orders, pricingMode, summary) {
+    const typeCounts = warningCountByType(orders);
+    const positiveDrivers = [
+      summary.routeEconomicsImpact > 0 && ["Route Economics Impact", formatCurrencyDelta(summary.routeEconomicsImpact), "Scenario revenue compared with Production", "green"],
+      summary.averageProfitPerOrder > 0 && ["Average Profit per Order", formatCurrency(summary.averageProfitPerOrder), "Expected gross profit per order", "green"],
+      summary.scenarioRevenueDelta > 0 && ["Revenue Delta", formatCurrencyDelta(summary.scenarioRevenueDelta), "Scenario revenue compared with Production", "green"],
+      summary.grossProfitDelta > 0 && ["Gross Profit Delta", formatCurrencyDelta(summary.grossProfitDelta), "Scenario gross profit compared with Production", "green"],
+    ].filter(Boolean);
+
+    const riskDrivers = [
+      summary.belowFloorCount > 0 && ["Orders Below Floor", String(summary.belowFloorCount), "Pricing floor review required", "red"],
+      summary.warningsCount > 0 && ["Warnings Count", String(summary.warningsCount), "Data or economics review queue", "amber"],
+      warningCountIncludes(typeCounts, "Missing Broker Fee") > 0 && ["Missing Broker Fee", String(warningCountIncludes(typeCounts, "Missing Broker Fee")), "Broker deduction rate needs validation", "amber"],
+      warningCountIncludes(typeCounts, "Missing Handling Hours") > 0 && ["Missing Handling Hours", String(warningCountIncludes(typeCounts, "Missing Handling Hours")), "Handling labor assumptions need confirmation", "amber"],
+      warningCountIncludes(typeCounts, "Negative Margin") > 0 && ["Negative Margin", String(warningCountIncludes(typeCounts, "Negative Margin")), "Scenario economics require review", "red"],
+      warningCountIncludes(typeCounts, "Low Gross Margin") > 0 && ["Low Gross Margin", String(warningCountIncludes(typeCounts, "Low Gross Margin")), "Margin pressure requires review", "amber"],
+    ].filter(Boolean);
+
+    return { positiveDrivers, riskDrivers };
+  }
+
+  function buildExecutiveActions(orders, pricingMode, summary) {
+    const typeCounts = warningCountByType(orders);
+    const actions = [];
+    if (summary.belowFloorCount > 0) actions.push(["Review below-floor orders before approval", "red"]);
+    if (summary.warningsCount > 0) actions.push(["Review warning queue", "amber"]);
+    if (warningCountIncludes(typeCounts, "Missing Broker Fee") > 0) actions.push(["Validate missing Broker Fee cases", "amber"]);
+    if (warningCountIncludes(typeCounts, "Missing Handling Hours") > 0) actions.push(["Confirm handling hours assumptions", "amber"]);
+    if (summary.scenarioRevenueDelta > 0 && summary.grossMarginDelta >= 0) actions.push(["Continue CEO Preview shadow review", "green"]);
+    if (summary.grossMarginDelta < 0) actions.push(["Review margin pressure before scenario approval", "red"]);
+    if (!actions.length) actions.push(["No immediate review blockers detected", "green"]);
+    return actions.slice(0, 5);
   }
 
   function kpiGroup(title, description, cards, variant = "standard") {
@@ -889,31 +1048,59 @@
   function renderOverview(orders, pricingMode, filters) {
     const summary = aggregateOrders(orders, pricingMode);
     const [, , periodLabel] = dateRangeForPeriod(filters.period);
-    byId("erOverviewText").textContent = `${filters.period} (${periodLabel}) includes ${summary.count} orders. Period Gross Margin is calculated as Period Gross Profit divided by Period Net Revenue after Broker Fee deduction, not by averaging order margins. Group By Route/Broker/Direction switches to the relevant grouped tab; Source/Week/Month are display context only in MVP. Current Group By is ${filters.groupBy}.`;
-    byId("erRouteEconomicsComparison").innerHTML = [
-      ["Production Revenue", summary.productionRevenue],
-      ["Scenario Revenue", summary.activeRevenue],
-      ["Scenario Impact", summary.scenarioRevenueDelta],
-    ].map(([name, value]) => `
-      <div class="rounded-lg bg-slate-50 border border-slate-200 p-4">
-        <p class="text-xs text-slate-500">${escapeHtml(name)}</p>
-        <p class="mt-1 text-lg font-bold text-slate-900">${formatCurrency(value)}</p>
-      </div>
-    `).join("");
+    byId("erOverviewPeriod").textContent = `${filters.period} (${periodLabel})`;
 
-    const warnings = allWarnings(orders).slice(0, 5);
-    byId("erTopWarnings").innerHTML = warnings.length
-      ? warnings.map(({ order, severity, type, impact }) => `
-          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
-            <div class="flex items-start justify-between gap-2">
-              <b class="text-slate-800">${escapeHtml(order.id)}</b>
-              ${badge(severity)}
-            </div>
-            <p class="mt-1 font-semibold text-slate-700">${escapeHtml(type)}</p>
-            <p class="mt-1 text-xs text-slate-500">${escapeHtml(impact)}</p>
-          </div>
-        `).join("")
-      : `<p class="text-sm text-slate-400">No warnings for the selected period.</p>`;
+    byId("erDecisionSummary").innerHTML = [
+      ["Scenario Revenue", formatCurrency(summary.activeRevenue), "blue"],
+      ["Revenue Delta", formatCurrencyDelta(summary.scenarioRevenueDelta), toneForDelta(summary.scenarioRevenueDelta)],
+      ["Gross Profit Delta", formatCurrencyDelta(summary.grossProfitDelta), toneForDelta(summary.grossProfitDelta)],
+      ["Gross Margin Delta", formatPercentagePoints(summary.grossMarginDelta), toneForDelta(summary.grossMarginDelta)],
+      ["Review Load", `${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor`, summary.belowFloorCount ? "red" : summary.warningsCount ? "amber" : "green"],
+    ].map(([name, value, tone]) => overviewMetricCard(name, value, tone)).join("");
+
+    const comparisonRows = [
+      ["Revenue", summary.productionRevenue, summary.activeRevenue, summary.scenarioRevenueDelta, "currency"],
+      ["Net Service Revenue", summary.productionNetRevenue, summary.scenarioNetRevenue, summary.scenarioNetRevenue - summary.productionNetRevenue, "currency"],
+      ["Gross Profit", summary.productionGrossProfit, summary.scenarioGrossProfit, summary.grossProfitDelta, "currency"],
+      ["Gross Margin", summary.productionGrossMargin, summary.scenarioGrossMargin, summary.grossMarginDelta, "percent"],
+    ];
+    byId("erScenarioComparisonRows").innerHTML = comparisonRows.map(([metric, production, scenario, delta, type]) => {
+      const formattedProduction = type === "percent" ? formatPercent(production) : formatCurrency(production);
+      const formattedScenario = type === "percent" ? formatPercent(scenario) : formatCurrency(scenario);
+      const formattedDelta = type === "percent" ? formatPercentagePoints(delta) : formatCurrencyDelta(delta);
+      return `
+        <tr>
+          <td class="px-3 py-2 font-semibold text-slate-800">${escapeHtml(metric)}</td>
+          <td class="px-3 py-2 text-right text-slate-600">${formattedProduction}</td>
+          <td class="px-3 py-2 text-right text-slate-900">${formattedScenario}</td>
+          <td class="px-3 py-2 text-right font-semibold ${toneTextClass(toneForDelta(delta))}">${formattedDelta}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const { positiveDrivers, riskDrivers } = mainBusinessDrivers(orders, pricingMode, summary);
+    byId("erPositiveDrivers").innerHTML = positiveDrivers.length
+      ? positiveDrivers.map(([title, value, reason, tone]) => overviewListItem(title, value, reason, tone)).join("")
+      : emptyOverviewState("No positive drivers for selected period.");
+    byId("erRiskDrivers").innerHTML = riskDrivers.length
+      ? riskDrivers.map(([title, value, reason, tone]) => overviewListItem(title, value, reason, tone)).join("")
+      : emptyOverviewState("No major risk drivers for selected period.");
+
+    const opportunities = topOpportunities(orders, pricingMode);
+    byId("erTopOpportunities").innerHTML = opportunities.length
+      ? opportunities.map((item, index) => overviewListItem(item.title, item.value, item.reason, "green", index + 1)).join("")
+      : emptyOverviewState("No opportunities for selected period.");
+
+    const risks = topRisks(orders);
+    byId("erTopRisks").innerHTML = risks.length
+      ? risks.map((item, index) => overviewListItem(item.title, item.value, item.reason, item.tone, index + 1)).join("")
+      : emptyOverviewState("No major risks for selected period.");
+
+    byId("erRecommendedActions").innerHTML = buildExecutiveActions(orders, pricingMode, summary).map(([action, tone]) => `
+      <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${tone === "red" ? "border-red-200 bg-red-50 text-red-700" : tone === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-green-200 bg-green-50 text-green-700"}">
+        ${escapeHtml(action)}
+      </span>
+    `).join("");
   }
 
   function renderOrders(orders, pricingMode) {
