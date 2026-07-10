@@ -152,6 +152,114 @@
 
         <section id="erKpiCards" class="mb-4 space-y-3"></section>
 
+        <details class="mb-4 rounded-xl border border-slate-200 bg-white">
+          <summary class="cursor-pointer px-5 py-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+            Notes / Термины и методология расчета
+          </summary>
+          <div class="border-t border-slate-200 px-5 py-4 text-sm text-slate-600">
+            <div class="grid gap-4 xl:grid-cols-2">
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">1. Production и CEO Preview</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Production Revenue.</span> Выручка по текущей production-логике расчета. Это действующая расчетная база, которая не меняется от CEO Preview.</p>
+                <p class="mt-1"><code>Production Revenue = sum(Production Price)</code></p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">CEO Preview Revenue.</span> Альтернативная выручка по preview-модели Route Economics. Используется только для анализа и CEO demo. Не заменяет production price.</p>
+                <p class="mt-1"><code>CEO Preview Revenue = sum(CEO Preview Price)</code></p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Revenue Delta vs Production.</span> Разница между CEO Preview Revenue и Production Revenue.</p>
+                <p class="mt-1"><code>Revenue Delta = CEO Preview Revenue - Production Revenue</code></p>
+                <p class="mt-2">Если значение положительное, CEO Preview выше production. Если отрицательное, CEO Preview ниже production.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">2. Broker Fee и Net Revenue</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Broker Fee.</span> Комиссия / удержание брокера. Не является operational cost и не считается отдельным этапом маржи.</p>
+                <p class="mt-1"><code>Broker Fee = Active Price × Broker Fee Rate</code></p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Net Service Revenue.</span> Выручка после вычета Broker Fee. Именно от этой базы считается Gross Margin.</p>
+                <p class="mt-1"><code>Net Service Revenue = Customer Price - Broker Fee</code></p>
+                <p class="mt-2">Gross Margin считается после вычета Broker Fee, а не от полной customer price.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">3. Operational Cost</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Operational Cost.</span> Сумма ожидаемых операционных затрат по заявке или периоду.</p>
+                <p class="mt-2">Включает Pickup Cost, Interstate Cost, Delivery Cost и selected order-level costs/reserves, если они включены в текущий financial output.</p>
+                <p class="mt-1"><code>Operational Cost = Pickup Cost + Interstate Cost + Delivery Cost + applicable order-level operational components</code></p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">4. Gross Profit, Gross Margin и Markup</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Gross Profit.</span> Ожидаемая валовая прибыль после вычета operational cost из net service revenue.</p>
+                <p class="mt-1"><code>Gross Profit = Net Service Revenue - Operational Cost</code></p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Gross Margin.</span> Доля валовой прибыли от net service revenue.</p>
+                <p class="mt-1"><code>Gross Margin = Gross Profit / Net Service Revenue</code></p>
+                <p class="mt-2"><code>Period Gross Margin = Period Gross Profit / Period Net Service Revenue</code></p>
+                <p class="mt-2">Для периода Gross Margin считается через суммы периода. Не считать как среднее арифметическое марж по отдельным заявкам.</p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Average Markup.</span> Показывает отношение gross profit к operational cost.</p>
+                <p class="mt-1"><code>Markup = Gross Profit / Operational Cost</code></p>
+                <p class="mt-2">Gross Margin считается от revenue. Markup считается от cost.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">5. Delta и Route Economics Impact</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Gross Profit Delta.</span> Разница валовой прибыли между CEO Preview и Production.</p>
+                <p class="mt-1"><code>Gross Profit Delta = CEO Preview Gross Profit - Production Gross Profit</code></p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Gross Margin Delta.</span> Разница gross margin между CEO Preview и Production, показывается в percentage points.</p>
+                <p class="mt-1"><code>Gross Margin Delta = CEO Preview Gross Margin - Production Gross Margin</code></p>
+                <p class="mt-2">Формат отображения: pp, например +5.0 pp.</p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Route Economics Impact.</span> Финансовый эффект Route Economics preview относительно production revenue.</p>
+                <p class="mt-1"><code>Route Economics Impact = CEO Preview Revenue - Production Revenue</code></p>
+                <p class="mt-2">На текущем этапе Route Economics работает в SHADOW / CEO Preview mode и не меняет production pricing.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">6. Order-level компоненты</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Protection Plan / Insurance.</span> Order-level component, который отображается в финансовой отчетности.</p>
+                <p class="mt-1">Статус: отдельная логика маржи не production-approved.</p>
+                <p class="mt-1">Не показывать как утвержденную отдельную production-маржу, если отдельная логика markup/margin не утверждена.</p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Damage Surcharge / Reserve.</span> Order-level reserve / surcharge для учета риска повреждений или связанных расходов.</p>
+                <p class="mt-1">Статус: отдельная логика маржи не production-approved.</p>
+                <p class="mt-1">Показывается в reporting / review, но не должен трактоваться как утвержденная отдельная production margin logic.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4 xl:col-span-2">
+                <h3 class="font-bold text-slate-800">7. Risk & Quality</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Orders Below Floor.</span> Количество заявок, где production или selected pricing value ниже financial floor / минимально допустимой экономической границы.</p>
+                <p class="mt-2">Назначение: показывает заявки, которые требуют пересмотра цены, ручной проверки или approval перед отправкой.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">8. Warnings Count и Review Load</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Warnings Count.</span> Количество предупреждений по данным, расчетам или финансовой логике.</p>
+                <p class="mt-3"><span class="font-semibold text-slate-700">Review Load.</span> Сводный показатель нагрузки на проверку.</p>
+                <p class="mt-1"><code>Review Load = Warnings Count / Orders Below Floor</code></p>
+                <p class="mt-1">Формат отображения: 14 warnings / 4 below floor.</p>
+                <p class="mt-2">Чем выше Review Load, тем больше заявок требуют ручной проверки.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">9. Handling Hours</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Pickup Handling Hours / Delivery Handling Hours.</span> Оценка времени обработки груза на pickup/delivery.</p>
+                <p class="mt-2">Driving time is not included. Это не полные трудозатраты маршрута.</p>
+                <p class="mt-2">Эти часы можно использовать для оценки handling labor, но не для полного расчета route labor.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">10. Pricing Mode</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Production.</span> Действующая production-логика расчета.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v1 Shadow.</span> Preview-расчет Route Economics v1. Не меняет production price.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Route Economics v2 Shadow.</span> Preview-расчет Route Economics v2. Не меняет production price.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">CEO Preview.</span> Режим демонстрации альтернативной экономики. Production pricing остается неизменным.</p>
+              </section>
+
+              <section class="rounded-lg bg-slate-50 p-4">
+                <h3 class="font-bold text-slate-800">11. Data Source</h3>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Local snapshots.</span> Локально сохраненные estimate snapshots.</p>
+                <p class="mt-2"><span class="font-semibold text-slate-700">Demo dataset.</span> Тестовый demo-набор данных для демонстрации интерфейса и аналитики.</p>
+                <p class="mt-2">Demo dataset не является production-данными.</p>
+              </section>
+            </div>
+          </div>
+        </details>
+
         <section class="bg-white rounded-xl border border-slate-200 px-3 py-3 mb-0">
           <div id="erTabs" class="flex gap-2 overflow-x-auto text-sm font-semibold">
             <button data-tab="overview" class="er-tab px-3 py-2 rounded-lg bg-slate-800 text-white" type="button">Overview</button>
