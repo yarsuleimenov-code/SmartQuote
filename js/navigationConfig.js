@@ -77,14 +77,13 @@
         permissions: permissions(),
         items: [
           {
-            ...planned("actual-trip-data", "Actual Trip Data", "logistics", 10),
-            productMaturity: "prototype",
+            ...page("actual-trip-data", "Actual Trip Data", "actual-trip.html", "beta", "prototype", "logistics", 10),
             source: {
               type: "frozen-concept",
               branch: "logistics-operations-extraction",
               commit: "a1741fada8629f39791892747bb392f2ebfd12fa",
               route: "actual-trip.html",
-              note: "Actual Trip Data is a frozen Logistics concept. It becomes a Beta navigation route only after a separate approved integration task.",
+              note: "Actual Trip Data is integrated as an internal Beta route from the approved frozen Logistics concept and remains product maturity prototype.",
             },
           },
         ],

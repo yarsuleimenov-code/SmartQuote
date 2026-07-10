@@ -61,11 +61,18 @@ assert.strictEqual(estimateDocument.owner, "broker-calculator");
 const logistics = byModule.logistics;
 assert.deepStrictEqual(Array.from(logistics.items, (item) => item.label), ["Actual Trip Data"]);
 const actualTrip = logistics.items[0];
-assert.strictEqual(actualTrip.navigationStatus, "planned");
-assert.strictEqual(actualTrip.target, null);
+assert.strictEqual(actualTrip.navigationStatus, "beta");
 assert.strictEqual(actualTrip.productMaturity, "prototype");
+assert.strictEqual(actualTrip.target.type, "internal");
+assert.strictEqual(actualTrip.target.href, "actual-trip.html");
 assert.strictEqual(actualTrip.source.branch, "logistics-operations-extraction");
 assert.strictEqual(actualTrip.source.commit, "a1741fada8629f39791892747bb392f2ebfd12fa");
+assert(fs.existsSync(path.join(root, "actual-trip.html")), "Actual Trip Data HTML route must exist in main.");
+assert(fs.existsSync(path.join(root, "js/actualTrip.js")), "Actual Trip Data runtime must exist in main.");
+const actualTripMarkup = runtime.renderItem(actualTrip, true);
+assert(actualTripMarkup.includes("<a"), "Actual Trip Data must render as a link.");
+assert(actualTripMarkup.includes("Beta"), "Actual Trip Data must render a Beta badge.");
+assert(actualTripMarkup.includes('aria-current="page"'), "Actual Trip Data must render active semantics.");
 for (const forbidden of ["Interstate Trips", "Route Schedule", "In-Transit Control", "Exceptions"]) {
   assert(!logistics.items.some((item) => item.label === forbidden), `Logistics must not include ${forbidden}.`);
 }
@@ -91,10 +98,20 @@ const activeEstimate = runtime.findActiveEntry(adminModules, "/estimate-document
 assert.strictEqual(activeEstimate.item.id, "estimate-document", "Query parameters must not break active route detection.");
 assert.strictEqual(runtime.resolveInitialExpanded(adminModules, activeEstimate, "engine"), "broker-calculator", "Active module must override saved state.");
 assert.strictEqual(runtime.resolveInitialExpanded(adminModules, { module: null }, "engine"), "engine", "Valid saved module must be restored.");
+const activeActualTrip = runtime.findActiveEntry(adminModules, "/actual-trip.html?tripId=TRIP-1#allocation");
+assert.strictEqual(activeActualTrip.item.id, "actual-trip-data", "Actual Trip query/hash must resolve to the Logistics route.");
+assert.strictEqual(runtime.resolveInitialExpanded(adminModules, activeActualTrip, "engine"), "logistics", "Active Actual Trip route must expand Logistics.");
+
+const internalSectionLabels = ["Overview", "Route Timeline", "Orders / Manifest", "Trip Legs", "Texas Warehouse Event", "Order-Level Revenue", "Allocation Preview", "Reconciliation", "Validation Issues"];
+for (const label of internalSectionLabels) {
+  assert(!items.some((item) => item.label === label), `${label} must remain internal screen navigation.`);
+}
 
 const basicModules = runtime.visibleModules(registry, "basic");
 assert.deepStrictEqual(Array.from(basicModules, (module) => module.id), ["broker-calculator"], "Basic visibility must not expand access.");
 assert.strictEqual(adminModules.length, 9, "Admin must see all nine modules.");
+const estimatesHtml = fs.readFileSync(path.join(root, "estimates.html"), "utf8");
+assert(!estimatesHtml.includes("actual-trip.html") && !estimatesHtml.includes("Actual Trip Data Prototype"), "Historical Estimates entry point must not be restored.");
 
 for (const route of routes) {
   assert(fs.existsSync(path.join(root, route)), `Existing route file is missing: ${route}`);

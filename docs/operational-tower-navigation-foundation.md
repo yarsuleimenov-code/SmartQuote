@@ -18,7 +18,7 @@ Implemented:
 - responsive off-canvas drawer;
 - automated navigation smoke coverage.
 
-Not changed: page contents, URLs, pricing, contracts, data sources, business workflows, authentication endpoints, or frozen Logistics files.
+Not changed: existing page contents and URLs, pricing, contracts, data sources, business workflows, or authentication endpoints. A later approved integration selectively restored the frozen `actual-trip.html` and `js/actualTrip.js` files without changing their baseline content.
 
 ## 2. Implemented Architecture
 
@@ -79,7 +79,7 @@ Dispatching
   Dispatch Alerts [Planned]
 
 Logistics
-  Actual Trip Data [Planned, frozen concept]
+  Actual Trip Data [Beta, prototype]
 
 Warehouse
   Loading Control [Planned]
@@ -197,7 +197,7 @@ The active module is opened automatically. A valid stored module is restored whe
 
 ## 12. Logistics Frozen Concept Handling
 
-`Actual Trip Data` is a Planned, non-link item with product maturity `prototype`. Its registry source records:
+`Actual Trip Data` is an internal Beta link with product maturity `prototype` and route `actual-trip.html`. Its registry source records:
 
 ```text
 branch: logistics-operations-extraction
@@ -205,7 +205,9 @@ commit: a1741fada8629f39791892747bb392f2ebfd12fa
 route: actual-trip.html
 ```
 
-The frozen files were not copied or modified. The item becomes a Beta route only after a separate approved integration task.
+The approved integration selectively restored `actual-trip.html` and `js/actualTrip.js` from the frozen commit. Their baseline content remains unchanged. The route uses the shared Operational Tower sidebar; internal screen sections remain in-page navigation and are not module items.
+
+Limitations remain: all Trip data is mock, persistence and real integrations are absent, Trip lifecycle and ownership are not approved, and financial-section role permissions are not finalized.
 
 ## 13. Estimate Document Mapping
 
@@ -241,4 +243,4 @@ The full existing smoke suite remains the pricing/workflow regression gate.
 
 ## 16. Next Implementation Phase
 
-Phase 2 should perform approved existing-page mapping and browser/cross-viewport sign-off only. It must not integrate Actual Trip Data, introduce RBAC, or create Planned pages. Logistics integration, business role matrix, Help destination, and Invoice ownership remain separate decisions.
+Phase 2 should complete browser/cross-viewport release sign-off for the integrated Actual Trip Data route and the remaining Navigation Foundation surfaces. It must not expand the prototype business logic, introduce RBAC, or create Planned pages. Real Logistics persistence/integrations, the business role matrix, Help destination, and Invoice ownership remain separate decisions.

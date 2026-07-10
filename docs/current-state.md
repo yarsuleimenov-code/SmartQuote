@@ -57,6 +57,7 @@ Actual Trip Input Form, form-to-record mapping, and actual record persistence ar
 | Draft Review | IMPLEMENTED | Live draft Cost Breakdown. |
 | Estimate Snapshot Review | IMPLEMENTED | Frozen snapshot Cost Breakdown. |
 | Operational Tower Navigation Foundation | IMPLEMENTED | Configuration-driven nine-module sidebar with legacy admin/basic compatibility; business pages and URLs unchanged. |
+| Actual Trip Data Navigation Integration | BETA / PROTOTYPE | Frozen screen restored unchanged as internal `actual-trip.html`; Logistics remains admin-only and real data/persistence/integrations are absent. |
 
 ## 4. Active Pricing Mode
 
@@ -300,19 +301,19 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 - payroll use;
 - BI/reporting dashboards.
 - Operational Tower role/permission matrix and server-side route authorization;
-- frozen Actual Trip Data integration;
+- Actual Trip Data persistence, real integrations, approved Trip lifecycle/ownership, and final financial-section role matrix;
 - Planned Operational Tower business pages.
 
 ## 16. Logistics Operations Boundary
 
-Actual Trip Data / Logistics Operations is planned as a separate project and repository.
+Actual Trip Data is integrated into Operational Tower navigation as an internal Beta route while remaining a frozen prototype.
 
-SmartQuote `main` does not include:
+SmartQuote `main` includes only the selectively restored baseline files:
 
 - `actual-trip.html`;
 - `js/actualTrip.js`;
-- `docs/logistics-project-bootstrap/**`;
-- Actual Trip Data Prototype entry point in `estimates.html`.
+
+The screen uses mock data and has no persistence, real integrations, approved Trip lifecycle, or approved Trip ownership. Its internal sections remain one screen. `docs/logistics-project-bootstrap/**` and the historical Actual Trip Data entry point in `estimates.html` were not restored.
 
 ## 17. Current Repository Checkpoint
 

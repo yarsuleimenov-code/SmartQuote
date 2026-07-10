@@ -131,7 +131,7 @@ Route notes:
 
 ### Location and status
 
-The frozen concept is preserved in the local Git branch `logistics-operations-extraction` (`a1741fada8629f39791892747bb392f2ebfd12fa`). It was created by commits `04f547b` and `fb048dd`, with the bootstrap context added by `c863bd4`. It is intentionally absent from `main`: `docs/current-state.md` defines Logistics Operations as a separate project boundary, and `tools/smoke_test_economics_review.js` prevents the removed prototype paths from leaking back into the SmartQuote main experience.
+The frozen concept is preserved in the local Git branch `logistics-operations-extraction` (`a1741fada8629f39791892747bb392f2ebfd12fa`). It was created by commits `04f547b` and `fb048dd`, with the bootstrap context added by `c863bd4`. A later approved integration selectively restored only `actual-trip.html` and `js/actualTrip.js` into `main` as an internal Beta route; the frozen source metadata remains authoritative and the bootstrap pack was not restored.
 
 Current maturity: high-fidelity static wireframe / frozen UX and functional baseline. It has mock data and working order filters, but no persistence, integration, allocation engine, actual-record generation, or production workflow.
 
@@ -139,8 +139,8 @@ Current maturity: high-fidelity static wireframe / frozen UX and functional base
 
 | Path in `logistics-operations-extraction` | Purpose | Status |
 | --- | --- | --- |
-| `actual-trip.html` | Single long-form Actual Trip Data screen and section layout | Frozen prototype |
-| `js/actualTrip.js` | Mock Trip, manifest, legs, Texas event, revenue, allocation, reconciliation and issues; render/filter behavior | Frozen mock runtime |
+| `actual-trip.html` | Single long-form Actual Trip Data screen and section layout | Integrated internal Beta route; prototype maturity |
+| `js/actualTrip.js` | Mock Trip, manifest, legs, Texas event, revenue, allocation, reconciliation and issues; render/filter behavior | Frozen baseline restored unchanged; mock runtime |
 | `estimates.html` | Temporary `Actual Trip Data Prototype` entry point from Estimates | Historical integration evidence; do not restore automatically |
 | `docs/logistics-project-bootstrap/README.md` | Portable Logistics Operations baseline and source-of-truth rules | Frozen context |
 | `docs/logistics-project-bootstrap/01-current-context.md` | SmartQuote, Actual Financial, Warehouse and Schedule context | Frozen context |
@@ -199,8 +199,8 @@ Current runtime source is only hard-coded mock data inside `js/actualTrip.js`. T
 - Own sidebar/header: the screen has its own page header but uses the shared SmartQuote sidebar; it has no Logistics-specific navigation component.
 - Design tokens: compatible with current SmartQuote Tailwind/slate/teal language; no separate token package or CSS file.
 - Routing: one static route, `actual-trip.html`, with internal section anchors. There is no router or tab route model.
-- Operational Tower integration: expose one Logistics module item, `Actual Trip Data` (or `Trip Operations` only after naming approval), targeting the existing screen when it is mounted in the common shell. Preserve its internal sections as in-page views; do not create sidebar routes per section.
-- Repository boundary: because the baseline is outside `main` by explicit architectural decision, Phase 1 registry should represent a future app/deep-link target without copying or restoring the frozen files. The final internal-route versus separate-app choice remains open.
+- Operational Tower integration: one Logistics module item, `Actual Trip Data`, targets the internal `actual-trip.html` route with Beta navigation status and prototype product maturity. Its internal sections remain in-page views; no sidebar routes are created per section.
+- Repository boundary: only the approved frozen HTML/JS files are restored in `main`; the bootstrap pack and historical Estimates entry point remain outside the integration.
 - Shell adaptation: replace only the outer shared shell/sidebar at integration time; keep screen structure and mock behavior frozen until a separate Logistics implementation task is approved.
 
 ### Conflicts and options
@@ -208,7 +208,7 @@ Current runtime source is only hard-coded mock data inside `js/actualTrip.js`. T
 | Conflict | Impact | Integration options requiring approval |
 | --- | --- | --- |
 | Audit previously invented four Planned Logistics pages | Duplicates concepts already present as sections in Actual Trip Data | Replace them with one baseline entry; later split only after approved production IA |
-| Frozen screen lives outside `main` and separate repository is proposed | A direct internal link from current main would be broken | A: mount frozen route in Operational Tower shell; B: deep-link to separate Logistics app; C: embedded view only after security review |
+| Frozen screen originally lived outside `main` | A direct internal link was previously unavailable | Resolved for navigation: selectively restored as internal Beta route; future real Logistics architecture remains separate |
 | Frozen screen links back to Estimates and Cost Breakdown | Cross-product coupling can blur ownership | Preserve deep links with explicit product context, or replace with contract-aware contextual links during integration |
 | It uses shared `sidebar.js`, while Operational Tower proposes a registry renderer | Two navigation owners would conflict | Operational Tower shell owns global navigation; frozen screen supplies only content/section navigation |
 | Revenue/financial content is visible in operations screen | May exceed Dispatcher/Logistician access | Define visibility/edit permissions before production integration |
@@ -242,7 +242,7 @@ The baseline itself is not modified by this audit.
 | Item | Quote/snapshot plus static/generated item catalog | Quote screens, documents, orders/eBOL, References | Shared Item/Cargo model with catalog reference | Catalog item and shipment item can be conflated |
 | Customer | Embedded in draft/snapshot | Quote, document, downstream prototypes | CRM/customer service | Repeated customer copies; no master identity |
 | Contact | Embedded in quote customer/access data | Quote, document, eBOL | Customer/contact service | No normalized contact identity |
-| Trip | Not implemented in this repository | None | Future Logistics service | Ownership and lifecycle unresolved |
+| Trip | Mock data in integrated Actual Trip Data prototype | Actual Trip Data | Future Logistics service | No persistence; ownership and lifecycle unresolved |
 | Route | Draft inputs, zone map, static route economics defaults | Quote, Breakdown, Economics, References | Route/Trip service plus pricing route reference | Operational route and pricing route are mixed concepts |
 | Stop | Not implemented | None | Logistics/Dispatch service | Cannot support schedule/timeline yet |
 | Vehicle | Static defaults merged with localStorage edits | Calculation, References, Breakdown | Fleet/reference service | Browser-specific overrides can change results |
@@ -382,7 +382,7 @@ Dispatching
   Dispatch Alerts [P]
 
 Logistics
-  Actual Trip Data [P — frozen concept in logistics-operations-extraction]
+  Actual Trip Data [B — internal route, frozen prototype baseline]
 
 Warehouse
   Loading Control [P]
@@ -447,7 +447,7 @@ Hidden pending ownership: Invoices.
 
 Names were shortened where possible. Logistics intentionally has one item because the frozen baseline is one trip-centric screen with internal sections. Route Timeline, Manifest, Trip Legs, Warehouse Event, Allocation and Issues are not duplicated as sidebar pages. Separate `Vehicles` is omitted because it is currently a References subview, not an independent route. Warehouse/Analytics report menu items are reduced to cross-domain Analytics rather than duplicated per module.
 
-`Actual Trip Data` has `navigationStatus: planned` and `productMaturity: prototype`. It remains a non-link until a separate approved Logistics integration task provides a current application route.
+`Actual Trip Data` has `navigationStatus: beta`, `productMaturity: prototype`, integration type `internal`, and route `actual-trip.html`. Frozen source metadata remains `a1741fada8629f39791892747bb392f2ebfd12fa`.
 
 ## 13. Existing-to-New Mapping
 
@@ -472,7 +472,7 @@ Names were shortened where possible. Logistics intentionally has one item becaus
 | Automation | no route | FUTURE | Planned | Rules/automation | Engine | Automation Rules | Move / Rename | Avoid generic top-level feature |
 | Lifecycle | `lifecycle.html` | REFERENCE | Prototype | Architecture reference | Knowledge Base | System Lifecycle | Move / Rename | Preserve URL |
 | Admin Access | `admin-login.html` | Utility/outside | Beta | Admin entry | Administration | Admin Access | Keep | Utility route, not primary business page |
-| Actual Trip Data | `actual-trip.html` in `logistics-operations-extraction` | Historical Estimates prototype link | Prototype / frozen baseline | Trip-centric interstate execution and actuals | Logistics | Actual Trip Data | Keep / integrate | One primary screen; do not restore into `main` or split sections without approval |
+| Actual Trip Data | `actual-trip.html` | Logistics | Beta navigation / Prototype maturity | Trip-centric interstate execution and actuals | Logistics | Actual Trip Data | Keep | Internal route restored from frozen baseline; one screen; no Estimates link or sidebar section duplication |
 
 ## 14. Page Status Model
 
@@ -608,7 +608,7 @@ Add approved role/permission data and UI filtering only after the matrix exists.
 
 ### Phase 4 — External applications
 
-First decide whether the frozen Logistics baseline becomes an internal Operational Tower route or a deep-linked separate Logistics Operations app. Then, for Schedule, Loading Control, Order Tracking, BI, Knowledge Base, Telegram, and Google Sheets tools, choose per-app target type and SSO/data contract. Prefer deep links/API integration; use iframe only after security and UX review.
+Actual Trip Data now uses an internal Operational Tower route. For future real Logistics services and for Schedule, Loading Control, Order Tracking, BI, Knowledge Base, Telegram, and Google Sheets tools, choose per-app target type and SSO/data contract. Prefer deep links/API integration; use iframe only after security and UX review.
 
 ### Phase 5 — Unified data layer
 
@@ -620,16 +620,14 @@ Define canonical entities and services, migrate browser-local operational record
 2. Does invoice/payment work belong in a new Billing module, CEO/Finance, an external accounting app, or remain contextual from Order?
 3. Which current prototype routes (`orders.html`, `ebol.html`, `economics.html`, `lifecycle.html`) should be visible as Beta versus hidden until shared storage exists?
 4. Which roles may view full Internal Cost Breakdown, and which fields belong in Broker Cost Summary?
-5. Should the frozen Logistics route be mounted as an internal Operational Tower page or remain a deep-linked separate application?
-6. Is the approved sidebar label `Actual Trip Data` or `Trip Operations`? The baseline name remains unchanged until approved.
-7. Is `Administration` visible only to Admin, or do Business Analyst/CFO receive limited subpages?
-8. Which roles may view/edit Engine pages? No role matrix is assumed by this audit.
-9. Are Knowledge Base materials hosted internally, externally, or in a connected document platform?
-10. Which system becomes authoritative for Customer/Contact and Invoice/Payment?
-11. Is desktop/laptop the only acceptance viewport for Phase 1, and what minimum supported width/height should be tested?
-12. May Dispatchers/Logisticians view order revenue and allocation, and who may edit or approve actual costs?
-13. Which system creates `TripID`, assigns truck/driver, and owns the weekly Schedule?
-14. Does Texas transfer preserve Trip ID or create parent/child Trips, and can orders/pieces span multiple Trips?
+5. Is `Administration` visible only to Admin, or do Business Analyst/CFO receive limited subpages?
+6. Which roles may view/edit Engine pages? No role matrix is assumed by this audit.
+7. Are Knowledge Base materials hosted internally, externally, or in a connected document platform?
+8. Which system becomes authoritative for Customer/Contact and Invoice/Payment?
+9. Is desktop/laptop the only acceptance viewport for Phase 1, and what minimum supported width/height should be tested?
+10. May Dispatchers/Logisticians view order revenue and allocation, and who may edit or approve actual costs?
+11. Which system creates `TripID`, assigns truck/driver, and owns the weekly Schedule?
+12. Does Texas transfer preserve Trip ID or create parent/child Trips, and can orders/pieces span multiple Trips?
 
 ## 22. Implementation Estimate
 
@@ -653,10 +651,10 @@ Execute **Phase 2: Browser QA and Navigation Release Sign-off**:
 - verify desktop, laptop, drawer breakpoint, and low-height behavior;
 - verify active route, accordion persistence, Planned non-links, Beta badges, fixed utility footer, keyboard focus, Escape, backdrop, and link-close behavior;
 - verify `Estimate Document` menu and estimate-context navigation with query parameters;
-- confirm `Actual Trip Data` remains Planned and non-interactive;
+- verify `Actual Trip Data` Beta link, active state, automatic Logistics expansion, anchors, and prototype limitations;
 - record screenshots, console status, defects, fixes, and final release decision;
 - rerun navigation and full smoke suites after any approved navigation-only fix.
 
-Do not integrate, copy, rename, or modify the frozen Logistics concept during release sign-off. Do not introduce RBAC, Planned pages, business actions, data changes, or pricing changes.
+Do not expand or modify the integrated frozen Logistics business logic during release sign-off. Do not introduce RBAC, Planned pages, business actions, data changes, or pricing changes.
 
 Acceptance target: Navigation Foundation receives documented browser release sign-off across required routes, roles, states, and responsive viewports with all smoke tests unchanged.
