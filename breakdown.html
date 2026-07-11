@@ -13,10 +13,10 @@
   <style>
     .cb4-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; padding:16px; }
     #cb4Tabs { position:sticky; top:calc(5rem + var(--cb4-summary-height, 0px)); z-index:19; scrollbar-width:thin; }
-    .cb4-tab { flex:0 0 auto; border:1px solid #cbd5e1; border-radius:7px; background:#fff; color:#475569; transition:background-color .15s,border-color .15s,color .15s; }
-    .cb4-tab:hover { border-color:#5eead4; background:#f8fafc; color:#0f766e; }
-    .cb4-tab:focus-visible { outline:3px solid rgba(20,184,166,.28); outline-offset:2px; }
-    .cb4-tab[aria-selected="true"] { color:#0f766e; border-color:#14b8a6; background:#ccfbf1; font-weight:700; box-shadow:0 0 0 1px rgba(20,184,166,.14); }
+    .cb4-tab { flex:0 0 auto; border:0; border-bottom:2px solid transparent; background:transparent; color:#64748b; transition:background-color .15s,border-color .15s,color .15s; }
+    .cb4-tab:hover { background:#f8fafc; color:#0f766e; }
+    .cb4-tab:focus-visible { outline:3px solid rgba(20,184,166,.24); outline-offset:-2px; }
+    .cb4-tab[aria-selected="true"] { color:#0f766e; border-bottom-color:#14b8a6; background:#f0fdfa; font-weight:700; }
     .cb4-panel[hidden] { display:none; }
     #bdFinancialView { gap:12px; }
     #bdFinancialView > section, .cb4-panel > section { margin:0; border-radius:8px; padding:16px; }
@@ -97,7 +97,7 @@
             <div id="bdDecisionStrip" class="mt-3 grid gap-2 md:grid-cols-3"></div>
           </section>
 
-          <nav id="cb4Tabs" class="flex gap-2 overflow-x-auto rounded-lg border border-slate-200 bg-white p-2 shadow-sm" role="tablist" aria-label="Cost Breakdown sections">
+          <nav id="cb4Tabs" class="flex overflow-x-auto border-b border-slate-200 bg-white px-1" role="tablist" aria-label="Cost Breakdown sections">
             <button id="cb4TabOverview" class="cb4-tab px-4 py-2 text-sm font-semibold" role="tab" aria-selected="true" aria-controls="cb4Overview" tabindex="0" data-cb4-tab="overview">Overview</button>
             <button id="cb4TabCost" class="cb4-tab px-4 py-2 text-sm font-semibold" role="tab" aria-selected="false" aria-controls="cb4Cost" tabindex="-1" data-cb4-tab="cost">Cost Structure</button>
             <button id="cb4TabRoute" class="cb4-tab px-4 py-2 text-sm font-semibold" role="tab" aria-selected="false" aria-controls="cb4Route" tabindex="-1" data-cb4-tab="route">Route Economics</button>
@@ -404,46 +404,27 @@
 
         <details id="bdCostBreakdownNotes" class="rounded-lg border border-slate-200 bg-white text-sm text-slate-600">
           <summary class="cursor-pointer px-4 py-3 font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">Cost Breakdown Notes</summary>
-          <div class="grid gap-5 border-t border-slate-200 p-4 lg:grid-cols-2">
+          <div class="space-y-5 border-t border-slate-200 p-4">
+            <section><h3 class="font-bold text-slate-900">Purpose</h3><p class="mt-1">Cost Breakdown v4 is an internal CEO/CFO decision screen. It explains the current quote economics without recalculating customer pricing.</p></section>
+            <section><h3 class="font-bold text-slate-900">Core Methodology</h3><p class="mt-1">Financial Output Contract v3 supplies every value. Price Storyline reconciles cost, charges, adjustments, markup, broker fee, rounding, and Final Price. Route Economics remains shadow-only, Stage Economics remains provisional, and Actual vs Quoted is available only when actual data exists.</p></section>
             <section>
-              <h3 class="font-bold text-slate-900">Purpose</h3>
-              <p class="mt-2">Cost Breakdown v4 supports internal CEO/CFO review. It presents existing financial outputs and does not recalculate pricing.</p>
+              <h3 class="font-bold text-slate-900">Key Financial Terms</h3>
+              <div class="mt-2 overflow-x-auto rounded-lg border border-slate-200"><table class="w-full min-w-[760px] text-left text-xs"><thead class="bg-slate-50 text-slate-500"><tr><th class="px-3 py-2">Term</th><th class="px-3 py-2">Meaning</th><th class="px-3 py-2">Business use</th></tr></thead><tbody class="divide-y divide-slate-100">
+                <tr><td class="px-3 py-2 font-semibold">Operational Cost</td><td class="px-3 py-2">Direct execution cost.</td><td class="px-3 py-2">Baseline for pricing and profit.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Hard Cost Floor</td><td class="px-3 py-2">Minimum direct-cost recovery.</td><td class="px-3 py-2">Flags quotes below hard cost.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Fully Allocated Cost Floor</td><td class="px-3 py-2">Cost including allocated overhead.</td><td class="px-3 py-2">Tests full economic coverage.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Net Revenue</td><td class="px-3 py-2">Revenue after broker fee.</td><td class="px-3 py-2">Funds cost and profit.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Markup</td><td class="px-3 py-2">Amount added over cost.</td><td class="px-3 py-2">Builds the sell price.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Gross Profit / Margin</td><td class="px-3 py-2">Profit amount / share of revenue.</td><td class="px-3 py-2">Compares order profitability.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Contribution Margin</td><td class="px-3 py-2">Contribution after included variable costs.</td><td class="px-3 py-2">Supports incremental decisions.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Broker Fee</td><td class="px-3 py-2">Broker compensation in customer price.</td><td class="px-3 py-2">Separates broker economics.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Route Economics</td><td class="px-3 py-2">Shadow route-pair comparison.</td><td class="px-3 py-2">Tests future route decisions.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Financial Floor</td><td class="px-3 py-2">Position against cost thresholds.</td><td class="px-3 py-2">Drives review or escalation.</td></tr>
+                <tr><td class="px-3 py-2 font-semibold">Actual vs Quoted</td><td class="px-3 py-2">Actual-to-quote variance.</td><td class="px-3 py-2">Explains execution performance.</td></tr>
+              </tbody></table></div>
             </section>
-            <section>
-              <h3 class="font-bold text-slate-900">Methodology</h3>
-              <ul class="mt-2 list-disc space-y-1 pl-5">
-                <li>Source: Financial Output Contract v3.</li>
-                <li>Cost is spend; revenue is earned value; markup is added over cost; gross profit is revenue less cost; margin expresses profit as a share of revenue.</li>
-                <li>Price Storyline reconciles operational cost, charges, adjustments, markup, broker fee, rounding, and Final Price.</li>
-                <li>Route Economics is a shadow comparison; Stage Economics remains provisional.</li>
-                <li>Actual vs Quoted appears only when actual financial data exists.</li>
-              </ul>
-            </section>
-            <section class="lg:col-span-2">
-              <h3 class="font-bold text-slate-900">Glossary</h3>
-              <dl class="mt-2 grid gap-x-5 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
-                <div><dt class="font-semibold text-slate-800">Operational Cost</dt><dd>Direct cost required to execute the move.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Hard Cost Floor</dt><dd>Minimum direct-cost recovery threshold.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Fully Allocated Cost Floor</dt><dd>Cost floor including allocated overhead.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Net Revenue</dt><dd>Revenue remaining after broker fee.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Markup</dt><dd>Amount or rate added over cost.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Gross Profit</dt><dd>Net revenue minus operational cost.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Gross Margin</dt><dd>Gross profit as a percentage of revenue.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Contribution Margin</dt><dd>Contribution after included variable costs.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Broker Fee</dt><dd>Broker compensation grossed into customer price.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Route Economics</dt><dd>Shadow route-pair economics comparison.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Financial Floor</dt><dd>Reported position against cost thresholds.</dd></div>
-                <div><dt class="font-semibold text-slate-800">Actual vs Quoted</dt><dd>Variance between frozen quote and actual trip data.</dd></div>
-              </dl>
-            </section>
-            <section>
-              <h3 class="font-bold text-slate-900">Status meanings</h3>
-              <dl class="mt-2 space-y-1"><div><dt class="inline font-semibold">Standard:</dt> <dd class="inline">normal reported state.</dd></div><div><dt class="inline font-semibold">Review Required:</dt> <dd class="inline">management decision needed.</dd></div><div><dt class="inline font-semibold">Unresolved:</dt> <dd class="inline">allocation or treatment is open.</dd></div><div><dt class="inline font-semibold">Provisional:</dt> <dd class="inline">temporary method, not approved.</dd></div><div><dt class="inline font-semibold">Shadow:</dt> <dd class="inline">comparison-only output.</dd></div><div><dt class="inline font-semibold">Not Available:</dt> <dd class="inline">source data is absent.</dd></div><div><dt class="inline font-semibold">Invalid:</dt> <dd class="inline">data failed validation.</dd></div></dl>
-            </section>
-            <section>
-              <h3 class="font-bold text-slate-900">Limitations</h3>
-              <ul class="mt-2 list-disc space-y-1 pl-5"><li>Route Economics does not affect customer price.</li><li>Stage revenue allocation is not approved for payroll or branch accounting.</li><li>Missing actual values do not equal zero.</li><li>This screen complements and does not replace Economics Review.</li></ul>
-            </section>
+            <section><h3 class="font-bold text-slate-900">Status Definitions</h3><div class="mt-2 flex flex-wrap gap-2"><span class="rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">Standard</span><span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">Review Required</span><span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">Unresolved</span><span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">Provisional</span><span class="rounded-full bg-amber-50 px-2 py-1 text-xs text-amber-800">Shadow</span><span class="rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">Not Available</span><span class="rounded-full bg-red-50 px-2 py-1 text-xs text-red-700">Invalid</span></div></section>
+            <section><h3 class="font-bold text-slate-900">Known Limitations</h3><ul class="mt-1 list-disc space-y-1 pl-5"><li>Route Economics does not change customer price.</li><li>Stage revenue allocation is not approved for payroll or branch accounting.</li><li>Missing actual values are unavailable, not zero.</li><li>Cost Breakdown supports — but does not replace — Economics Review.</li></ul></section>
           </div>
         </details>
       </div>

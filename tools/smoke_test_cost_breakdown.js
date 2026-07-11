@@ -294,6 +294,8 @@ assert(v4Ui.includes("bdShowAllMargin"), "Expected Component Margin Treatment Ne
 assert(v4Ui.includes('"ArrowLeft", "ArrowRight", "Home", "End"'), "Expected keyboard navigation for Cost Breakdown v4 tabs.");
 assert(html.includes('aria-controls="cb4Overview"') && html.includes('aria-labelledby="cb4TabOverview"'), "Expected linked tab and tabpanel ARIA contracts.");
 assert(html.includes('id="bdCostBreakdownNotes"') && html.includes("Cost Breakdown Notes"), "Expected collapsed Cost Breakdown Notes.");
+assert(["Purpose", "Core Methodology", "Key Financial Terms", "Status Definitions", "Known Limitations"].every((heading) => html.includes(heading)), "Expected structured CEO/CFO Cost Breakdown Notes.");
+assert(html.includes("Term</th>") && html.includes("Business use</th>"), "Expected compact financial terms table.");
 assert(breakdownJs.includes("renderFinancialSections"), "Expected contract-only renderer.");
 assert(!breakdownJs.includes("totals."), "Cost Breakdown UI must not read legacy totals fields.");
 assert(!breakdownJs.includes("totals.margin"), "Cost Breakdown UI must not read totals.margin.");
