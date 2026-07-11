@@ -17,6 +17,7 @@ Do not read `current-state.md`, historical handoffs, audits, sprint transcripts,
 | Task | Read first | Add only when needed |
 |---|---|---|
 | Pricing / Calculator | [Pricing Engine Flow](./pricing-engine-flow.md) | [Pricing Test Cases](./pricing-test-cases.md), [Formula Specification](./formula-specification.md) |
+| Broker UI / Calculator Pages | [Broker Compact UI Foundation](./broker-compact-ui-foundation.md), affected HTML/JS | Pricing documents only when behavior or formulas change |
 | Navigation / Operational Tower | [Navigation Foundation](./operational-tower-navigation-foundation.md) | [Navigation Audit](./operational-tower-navigation-audit.md) for decision history |
 | Logistics / Actual Trip Data | [Logistics / Actual Trip](./logistics-actual-trip.md), `../actual-trip.html`, `../js/actualTrip.js` | [Navigation Foundation](./operational-tower-navigation-foundation.md) only for sidebar changes |
 | Dispatching | [Operational Edge Cases](./operational-edge-cases.md) | [Operational Masterdata Mapping](./operational-masterdata-mapping.md) |

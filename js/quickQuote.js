@@ -207,36 +207,36 @@
 
   function renderItems() {
     byId("quickItems").innerHTML = quickItems.map((item) => `
-      <div data-quick-item-id="${item.id}" class="border border-slate-200 rounded-lg p-4 bg-slate-50">
-        <div class="grid grid-cols-12 gap-3 items-end text-sm">
+      <div data-quick-item-id="${item.id}" class="py-3">
+        <div class="grid grid-cols-12 gap-2 items-end text-sm">
           <label class="col-span-2">
             <span class="text-xs text-slate-400">Catalog Item</span>
-            <select data-field="template" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">${renderTemplateOptions(item.template || "custom")}</select>
+            <select data-field="template" class="qq-control">${renderTemplateOptions(item.template || "custom")}</select>
           </label>
           <label class="col-span-5">
             <span class="text-xs text-slate-400">Item</span>
-            <input data-field="name" class="mt-1 w-full border rounded-lg px-3 py-2 font-semibold" value="${escapeHtml(item.name)}" />
+            <input data-field="name" class="qq-control font-semibold" value="${escapeHtml(item.name)}" />
           </label>
           <label class="col-span-2">
             <span class="text-xs text-slate-400">Volume, cu ft</span>
-            <input data-field="volume" type="number" class="mt-1 w-full border rounded-lg px-3 py-2" value="${item.volume || 0}" />
+            <input data-field="volume" type="number" class="qq-control" value="${item.volume || 0}" />
           </label>
           <label class="col-span-2">
             <span class="text-xs text-slate-400">Weight, lb</span>
-            <input data-field="weight" type="number" class="mt-1 w-full border rounded-lg px-3 py-2" value="${item.weight || 0}" />
+            <input data-field="weight" type="number" class="qq-control" value="${item.weight || 0}" />
           </label>
           <label class="col-span-1">
             <span class="text-xs text-slate-400">Qty</span>
-            <input data-field="qty" type="number" min="1" class="mt-1 w-full border rounded-lg px-3 py-2" value="${item.qty || 1}" />
+            <input data-field="qty" type="number" min="1" class="qq-control" value="${item.qty || 1}" />
           </label>
-          <div class="col-span-12 grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2"><input data-field="fragile" type="checkbox" class="accent-teal-500"${item.fragile ? " checked" : ""} />Fragile</label>
-            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2"><input data-field="nonStackable" type="checkbox" class="accent-teal-500"${item.nonStackable ? " checked" : ""} />Non-stack</label>
+          <div class="col-span-8 flex gap-5 pt-1">
+            <label class="min-h-6 flex items-center gap-2"><input data-field="fragile" type="checkbox" class="accent-teal-500"${item.fragile ? " checked" : ""} />Fragile</label>
+            <label class="min-h-6 flex items-center gap-2"><input data-field="nonStackable" type="checkbox" class="accent-teal-500"${item.nonStackable ? " checked" : ""} />Non-stack</label>
           </div>
-          <div class="col-span-12 flex justify-end gap-3 pt-1 text-xs font-medium">
-            <button data-action="duplicate" class="text-teal-700 hover:text-teal-900 hover:underline" title="Duplicate item">Copy</button>
-            <button data-action="clear" class="text-amber-700 hover:text-amber-900 hover:underline" title="Clear item">Clear</button>
-            <button data-action="delete" class="text-slate-500 hover:text-red-700 hover:underline" title="Delete item">Delete</button>
+          <div class="col-span-4 flex justify-end gap-1 pt-1 text-xs font-medium">
+            <button data-action="duplicate" class="min-w-6 min-h-6 px-2 text-teal-700 hover:bg-teal-50 rounded" title="Duplicate item">Copy</button>
+            <button data-action="clear" class="min-w-6 min-h-6 px-2 text-amber-700 hover:bg-amber-50 rounded" title="Clear item">Clear</button>
+            <button data-action="delete" class="min-w-6 min-h-6 px-2 text-slate-500 hover:bg-red-50 hover:text-red-700 rounded" title="Delete item">Delete</button>
           </div>
         </div>
       </div>
@@ -308,13 +308,13 @@
     byId("quickPriceDrivers").innerHTML = renderPriceDrivers(quote, result);
     byId("quickWarnings").innerHTML = result.warnings.length
       ? result.warnings.map((warning) => `
-          <div class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <div class="flex items-start gap-2 text-amber-800">
             <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-700 flex-shrink-0"></i>
             <p class="text-amber-800">${escapeHtml(warning)}</p>
           </div>
         `).join("")
       : `
-          <div class="flex items-start gap-3 bg-green-50 border border-green-200 rounded-lg p-4">
+          <div class="flex items-center gap-2 text-green-700">
             <i data-lucide="check-circle" class="w-5 h-5 text-green-700 flex-shrink-0"></i>
             <p class="text-green-800">No quick qualification warnings.</p>
           </div>
@@ -408,12 +408,11 @@
       updateSummary();
     };
     byId("quickAddItem").addEventListener("click", addQuickItem);
-    byId("quickAddItemBottom").addEventListener("click", addQuickItem);
     byId("quickSaveDraft").addEventListener("click", saveFullDraft);
     [byId("quickFullQuote"), byId("quickFullQuoteBottom")].forEach((link) => {
       link.addEventListener("click", saveFullDraft);
     });
-    [byId("quickEstimate"), byId("quickEstimateBottom")].forEach((link) => {
+    [byId("quickEstimateBottom")].filter(Boolean).forEach((link) => {
       link.addEventListener("click", saveEstimateSnapshot);
     });
   }

@@ -254,7 +254,6 @@ assert(draftsJs.includes("Continue Quote"), "Expected My Drafts primary action t
 assert(draftsJs.includes("Review Cost"), "Expected My Drafts to expose live draft cost review.");
 assert(draftsJs.includes("Missing Route"), "Expected My Drafts to classify incomplete route drafts.");
 assert(quickQuoteHtml.includes("js/itemCatalog.js"), "Expected Quick Quote to load References Item Catalog source.");
-assert(quickQuoteHtml.includes("quickAddItemBottom"), "Expected bottom Add Quick Item button for long quick item lists.");
 assert(quickQuoteJs.includes("ReferenceItemCatalog"), "Expected Quick Quote templates to come from References Item Catalog.");
 assert(quickQuoteJs.includes("Catalog Item"), "Expected Quick Quote item selector to be labeled as Catalog Item.");
 assert(quickQuoteJs.includes("pickupDirect"), "Expected Quick Quote transfer to preserve Direct fields for Full Quote.");
@@ -266,7 +265,7 @@ assert(quickQuoteJs.includes("deliveryDirect: false"), "Expected Quick Quote tra
 assert(quickQuoteJs.includes("elevatorAvailable: true"), "Expected Quick Quote transfer to default elevator availability on.");
 assert(quickQuoteJs.includes("Catalog transfer"), "Expected compact catalog transfer item comment.");
 assert(quickQuoteJs.includes('byId("quickAddItem").addEventListener("click", addQuickItem)'), "Expected top Quick Quote add button to use shared add handler.");
-assert(quickQuoteJs.includes('byId("quickAddItemBottom").addEventListener("click", addQuickItem)'), "Expected bottom Quick Quote add button to use shared add handler.");
+assert(!quickQuoteHtml.includes('id="quickAddItemBottom"'), "Expected only one Quick Quote add-item action.");
 assert(itemCatalogJs.includes("Dining Table") && itemCatalogJs.includes("TV / Monitor"), "Expected Item Catalog source to include reference furniture/electronics templates.");
 assert(referencesHtml.includes("js/itemCatalog.js"), "Expected References to use the shared Item Catalog source.");
 assert(referencesHtml.includes("js/referencesItemCatalog.js"), "Expected References Item Catalog table to render from shared source.");
