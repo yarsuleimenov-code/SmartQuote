@@ -67,10 +67,7 @@
     byId("draftRows").innerHTML = `
       <tr>
         <td colspan="10" class="px-3 py-5 text-center text-slate-500">
-          <div class="flex items-center justify-center gap-3">
-            <span>No saved drafts yet.</span>
-            <a href="index.html" class="text-sm font-semibold text-teal-700 hover:underline">New Quote</a>
-          </div>
+          <span>No saved drafts yet. Start from New Quote in the header.</span>
         </td>
       </tr>
     `;

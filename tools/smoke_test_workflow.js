@@ -243,7 +243,7 @@ assert(estimateDocumentHtml.includes("Protection Plans & Liability"), "Expected 
 assert(!estimateDocumentHtml.includes("Operational Cost"), "Expected customer estimate document not to expose Operational Cost.");
 assert(!estimateDocumentHtml.includes("Margin"), "Expected customer estimate document not to expose Margin.");
 assert(estimateDocumentJs.includes("selectedProtectionPlan"), "Expected estimate document to derive protection selection from selected plan.");
-assert(estimatesJs.includes("Preview HTML/PDF"), "Expected My Estimates to expose customer document preview action.");
+assert(estimatesJs.includes(">Preview</a>"), "Expected My Estimates to expose customer document preview action.");
 assert(estimatesJs.includes("breakdown.html?estimateId="), "Expected My Estimates to expose internal breakdown action.");
 assert(!estimatesJs.includes("orders.html?estimateId="), "Expected My Estimates not to expose unsupported Order action.");
 assert(!estimatesJs.includes("ebol.html?estimateId="), "Expected My Estimates not to expose unsupported eBOL action.");

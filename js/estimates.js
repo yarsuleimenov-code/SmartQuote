@@ -68,6 +68,7 @@
     const active = snapshots.length - inactive;
 
     byId("estimateCount").textContent = String(snapshots.length);
+    byId("estimateHeaderCount").textContent = String(snapshots.length);
     byId("activeEstimateCount").textContent = String(active);
     byId("sentCount").textContent = String(snapshots.length);
     byId("viewedCount").textContent = String(statusCounts.Viewed || 0);
@@ -79,15 +80,8 @@
     renderCounts([]);
     byId("estimateRows").innerHTML = `
       <tr>
-        <td colspan="10" class="px-4 py-12 text-center text-slate-500">
-          <div class="flex flex-col items-center gap-3">
-            <i data-lucide="file-badge" class="w-8 h-8 text-slate-300"></i>
-            <div>
-              <p class="font-semibold text-slate-700">No generated estimates yet</p>
-              <p class="text-sm text-slate-400 mt-1">Generate an estimate from a completed quote to see it here.</p>
-            </div>
-            <a href="index.html" class="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm hover:bg-teal-600">Create New Estimate</a>
-          </div>
+        <td colspan="8" class="px-3 py-5 text-center text-slate-500">
+          <span>No generated estimates yet. Start from New Quote in the header.</span>
         </td>
       </tr>
     `;
@@ -144,7 +138,7 @@
     if (!snapshots.length) {
       byId("estimateRows").innerHTML = `
         <tr>
-          <td colspan="10" class="px-4 py-8 text-center text-slate-500">No estimates match the current filters.</td>
+          <td colspan="8" class="px-3 py-5 text-center text-slate-500">No estimates match the current filters.</td>
         </tr>
       `;
       return;
@@ -157,46 +151,37 @@
       const currentStatus = displayStatus(snapshot);
       const canFollowUp = !["Rejected", "Expired", "Converted to Invoice"].includes(currentStatus);
       return `
-      <tr>
-        <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(snapshot.estimateId || quote.estimateId || "EST-LOCAL")}</td>
-        <td class="px-4 py-3">
-          <p class="font-semibold text-slate-800">${escapeHtml(quote.customer?.leadName || "-")}</p>
-          <p class="text-xs text-slate-400">CRM lead name</p>
+      <tr class="h-11">
+        <td class="font-semibold text-slate-800">${escapeHtml(snapshot.estimateId || quote.estimateId || "EST-LOCAL")}</td>
+        <td>
+          <p class="font-semibold text-slate-800">${escapeHtml(quote.customer?.name || quote.customer?.leadName || "-")}</p>
+          <p class="text-xs text-slate-400">${escapeHtml(quote.customer?.leadName || quote.customer?.email || quote.customer?.phone || "-")}</p>
         </td>
-        <td class="px-4 py-3">
-          <div>
-            <p class="font-medium text-slate-800">${escapeHtml(quote.customer?.name || "-")}</p>
-            <p class="text-xs text-slate-400">${escapeHtml(quote.customer?.email || quote.customer?.phone || "-")}</p>
-          </div>
-        </td>
-        <td class="px-4 py-3">
+        <td>
           <div>
             <p class="text-slate-800">${escapeHtml(result.pickupZone || "-")} -> ${escapeHtml(result.deliveryZone || "-")}</p>
             <p class="text-xs text-slate-400">${escapeHtml(quote.route?.pickupZip || "-")} -> ${escapeHtml(quote.route?.deliveryZip || "-")}</p>
           </div>
         </td>
-        <td class="px-4 py-3 font-semibold text-slate-800">${currency(result.totals?.finalPrice)}</td>
-        <td class="px-4 py-3">${dateLabel(snapshot.createdAt)}</td>
-        <td class="px-4 py-3">${dateLabel(snapshot.validUntil)}</td>
-        <td class="px-4 py-3">
-          <select data-status-estimate="${escapeHtml(snapshotId)}" class="rounded-lg border px-2 py-1 text-xs font-semibold ${statusClass(currentStatus)}">
+        <td><p>${(result.items || []).length} ${(result.items || []).length === 1 ? "item" : "items"}</p><p class="text-xs text-slate-400">${Math.ceil(Number(result.totals?.effectiveVolume || 0))} cu ft</p></td>
+        <td class="font-semibold text-slate-800">${currency(result.totals?.finalPrice)}</td>
+        <td>
+          <select data-status-estimate="${escapeHtml(snapshotId)}" class="rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusClass(currentStatus)}">
             ${statusOptions(currentStatus)}
           </select>
         </td>
-        <td class="px-4 py-3">${escapeHtml(snapshot.formulaVersion || "v1")}</td>
-        <td class="px-4 py-3">
-          <div class="flex flex-col items-end gap-2">
-            <div class="flex justify-end gap-2">
-              <button data-quick-status="${escapeHtml(snapshotId)}" data-next-status="Sent" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50"${canFollowUp ? "" : " disabled"}>Mark Sent</button>
-              <button data-quick-status="${escapeHtml(snapshotId)}" data-next-status="Approved" class="px-3 py-2 rounded-lg border border-green-200 text-green-700 text-xs hover:bg-green-50"${canFollowUp ? "" : " disabled"}>Approve</button>
-              <button data-quick-status="${escapeHtml(snapshotId)}" data-next-status="Rejected" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-xs hover:bg-red-50"${currentStatus === "Converted to Invoice" ? " disabled" : ""}>Reject</button>
-            </div>
-            <div class="flex justify-end gap-2">
-              <a href="estimate-document.html?estimateId=${encodeURIComponent(snapshotId)}" data-select-estimate="${escapeHtml(snapshotId)}" class="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs hover:bg-slate-900" title="Open frozen customer estimate snapshot">Preview HTML/PDF</a>
-              <a href="breakdown.html?estimateId=${encodeURIComponent(snapshotId)}" data-select-estimate="${escapeHtml(snapshotId)}" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50" title="Open internal cost breakdown for this snapshot">Breakdown</a>
-              <button data-reopen-estimate="${escapeHtml(snapshotId)}" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50">Reopen Draft</button>
-              <button data-delete-estimate="${escapeHtml(snapshotId)}" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-xs hover:bg-red-50">Delete</button>
-            </div>
+        <td><p>${dateLabel(snapshot.createdAt)}</p><p class="text-xs text-slate-400">Updated ${dateLabel(snapshot.statusUpdatedAt || snapshot.createdAt)}</p></td>
+        <td>
+          <div class="flex justify-end items-center gap-1">
+            <a href="estimate-document.html?estimateId=${encodeURIComponent(snapshotId)}" data-select-estimate="${escapeHtml(snapshotId)}" class="px-2 py-1.5 rounded-md bg-slate-800 text-white text-xs hover:bg-slate-900">Preview</a>
+            <a href="breakdown.html?estimateId=${encodeURIComponent(snapshotId)}" data-select-estimate="${escapeHtml(snapshotId)}" class="px-2 py-1.5 text-slate-600 text-xs hover:underline">Breakdown</a>
+            <details class="relative">
+              <summary class="list-none cursor-pointer min-w-7 min-h-7 flex items-center justify-center rounded hover:bg-slate-100" aria-label="More estimate actions">⋯</summary>
+              <div class="absolute right-0 z-20 mt-1 min-w-36 rounded-md border border-slate-200 bg-white p-1 shadow-lg">
+                <button data-reopen-estimate="${escapeHtml(snapshotId)}" class="w-full px-2 py-1.5 text-left text-xs hover:bg-slate-50 rounded">Reopen Draft</button>
+                <button data-delete-estimate="${escapeHtml(snapshotId)}" class="w-full px-2 py-1.5 text-left text-xs text-red-600 hover:bg-red-50 rounded">Delete</button>
+              </div>
+            </details>
           </div>
         </td>
       </tr>
