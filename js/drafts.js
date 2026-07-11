@@ -66,14 +66,10 @@
     byId("draftCount").textContent = "0";
     byId("draftRows").innerHTML = `
       <tr>
-        <td colspan="10" class="px-4 py-12 text-center text-slate-500">
-          <div class="flex flex-col items-center gap-3">
-            <i data-lucide="file-plus" class="w-8 h-8 text-slate-300"></i>
-            <div>
-              <p class="font-semibold text-slate-700">No saved drafts yet</p>
-              <p class="text-sm text-slate-400 mt-1">Create a new quote or save a draft from the calculator.</p>
-            </div>
-            <a href="index.html" class="px-4 py-2 rounded-lg bg-teal-500 text-white text-sm hover:bg-teal-600">Create New Draft</a>
+        <td colspan="10" class="px-3 py-5 text-center text-slate-500">
+          <div class="flex items-center justify-center gap-3">
+            <span>No saved drafts yet.</span>
+            <a href="index.html" class="text-sm font-semibold text-teal-700 hover:underline">New Quote</a>
           </div>
         </td>
       </tr>
@@ -131,8 +127,8 @@
           : "bg-amber-100 text-amber-700";
       const summary = itemSummary(result);
       return `
-      <tr>
-        <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(draft.estimateId || "DRAFT-LOCAL")}</td>
+      <tr class="h-11">
+        <td class="font-semibold text-slate-800">${escapeHtml(draft.estimateId || "DRAFT-LOCAL")}</td>
         <td class="px-4 py-3">
           <p class="font-semibold text-slate-800">${escapeHtml(draft.customer?.leadName || "-")}</p>
           <p class="text-xs text-slate-400">CRM lead name</p>
@@ -156,14 +152,19 @@
           </div>
         </td>
         <td class="px-4 py-3 font-semibold text-slate-800">${currency(result.totals?.finalPrice)}</td>
-        <td class="px-4 py-3"><span class="px-2 py-1 rounded-full ${statusClass} text-xs font-semibold">${escapeHtml(status)}</span></td>
+        <td><span class="px-2 py-0.5 rounded-full ${statusClass} text-[11px] font-semibold">${escapeHtml(status)}</span></td>
         <td class="px-4 py-3">${dateLabel(draft.updatedAt)}</td>
         <td class="px-4 py-3"><p>Saved locally</p><p class="text-xs text-slate-400">Browser storage</p></td>
-        <td class="px-4 py-3">
-          <div class="flex justify-end gap-2">
-            <a href="index.html?loadDraft=1&draftId=${encodeURIComponent(draft.localId)}" data-open-draft="${escapeHtml(draft.localId)}" class="px-3 py-2 rounded-lg bg-teal-500 text-white text-xs hover:bg-teal-600" title="Continue editing this draft before generating an estimate">Continue Quote</a>
-            <a href="breakdown.html?draftId=${encodeURIComponent(draft.localId)}" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs hover:bg-slate-50" title="Review live draft cost details">Review Cost</a>
-            <button data-delete-draft="${escapeHtml(draft.localId)}" class="px-3 py-2 rounded-lg border border-red-200 text-red-600 text-xs hover:bg-red-50">Delete</button>
+        <td>
+          <div class="flex justify-end items-center gap-2">
+            <a href="index.html?loadDraft=1&draftId=${encodeURIComponent(draft.localId)}" data-open-draft="${escapeHtml(draft.localId)}" class="px-3 py-1.5 rounded-md bg-teal-500 text-white text-xs hover:bg-teal-600" title="Continue editing this draft before generating an estimate">Continue Quote</a>
+            <a href="breakdown.html?draftId=${encodeURIComponent(draft.localId)}" class="px-2 py-1.5 text-slate-600 text-xs hover:underline" title="Review live draft cost details">Review Cost</a>
+            <details class="relative">
+              <summary class="list-none cursor-pointer min-w-7 min-h-7 flex items-center justify-center rounded hover:bg-slate-100" aria-label="More draft actions">⋯</summary>
+              <div class="absolute right-0 z-20 mt-1 min-w-28 rounded-md border border-slate-200 bg-white p-1 shadow-lg">
+                <button data-delete-draft="${escapeHtml(draft.localId)}" class="w-full px-2 py-1.5 text-left text-xs text-red-600 hover:bg-red-50 rounded">Delete</button>
+              </div>
+            </details>
           </div>
         </td>
       </tr>

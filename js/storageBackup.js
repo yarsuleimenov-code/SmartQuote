@@ -202,11 +202,11 @@
       ? `<p class="mt-2 text-xs text-red-700">Corrupted storage detected: ${health.corrupted.join(", ")}. Export current data before making changes.</p>`
       : "";
     root.innerHTML = `
-      <section class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <details class="draft-surface">
+        <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700">Storage / Backup</summary>
+        <div class="flex flex-col gap-3 border-t border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h3 class="font-bold text-slate-800">Storage / Backup</h3>
-            <p class="text-sm text-slate-500 mt-1">Drafts and estimates are stored in this browser. Export a backup before clearing browser data or switching devices.</p>
+            <p class="text-sm text-slate-500">Drafts and estimates are stored in this browser. Export before clearing data or switching devices.</p>
             <p class="mt-2 text-xs text-slate-400">Stored keys: ${health.present.length}. Last export: ${meta.lastExportAt || "Never"}. Last import: ${meta.lastImportAt || "Never"}.</p>
             ${warning}
           </div>
@@ -218,8 +218,8 @@
             </label>
           </div>
         </div>
-        <p data-storage-backup-status class="mt-3 text-xs font-semibold text-slate-600">Backup is local to this browser. Invalid imports are rejected before data is changed.</p>
-      </section>
+        <p data-storage-backup-status class="px-4 pb-3 text-xs font-semibold text-slate-600">Backup is local to this browser. Invalid imports are rejected before data is changed.</p>
+      </details>
     `;
 
     root.querySelector("[data-export-backup]")?.addEventListener("click", () => {
