@@ -52,7 +52,7 @@ Actual Trip Input Form, form-to-record mapping, and actual record persistence ar
 | Pricing Calculator | IMPLEMENTED | Local JavaScript MVP pricing engine. |
 | Calculation Contract | IMPLEMENTED | Versioned calculation output and formula trace boundary. |
 | Financial Output Contract v3 | IMPLEMENTED | Canonical source for financial UI and audit. |
-| Cost Breakdown v3 | IMPLEMENTED | Contract-only financial rendering with CEO Preview Route Economics audit. |
+| Cost Breakdown v4 | IMPLEMENTED | CEO-oriented tabbed UI over unchanged Financial Output Contract v3, with executive summary, consolidated risks, and detailed drill-down. |
 | Actual Financial Contract | IMPLEMENTED | Normalized actual financial overlay. |
 | Quoted vs Actual Variance | IMPLEMENTED | Contract-level variance and reconciliation. |
 | Actual Financial Review UI | IMPLEMENTED | Browser QA passed for actual statuses and responsive widths. |
@@ -132,7 +132,7 @@ Review Domain contains:
 - actual cost and revenue reconciliation;
 - validation warnings;
 - actual record metadata;
-- Cost Breakdown v3 and Actual Financial Review UI.
+- Cost Breakdown v4 CEO UI and Actual Financial Review UI over unchanged v3 financial contracts.
 
 Review UI must consume contracts and must not recalculate financial values.
 
@@ -169,7 +169,7 @@ Missing actual values remain `null` and render as `—` in UI, not `$0`.
 
 ## 9. Cost Breakdown
 
-Cost Breakdown v3 is implemented.
+Cost Breakdown v4 is implemented as the current CEO-oriented UI. Financial Output Contract v3 and all financial calculations remain unchanged; the v4 version applies only to Cost Breakdown structure and presentation.
 
 Data source:
 
@@ -207,7 +207,7 @@ Cost Breakdown shows handling hours for Pickup and Delivery. Driving time is exp
 
 ## 10. Actual vs Quoted
 
-Actual Financial Review UI is implemented inside Cost Breakdown v3.
+Actual Financial Review UI is implemented inside Cost Breakdown v4 without changing the Actual Financial Contract.
 
 It renders:
 
@@ -266,7 +266,7 @@ Confirmed smoke tests include:
 - route economics;
 - financial output contract;
 - quoted-vs-actual contract;
-- Cost Breakdown v3;
+- Cost Breakdown v4 UI;
 - Cost Breakdown actuals UI;
 - workflow.
 - Operational Tower navigation registry, renderer contract, routes, statuses, ownership, persistence metadata, and public/admin visibility.

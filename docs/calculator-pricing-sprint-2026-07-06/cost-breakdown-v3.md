@@ -1,5 +1,7 @@
 # Cost Breakdown v3
 
+Status: HISTORICAL UI CONTRACT. Superseded for current presentation by `docs/cost-breakdown-v4.md`. Financial Output Contract v3 remains current and unchanged.
+
 ## Scope
 
 Cost Breakdown v3 is a UI view over `result.calculationContract.financialOutput`.

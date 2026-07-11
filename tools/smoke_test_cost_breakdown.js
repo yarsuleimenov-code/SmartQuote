@@ -264,7 +264,7 @@ approx(financialOutput.reconciliation.brokerFee.delta, 0, 0.01, "Broker Fee reco
 const html = fs.readFileSync("breakdown.html", "utf8");
 const breakdownJs = fs.readFileSync("js/breakdown.js", "utf8");
 [
-  "Cost Breakdown v3",
+  "Cost Breakdown v4",
   "Price Storyline",
   "Operational Cost",
   "Additional and Order-Level Components",
@@ -284,7 +284,13 @@ const breakdownJs = fs.readFileSync("js/breakdown.js", "utf8");
   "Validation Warnings",
   "Actual vs Quoted",
   "Financial Output Contract Payload",
-].forEach((label) => assert(html.includes(label), `Expected Cost Breakdown v3 UI to include ${label}.`));
+].forEach((label) => assert(html.includes(label), `Expected Cost Breakdown v4 UI to include ${label}.`));
+assert(html.includes('data-cb4-tab="overview"') && html.includes('data-cb4-tab="audit"'), "Expected Cost Breakdown v4 tabs.");
+assert(html.includes("js/costBreakdownV4.js"), "Expected Cost Breakdown v4 UI orchestrator.");
+const v4Ui = fs.readFileSync("js/costBreakdownV4.js", "utf8");
+assert(v4Ui.includes('activateTab("overview")'), "Expected Overview as the default Cost Breakdown v4 tab.");
+assert(v4Ui.includes('window.addEventListener("beforeprint"'), "Expected print mode to reveal Cost Breakdown v4 sections.");
+assert(v4Ui.includes("bdShowAllMargin"), "Expected Component Margin Treatment Needs Review filter control.");
 assert(breakdownJs.includes("renderFinancialSections"), "Expected contract-only renderer.");
 assert(!breakdownJs.includes("totals."), "Cost Breakdown UI must not read legacy totals fields.");
 assert(!breakdownJs.includes("totals.margin"), "Cost Breakdown UI must not read totals.margin.");

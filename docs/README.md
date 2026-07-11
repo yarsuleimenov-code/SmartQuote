@@ -22,7 +22,7 @@ Do not read `current-state.md`, historical handoffs, audits, sprint transcripts,
 | Logistics / Actual Trip Data | [Logistics / Actual Trip](./logistics-actual-trip.md), `../actual-trip.html`, `../js/actualTrip.js` | [Navigation Foundation](./operational-tower-navigation-foundation.md) only for sidebar changes |
 | Dispatching | [Operational Edge Cases](./operational-edge-cases.md) | [Operational Masterdata Mapping](./operational-masterdata-mapping.md) |
 | Warehouse | [Operational Masterdata Mapping](./operational-masterdata-mapping.md) | [Entity Model](./entity-model.md) |
-| Financial Review | [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md) | [Cost Breakdown v3](./calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md), [Actual Financial Contract](./calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md) |
+| Financial Review / Cost Breakdown UI | [Cost Breakdown v4 CEO UI](./cost-breakdown-v4.md) | [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md), [Actual Financial Contract](./calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md); Cost Breakdown v3 is historical |
 | Documentation | [Documentation Index Audit](./documentation-index-audit.md) | [Project Context](./project-context.md) |
 | Release / QA | [Production Deployment](./production-deployment.md) | [UAT Test Cases](./uat-test-cases.md), domain smoke tests |
 
