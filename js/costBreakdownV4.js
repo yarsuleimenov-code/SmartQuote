@@ -71,7 +71,11 @@
   }
 
   function activateTab(name) {
-    document.querySelectorAll("[data-cb4-tab]").forEach((button) => button.setAttribute("aria-selected", String(button.dataset.cb4Tab === name)));
+    document.querySelectorAll("[data-cb4-tab]").forEach((button) => {
+      const active = button.dataset.cb4Tab === name;
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
     const panels = { overview: "cb4Overview", cost: "cb4Cost", route: "cb4Route", actual: "cb4Actual", audit: "cb4Audit" };
     Object.entries(panels).forEach(([key, id]) => { byId(id).hidden = key !== name; });
   }
@@ -100,7 +104,18 @@
     moveSection("cb4Actual", "bdActualsStatusBanner");
     moveSection("cb4Audit", "bdPayload");
 
-    document.querySelectorAll("[data-cb4-tab]").forEach((button) => button.addEventListener("click", () => activateTab(button.dataset.cb4Tab)));
+    const tabButtons = Array.from(document.querySelectorAll("[data-cb4-tab]"));
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => activateTab(button.dataset.cb4Tab));
+      button.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const current = tabButtons.indexOf(button);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? tabButtons.length - 1 : event.key === "ArrowRight" ? (current + 1) % tabButtons.length : (current - 1 + tabButtons.length) % tabButtons.length;
+        activateTab(tabButtons[next].dataset.cb4Tab);
+        tabButtons[next].focus();
+      });
+    });
     byId("bdShowAllMargin")?.addEventListener("click", () => applyMarginFilter(byId("bdShowAllMargin").dataset.showAll !== "true"));
     applyMarginFilter(false);
     activateTab("overview");
@@ -108,6 +123,11 @@
     const observer = new MutationObserver(() => { applyMarginFilter(byId("bdShowAllMargin")?.dataset.showAll === "true"); refreshExecutiveView(); });
     ["bdFinalPriceHero", "bdComponentMarginRows", "bdActualsStatusBanner", "bdRouteEconomicsRows"].forEach((id) => { const node = byId(id); if (node) observer.observe(node, { childList: true, subtree: true, characterData: true }); });
     setTimeout(refreshExecutiveView, 0);
+
+    const summary = byId("bdExecutiveSummary");
+    const syncStickyOffset = () => document.documentElement.style.setProperty("--cb4-summary-height", `${summary?.offsetHeight || 0}px`);
+    if (typeof ResizeObserver !== "undefined" && summary) new ResizeObserver(syncStickyOffset).observe(summary);
+    syncStickyOffset();
 
     let printTab = "overview";
     window.addEventListener("beforeprint", () => { printTab = document.querySelector('[data-cb4-tab][aria-selected="true"]')?.dataset.cb4Tab || "overview"; document.querySelectorAll(".cb4-panel").forEach((panel) => { panel.hidden = false; }); document.querySelectorAll("details").forEach((details) => { details.open = true; }); });
