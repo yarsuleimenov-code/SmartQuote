@@ -640,7 +640,6 @@
         window.setTimeout(() => target.focus(), 250);
       });
       byId("addItem").addEventListener("click", addItem);
-      byId("addItemBottom").addEventListener("click", addItem);
       byId("saveDraft").addEventListener("click", () => {
         readQuote();
         storage.save(quote);

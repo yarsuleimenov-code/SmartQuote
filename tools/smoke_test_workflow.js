@@ -220,7 +220,7 @@ const warningPresentationJs = fs.readFileSync("js/warningPresentation.js", "utf8
 assert(quoteDraftHtml.includes("Direct Pickup"), "Expected Direct Pickup capture in Quote Draft.");
 assert(quoteDraftHtml.includes("Direct Delivery"), "Expected Direct Delivery capture in Quote Draft.");
 assert(quoteDraftHtml.includes("Elevator available"), "Expected elevatorAvailable capture in Quote Draft.");
-assert(quoteDraftHtml.includes("addItemBottom"), "Expected bottom Add Item button in Quote Draft for long item lists.");
+assert(!quoteDraftHtml.includes('id="addItemBottom"'), "Expected one Quote Draft add-item action.");
 assert(quoteDraftHtml.includes("Quote Readiness"), "Expected Quote Readiness panel in Quote Draft.");
 assert(quoteDraftHtml.includes("warningCenter"), "Expected normalized Warning Center in Quote Draft.");
 assert(quoteDraftHtml.includes("js/warningPresentation.js"), "Expected Warning Presentation adapter to load before Quote Draft UI.");

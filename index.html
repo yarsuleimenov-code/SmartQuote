@@ -10,6 +10,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .bq-field { display:block; color:#475569; font-size:12px; font-weight:600; }
+    .bq-control { width:100%; height:36px; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; }
+    .bq-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
+    #itemsBody input, #itemsBody select { min-height:36px; border-radius:7px; }
+    @media (max-width:1279px) { .bq-workspace { grid-template-columns:1fr !important; } .bq-summary { position:static !important; } }
+  </style>
 </head>
 
 <body class="bg-slate-100 text-slate-700">
@@ -17,54 +24,34 @@
     <div id="sidebar"></div>
 
     <main class="ml-64 w-full">
-      <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-30">
+      <header class="min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-5 py-2 sticky top-0 z-30">
         <div>
           <p class="text-xs text-slate-400">Zaberman LLC / Broker Calculator</p>
-          <h2 class="text-lg font-semibold text-slate-800">Interactive Quote Draft</h2>
+          <h1 class="text-lg font-bold text-slate-900">Quote Draft</h1>
         </div>
 
         <div class="flex items-center gap-2">
-          <span id="saveState" class="text-xs px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-semibold">Draft</span>
-          <button id="loadDraft" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Load</button>
-          <button id="clearDraft" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Clear</button>
-          <button id="saveDraft" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-900">Save Draft</button>
-          <a href="estimate-document.html" data-generate-estimate class="px-4 py-2 rounded-lg bg-teal-500 text-white hover:bg-teal-600">Generate Estimate</a>
+          <span id="saveState" class="text-xs text-slate-500 font-semibold" aria-live="polite">Draft</span>
+          <button id="loadDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-slate-800">Load</button>
+          <button id="clearDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-red-700">Clear</button>
+          <button id="saveDraft" class="h-9 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 hover:bg-slate-50">Save Draft</button>
+          <a href="estimate-document.html" data-generate-estimate class="h-9 px-4 rounded-lg bg-teal-500 text-white text-sm font-semibold flex items-center hover:bg-teal-600">Generate Estimate</a>
         </div>
       </header>
 
-      <div class="p-6">
-        <section class="bg-white rounded-lg border border-slate-200 p-5 mb-5">
-          <div class="flex items-start justify-between gap-6">
-            <div>
-              <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-slate-800">Quote Draft</h1>
-                <span class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700 font-semibold">Local MVP</span>
-                <span class="px-3 py-1 text-xs rounded-full bg-green-100 text-green-700 font-semibold">Excel-derived v0.1</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2 max-w-4xl">
-                Full quote workflow with local calculations and Google Sheets persistence through the configured Apps Script endpoint.
-              </p>
-            </div>
-
-            <div class="text-right text-sm text-slate-500 min-w-[220px]">
-              <p>Estimate ID: <b class="text-slate-700">EST-291</b></p>
-              <p>ZIP source: <b class="text-slate-700">zone_zip_map.csv</b></p>
-            </div>
-          </div>
-        </section>
-
-        <div class="grid grid-cols-12 gap-5">
-          <div class="col-span-8 space-y-5">
-            <section class="bg-white rounded-lg border border-slate-200 p-5">
+      <div class="p-5">
+        <div class="bq-workspace grid grid-cols-[minmax(0,1fr)_360px] gap-3 items-start">
+          <div class="space-y-3 min-w-0">
+            <section class="bq-surface p-4">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-slate-800">Route And Customer</h3>
+                <h2 class="text-sm font-bold text-slate-900">Route, Customer and Address</h2>
                 <span id="routeStatus" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Checking</span>
               </div>
 
-              <div class="grid grid-cols-12 gap-4">
+              <div class="grid grid-cols-12 gap-3">
                 <label class="col-span-3 text-sm">
                   <span class="text-xs text-slate-400">Pickup ZIP</span>
-                  <input id="pickupZip" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2 text-xl font-bold" />
+                  <input id="pickupZip" data-recalculate class="bq-control font-bold" />
                   <span class="text-xs text-slate-400 mt-1 block">Zone: <b id="pickupZone" class="text-slate-700">-</b></span>
                 </label>
 
@@ -74,7 +61,7 @@
 
                 <label class="col-span-3 text-sm">
                   <span class="text-xs text-slate-400">Delivery ZIP</span>
-                  <input id="deliveryZip" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2 text-xl font-bold" />
+                  <input id="deliveryZip" data-recalculate class="bq-control font-bold" />
                   <span class="text-xs text-slate-400 mt-1 block">Zone: <b id="deliveryZone" class="text-slate-700">-</b></span>
                 </label>
 
@@ -90,7 +77,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-12 gap-4 mt-4 text-sm">
+              <div class="grid grid-cols-12 gap-3 mt-3 text-sm">
                 <label class="col-span-3">
                   <span class="text-xs text-slate-400">Lead Name</span>
                   <input id="leadName" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
@@ -117,10 +104,10 @@
                 </label>
               </div>
 
-              <details class="mt-4 rounded-lg border border-slate-200 bg-slate-50/60" open>
-                <summary class="cursor-pointer select-none px-4 py-3 font-bold text-slate-800">Access Conditions</summary>
-                <div class="grid grid-cols-2 gap-4 border-t border-slate-200 p-4 text-sm">
-                  <div class="rounded-lg border border-slate-200 bg-white p-4">
+              <details id="accessConditions" class="mt-3 border-t border-slate-200">
+                <summary class="cursor-pointer select-none py-3 text-sm font-bold text-slate-800">Access Conditions</summary>
+                <div class="grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-sm">
+                  <div>
                     <h4 class="font-semibold text-slate-800 mb-3">Pickup</h4>
                     <div class="grid grid-cols-2 gap-3">
                       <label class="col-span-2">
@@ -144,7 +131,7 @@
                     </div>
                   </div>
 
-                  <div class="rounded-lg border border-slate-200 bg-white p-4">
+                  <div class="border-l border-slate-200 pl-4">
                     <h4 class="font-semibold text-slate-800 mb-3">Delivery</h4>
                     <div class="grid grid-cols-2 gap-3">
                       <label class="col-span-2">
@@ -171,24 +158,21 @@
               </details>
             </section>
 
-            <section class="bg-white rounded-lg border border-slate-200 p-5">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-slate-800">Items</h3>
-                <button id="addItem" class="px-3 py-2 rounded-lg bg-teal-500 text-white text-sm hover:bg-teal-600">Add Item</button>
+            <section class="bq-surface p-4">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-900">Items</h2>
+                <button id="addItem" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
               </div>
 
-              <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <div class="overflow-x-auto border-y border-slate-200">
                 <table class="w-full text-sm min-w-[980px]">
                   <tbody id="itemsBody"></tbody>
                 </table>
               </div>
-              <div class="mt-4 flex justify-end">
-                <button id="addItemBottom" class="px-3 py-2 rounded-lg border border-teal-200 bg-teal-50 text-teal-700 text-sm font-semibold hover:bg-teal-100">Add Item</button>
-              </div>
             </section>
 
-            <section class="bg-white rounded-lg border border-slate-200 p-5">
-              <h3 class="font-bold text-slate-800 mb-4">Quote Options</h3>
+            <section class="bq-surface p-4">
+              <h2 class="text-sm font-bold text-slate-900 mb-3">Quote Options</h2>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <input id="exclusiveDelivery" type="checkbox" class="hidden" />
                 <input id="priorityDate" type="checkbox" class="hidden" />
@@ -240,22 +224,21 @@
             </section>
           </div>
 
-          <div class="col-span-4 space-y-5">
-            <section class="bg-white rounded-lg border border-slate-200 overflow-hidden sticky top-24">
-              <div class="px-5 py-4 border-b border-slate-200 bg-slate-50">
+          <div class="space-y-3">
+            <section class="bq-summary bq-surface overflow-hidden sticky top-20">
+              <div class="px-4 py-3 border-b border-slate-200">
                 <div class="flex items-center justify-between">
                   <div>
                     <h3 class="font-bold text-slate-800">Estimate Summary</h3>
                     <p class="text-xs text-slate-500 mt-1">Live pricing breakdown</p>
                   </div>
-                  <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Local</span>
                 </div>
               </div>
 
-              <div class="p-5 border-b border-slate-200">
+              <div class="p-4 border-b border-slate-200">
                 <p class="text-xs uppercase tracking-wide text-slate-400">Estimated Customer Price</p>
                 <div class="flex items-end justify-between mt-2">
-                  <h2 id="finalPrice" class="text-5xl font-bold text-slate-800">$0</h2>
+                  <h2 id="finalPrice" class="text-4xl font-bold text-slate-900">$0</h2>
                   <div class="text-right text-sm">
                     <p id="effectiveCostSummary" class="text-teal-700 font-semibold">Effective $/cu ft $0</p>
                     <p class="text-slate-400">Rounded up to $10</p>
@@ -263,7 +246,7 @@
                 </div>
               </div>
 
-              <div class="p-5 space-y-5">
+              <div class="p-4 space-y-3">
                 <div>
                   <p class="text-xs uppercase tracking-wide text-slate-400 mb-3">Broker Summary</p>
                   <div class="space-y-2 text-sm">
@@ -276,24 +259,29 @@
                   </div>
                 </div>
 
-                <div class="pt-4 border-t border-slate-200">
-                  <p class="text-xs uppercase tracking-wide text-slate-400 mb-3">Customer Conversation</p>
+                <details class="pt-3 border-t border-slate-200">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-800">Customer Conversation</summary>
+                  <p class="sr-only">Customer Conversation</p>
                   <div class="space-y-2 text-sm">
                     <div class="flex justify-between"><span>Route</span><span id="summaryRoute" class="font-semibold">-</span></div>
                     <div class="flex justify-between"><span>Vehicle Fit</span><span id="summaryVehicle" class="font-semibold">-</span></div>
                     <div class="flex justify-between"><span>Required Crew</span><span id="summaryCrew" class="font-semibold">0</span></div>
                     <div class="flex justify-between"><span>Special Handling</span><span id="summarySpecialHandling" class="font-semibold">$0</span></div>
                   </div>
-                </div>
+                </details>
 
-                <div class="pt-4 border-t border-slate-200 grid grid-cols-2 gap-3 text-sm">
+                <details class="pt-3 border-t border-slate-200">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-800">Secondary Metrics</summary>
+                  <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
                   <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><p class="text-xs text-slate-400">Effective Volume</p><p id="effectiveVolume" class="text-lg font-bold text-slate-800 mt-1">0</p></div>
                   <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><p class="text-xs text-slate-400">Physical Volume</p><p id="totalVolume" class="text-lg font-bold text-slate-800 mt-1">0</p></div>
                   <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><p class="text-xs text-slate-400">Total Weight</p><p id="totalWeight" class="text-lg font-bold text-slate-800 mt-1">0</p></div>
                   <div class="bg-slate-50 border border-slate-200 rounded-lg p-3"><p class="text-xs text-slate-400">Required Crew</p><p id="requiredCrew" class="text-lg font-bold text-amber-700 mt-1">0</p></div>
-                </div>
+                  </div>
+                </details>
 
-                <div class="pt-4 border-t border-slate-200">
+                <details class="pt-3 border-t border-slate-200">
+                  <summary class="cursor-pointer text-sm font-semibold text-slate-800">Readiness Details</summary>
                   <div class="flex items-center justify-between gap-3">
                     <div>
                       <p class="text-xs uppercase tracking-wide text-slate-400">Quote Readiness</p>
@@ -305,12 +293,12 @@
                   <p id="warningEnforcementNote" class="hidden mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
                     Blocking enforcement and manager approval are pending governance approval.
                   </p>
-                </div>
+                </details>
               </div>
 
-              <div class="border-t border-slate-200 p-5 space-y-3 bg-slate-50">
+              <div class="border-t border-slate-200 p-4 space-y-2 bg-slate-50">
                 <button id="sendToSheet" class="w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Save to Google Sheets</button>
-                <a href="estimate-document.html" data-generate-estimate class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Preview Estimate HTML / PDF</a>
+                <a href="estimate-document.html" data-generate-estimate class="block text-center w-full py-2 text-sm text-slate-600 hover:text-slate-900">Generate Estimate</a>
                 <a href="breakdown.html" data-admin-only class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Open Cost Breakdown</a>
                 <a href="ebol.html" data-admin-only class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Preview eBOL</a>
               </div>
