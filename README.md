@@ -26,12 +26,12 @@ Current implemented baseline:
 - ZIP Coverage, warning/readiness presentation, vehicle depreciation audit fields, and special requirement warnings are available for review without changing AS-IS pricing;
 - backend migration, production security hardening, and governed Save Variables are not enabled yet.
 
-Current checkpoints:
+Historical repository checkpoints (retained for traceability; not Current HEAD):
 
 ```text
 Implementation checkpoint: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
 Documentation synchronization checkpoint: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
-Current repository HEAD: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
+Historical repository checkpoint: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
 ```
 
 Active formula version:
@@ -45,16 +45,17 @@ Active formula version:
 
 Current limitations:
 
-- Actual Trip Input Form is not implemented.
+- Actual Trip Data is integrated as a frozen prototype with mock data; production input and lifecycle workflows are not implemented.
 - Mapping actual form inputs into `actualFinancialRecord` is not implemented.
 - Actual record persistence workflow is not implemented.
 - External actual-data integrations are not implemented.
 - Product Owner-approved stage revenue allocation, Route Economics activation, branch accounting, and payroll use are not implemented.
 - Protection Plan / Insurance and Damage Surcharge margin treatment is visible in Cost Breakdown, but it is not production-approved and is not separately marked up in the production formula.
-- Actual Trip Data / Logistics Operations is planned as a separate project and repository. SmartQuote `main` does not include `actual-trip.html`, `js/actualTrip.js`, or `docs/logistics-project-bootstrap/**`.
+- SmartQuote `main` includes the frozen prototype route `actual-trip.html` and `js/actualTrip.js`; `docs/logistics-project-bootstrap/**`, persistence, and real integrations are not included.
 
 Current documentation source:
 
+- [Documentation Index](./docs/README.md) — canonical entry point and task-specific context packs.
 - [Current State](./docs/current-state.md) — source of truth for implemented components, active pricing mode, domains, and limitations.
 - [Financial Output Contract v3](./docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md) — implemented canonical financial output contract.
 - [Cost Breakdown v3](./docs/calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md) — implemented contract-only financial UI.

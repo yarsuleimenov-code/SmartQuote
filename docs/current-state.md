@@ -1,5 +1,7 @@
 # SmartQuote Current State
 
+> Status: CURRENT cross-domain snapshot. Use [Documentation Index](./README.md) for task routing. Do not load this file by default for a local domain task.
+
 ## 1. Project Purpose
 
 SmartQuote is a test-mode broker pricing MVP for Zaberman LLC. It supports quote creation, local drafts, frozen estimate snapshots, customer estimate documents, internal financial review, and controlled pricing audit.

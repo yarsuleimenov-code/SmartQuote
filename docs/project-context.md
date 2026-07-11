@@ -104,15 +104,14 @@ Current financial review status, active pricing mode, control values, implemente
 
 ## Current Source of Truth
 
-`docs/current-state.md` is the single current-state source of truth for:
+`docs/current-state.md` is the cross-domain source of truth for:
 
-- implementation checkpoint;
-- documentation synchronization checkpoint;
-- current repository HEAD;
 - active pricing mode;
 - implemented components;
 - limitations;
 - not-implemented components.
+
+Use `docs/README.md` to select task context. Use Git itself for Current HEAD and commit history; documentation hashes are implementation or historical checkpoints, not a live HEAD pointer.
 
 This project-context file provides background only and must not be used as a competing roadmap.
 
@@ -125,6 +124,7 @@ This project-context file provides background only and must not be used as a com
 
 ## Documentation Map
 
+- `docs/README.md` is the canonical documentation entry point and context-pack index.
 - `docs/current-state.md` is the current source of truth for implemented components, domains, active pricing mode, and limitations.
 - `docs/current-handoff.md` is historical only and is superseded by `docs/current-state.md`.
 - `docs/calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md` documents the implemented financial output contract.
@@ -137,11 +137,6 @@ This project-context file provides background only and must not be used as a com
 
 ## Logistics Boundary
 
-Actual Trip Data / Logistics Operations is planned as a separate project and repository.
+Actual Trip Data is integrated into `main` as an internal Beta route with prototype product maturity.
 
-SmartQuote `main` does not include:
-
-- `actual-trip.html`;
-- `js/actualTrip.js`;
-- `docs/logistics-project-bootstrap/**`;
-- Actual Trip Data Prototype entry point in `estimates.html`.
+SmartQuote `main` contains `actual-trip.html` and `js/actualTrip.js`. The bootstrap pack `docs/logistics-project-bootstrap/**`, persistence, and real integrations were not transferred.

@@ -41,10 +41,8 @@ Work as a Senior Business Analyst, Product Manager, and Product Engineer.
 
 ## Project Context
 
-- Read `docs/project-context.md` first for a compact overview.
-- Use deeper docs only when relevant:
-  - `docs/pricing-engine-flow.md` for pricing logic.
-  - `docs/pricing-test-cases.md` for calculation checks.
-  - `docs/broker-product-pipeline.md` for near-term product direction.
-  - `docs/production-deployment.md` for deployment notes.
-
+- Start with `docs/README.md`, then select one task-specific context pack.
+- Default read order: `AGENTS.md` -> `docs/README.md` -> one domain document -> task files.
+- Read `docs/current-state.md` only for cross-domain implementation status, limitations, or checkpoint questions; it is not default context for local tasks.
+- Treat runtime and tests as implementation truth. Use historical and audit documents only when the index explicitly routes to them.
+- Keep `.codex/` and `outputs/timesheet_review/` out of commits.

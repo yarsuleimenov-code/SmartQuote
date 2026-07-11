@@ -1,5 +1,7 @@
 # Zaberman Operational Tower — Navigation Foundation
 
+Status: CURRENT navigation domain source. Actual Trip Data domain behavior is maintained in [Logistics / Actual Trip](./logistics-actual-trip.md).
+
 ## 1. Scope
 
 Phase 1 replaces the historical `MAIN / OPERATIONS / PRICING ENGINE / FUTURE / REFERENCE` sidebar grouping with a configuration-driven business navigation shell.
@@ -157,7 +159,7 @@ Product maturity values are `production`, `beta`, `prototype`, `planned`, `depre
 - Existing working routes, including Actual Trip Data, Cost Breakdown, Economics Review, Variables, References, ZIP Coverage, and Formulas, do not require admin login.
 - An authenticated admin sees the same eight modules plus Administration.
 - Login and logout change only Administration visibility. Public utility shows `Admin Login`; authenticated utility shows `Sign Out`.
-- The role hint remains `zabermanUserRole`; `?role=basic` retains its existing downgrade behavior.
+- The session role hint remains `zabermanUserRole`; public access does not depend on a legacy basic login.
 - The existing admin token, `/api/admin/session`, login, logout, and reload behavior are unchanged.
 - Administration visibility is an MVP navigation rule, not a complete RBAC or authorization model.
 
@@ -244,4 +246,4 @@ The full existing smoke suite remains the pricing/workflow regression gate.
 
 ## 16. Next Implementation Phase
 
-Phase 2 should complete browser/cross-viewport release sign-off for the integrated Actual Trip Data route and the remaining Navigation Foundation surfaces. It must not expand the prototype business logic, introduce RBAC, or create Planned pages. Real Logistics persistence/integrations, the business role matrix, Help destination, and Invoice ownership remain separate decisions.
+Phase 2 is Browser QA and Navigation Release Sign-off: verify public/admin login and logout, desktop/sidebar and responsive drawer behavior, Actual Trip Data routing, console errors, 404s, and supported viewports. It must not expand prototype business logic, introduce RBAC, or create Planned pages. Real Logistics persistence/integrations, the business role matrix, Help destination, and Invoice ownership remain separate decisions.
