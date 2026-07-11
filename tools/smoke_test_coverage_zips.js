@@ -91,7 +91,7 @@ assert(html.includes("ZIP Coefficient"), "Expected ZIP coefficient table column.
 assert(html.includes("Coverage"), "Expected Coverage table column.");
 assert(html.includes('aria-live="polite"'), "Expected accessible save status announcements.");
 assert(navigationConfig.includes('"coverage-zips.html"'), "Expected ZIP Coverage navigation registry entry.");
-assert(middleware.includes('"/coverage-zips.html"'), "Expected admin middleware protection.");
+assert(!middleware.includes('"/coverage-zips.html"'), "ZIP Coverage must not require admin middleware login.");
 
 console.log(JSON.stringify({
   records: records.length,

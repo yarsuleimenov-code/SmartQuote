@@ -108,8 +108,28 @@ for (const label of internalSectionLabels) {
 }
 
 const basicModules = runtime.visibleModules(registry, "basic");
-assert.deepStrictEqual(Array.from(basicModules, (module) => module.id), ["broker-calculator"], "Basic visibility must not expand access.");
+assert.deepStrictEqual(Array.from(basicModules, (module) => module.id), [
+  "broker-calculator",
+  "dispatching",
+  "logistics",
+  "warehouse",
+  "analytics",
+  "ceo",
+  "engine",
+  "knowledge-base",
+], "Public navigation must expose all modules except Administration.");
+assert(!basicModules.some((module) => module.id === "administration"), "Public navigation must hide Administration.");
+for (const publicModule of ["ceo", "engine", "logistics"]) {
+  assert(basicModules.some((module) => module.id === publicModule), `${publicModule} must be public.`);
+}
+assert(basicModules.flatMap((module) => module.items).some((item) => item.id === "actual-trip-data"), "Actual Trip Data must be public.");
 assert.strictEqual(adminModules.length, 9, "Admin must see all nine modules.");
+assert(adminModules.some((module) => module.id === "administration"), "Admin navigation must expose Administration.");
+assert.deepStrictEqual(
+  Array.from(adminModules, (module) => module.id).filter((id) => !basicModules.some((module) => module.id === id)),
+  ["administration"],
+  "Login/logout must change only Administration visibility.",
+);
 const estimatesHtml = fs.readFileSync(path.join(root, "estimates.html"), "utf8");
 assert(!estimatesHtml.includes("actual-trip.html") && !estimatesHtml.includes("Actual Trip Data Prototype"), "Historical Estimates entry point must not be restored.");
 
@@ -120,6 +140,15 @@ assert(fs.existsSync(path.join(root, "admin-login.html")), "Admin Login route mu
 
 const loader = fs.readFileSync(path.join(root, "sidebar.js"), "utf8");
 assert(loader.includes("js/navigationConfig.js") && loader.includes("js/navigation.js"), "sidebar.js must remain the compatibility entry point.");
+const navigationRuntime = fs.readFileSync(path.join(root, "js/navigation.js"), "utf8");
+assert(navigationRuntime.includes('href="admin-login.html"'), "Public utility must expose Admin Login.");
+assert(navigationRuntime.includes('id="adminLogout"'), "Admin utility must expose Sign Out.");
+assert(navigationRuntime.includes('fetch("/api/admin/session")'), "Existing admin session verification must remain.");
+assert(navigationRuntime.includes('fetch("/api/admin/logout"'), "Existing admin logout endpoint must remain.");
+const middleware = fs.readFileSync(path.join(root, "functions/_middleware.js"), "utf8");
+for (const publicRoute of ["actual-trip.html", "breakdown.html", "economics.html", "variables.html", "references.html", "coverage-zips.html", "formulas.html"]) {
+  assert(!middleware.includes(`"/${publicRoute}"`), `${publicRoute} must not require admin middleware login.`);
+}
 
 console.log(JSON.stringify({
   status: "passed",

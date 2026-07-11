@@ -56,8 +56,9 @@ Actual Trip Input Form, form-to-record mapping, and actual record persistence ar
 | Actual Financial Review UI | IMPLEMENTED | Browser QA passed for actual statuses and responsive widths. |
 | Draft Review | IMPLEMENTED | Live draft Cost Breakdown. |
 | Estimate Snapshot Review | IMPLEMENTED | Frozen snapshot Cost Breakdown. |
-| Operational Tower Navigation Foundation | IMPLEMENTED | Configuration-driven nine-module sidebar with legacy admin/basic compatibility; business pages and URLs unchanged. |
-| Actual Trip Data Navigation Integration | BETA / PROTOTYPE | Frozen screen restored unchanged as internal `actual-trip.html`; Logistics remains admin-only and real data/persistence/integrations are absent. |
+| Operational Tower Navigation Foundation | IMPLEMENTED | Configuration-driven nine-module sidebar with temporary public/admin MVP visibility. |
+| Actual Trip Data Navigation Integration | BETA / PROTOTYPE | Frozen screen restored unchanged as public internal `actual-trip.html`; real data/persistence/integrations are absent. |
+| Administration Access | ADMIN SESSION ONLY | Public sees eight modules; authenticated admin additionally sees Administration. Existing admin token/session endpoints are retained. |
 
 ## 4. Active Pricing Mode
 
@@ -266,7 +267,7 @@ Confirmed smoke tests include:
 - Cost Breakdown v3;
 - Cost Breakdown actuals UI;
 - workflow.
-- Operational Tower navigation registry, renderer contract, routes, statuses, ownership, persistence metadata, and admin/basic visibility.
+- Operational Tower navigation registry, renderer contract, routes, statuses, ownership, persistence metadata, and public/admin visibility.
 
 Operational Tower browser QA is not recorded as passed. The Codex in-app browser could not connect to the workspace localhost server during implementation; automated navigation and regression checks passed, but visual cross-browser verification remains required before release.
 
@@ -300,7 +301,7 @@ Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
 - branch accounting;
 - payroll use;
 - BI/reporting dashboards.
-- Operational Tower role/permission matrix and server-side route authorization;
+- Final Operational Tower role/permission matrix and Administration route authorization;
 - Actual Trip Data persistence, real integrations, approved Trip lifecycle/ownership, and final financial-section role matrix;
 - Planned Operational Tower business pages.
 

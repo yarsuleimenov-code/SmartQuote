@@ -137,13 +137,14 @@
     if (!root || root.dataset.navigationReady === "true") return null;
 
     const role = options.legacyRole || resolveLegacyRole(options.location || window.location, options.storage || window.localStorage);
+    const isAdminSession = role === "admin";
     const modules = visibleModules(NAV, role);
     const active = findActiveEntry(modules, (options.location || window.location).pathname);
     const storage = options.storage || window.localStorage;
     const savedExpanded = storage?.getItem(NAV.storageKey);
     const initialExpanded = resolveInitialExpanded(modules, active, savedExpanded);
 
-    root.innerHTML = `<aside class="zot-sidebar" aria-label="Operational Tower navigation"><header class="zot-brand"><img src="assets/favicon-32.png" alt="" /><span><strong>Zaberman</strong><small>Operational Tower</small></span></header><nav class="zot-module-list" aria-label="Business modules">${renderModules(modules, active, initialExpanded)}</nav><footer class="zot-utility"><span class="zot-utility__disabled" aria-disabled="true" title="Planned"><i data-lucide="circle-help" aria-hidden="true"></i>Help</span>${role === "admin" ? '<button id="adminLogout" type="button"><i data-lucide="log-out" aria-hidden="true"></i>Sign Out</button>' : '<a href="admin-login.html"><i data-lucide="shield-check" aria-hidden="true"></i>Admin Login</a>'}<a href="https://yarsuleimenov-code.github.io/lean-ideas-v2/" target="_blank" rel="noopener noreferrer"><i data-lucide="message-square-warning" aria-hidden="true"></i>Report an Issue</a></footer></aside>`;
+    root.innerHTML = `<aside class="zot-sidebar" aria-label="Operational Tower navigation"><header class="zot-brand"><img src="assets/favicon-32.png" alt="" /><span><strong>Zaberman</strong><small>Operational Tower</small></span></header><nav class="zot-module-list" aria-label="Business modules">${renderModules(modules, active, initialExpanded)}</nav><footer class="zot-utility"><span class="zot-utility__disabled" aria-disabled="true" title="Planned"><i data-lucide="circle-help" aria-hidden="true"></i>Help</span>${isAdminSession ? '<button id="adminLogout" type="button"><i data-lucide="log-out" aria-hidden="true"></i>Sign Out</button>' : '<a href="admin-login.html"><i data-lucide="shield-check" aria-hidden="true"></i>Admin Login</a>'}<a href="https://yarsuleimenov-code.github.io/lean-ideas-v2/" target="_blank" rel="noopener noreferrer"><i data-lucide="message-square-warning" aria-hidden="true"></i>Report an Issue</a></footer></aside>`;
     root.dataset.navigationReady = "true";
 
     const style = documentValue.createElement("style");
@@ -199,7 +200,7 @@
       }
     });
 
-    if (role === "admin" && !options.skipSessionCheck) {
+    if (isAdminSession && !options.skipSessionCheck) {
       fetch("/api/admin/session")
         .then((response) => response.ok ? response.json() : { isAdmin: false })
         .then((session) => {

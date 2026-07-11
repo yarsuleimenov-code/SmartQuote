@@ -10,11 +10,11 @@
     productMaturity: "planned",
     owner,
     order,
-    legacyVisibility: adminOnly,
+    legacyVisibility: allLegacyUsers,
     roles: [],
     permissions: permissions(),
   });
-  const page = (id, label, href, navigationStatus, productMaturity, owner, order, legacyVisibility = adminOnly) => ({
+  const page = (id, label, href, navigationStatus, productMaturity, owner, order, legacyVisibility = allLegacyUsers) => ({
     id,
     label,
     target: { type: "internal", href },
@@ -55,7 +55,7 @@
         icon: "truck",
         status: "active",
         order: 20,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -72,7 +72,7 @@
         icon: "route",
         status: "active",
         order: 30,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -94,7 +94,7 @@
         icon: "warehouse",
         status: "active",
         order: 40,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -112,7 +112,7 @@
         icon: "bar-chart-3",
         status: "active",
         order: 50,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -131,7 +131,7 @@
         icon: "chart-no-axes-combined",
         status: "active",
         order: 60,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -169,7 +169,7 @@
         icon: "settings-2",
         status: "active",
         order: 80,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [
@@ -188,7 +188,7 @@
         icon: "book-open",
         status: "active",
         order: 90,
-        legacyVisibility: adminOnly,
+        legacyVisibility: allLegacyUsers,
         roles: [],
         permissions: permissions(),
         items: [

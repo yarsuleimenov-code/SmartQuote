@@ -18,6 +18,7 @@ Key decisions supported by the audit:
 - Dispatching owns local pickup/delivery execution; Logistics owns interstate trip movement; Warehouse owns physical handling and eBOL.
 - The approved Logistics baseline already exists in Git branch `logistics-operations-extraction` at commit `a1741fada8629f39791892747bb392f2ebfd12fa`. It must be integrated, not redesigned or represented by invented Planned pages.
 - `Estimate Document` remains a permanent Broker Calculator menu item at `estimate-document.html`, while estimate-specific contextual links remain available.
+- Temporary MVP access decision: public users see every module except Administration; authenticated admin users additionally see Administration. Login/logout changes only that module.
 
 ## 2. Audit Scope
 
@@ -508,6 +509,8 @@ Rules:
 - UI hiding is not security.
 - Section-level finance access may be required on `breakdown.html`; decide whether to split the view or gate sections before implementation.
 
+Current temporary MVP behavior is intentionally broader than the future role matrix: Broker Calculator, Dispatching, Logistics, Warehouse, Analytics, CEO, Engine, and Knowledge Base are public. Administration alone depends on the existing admin session. Existing working routes no longer redirect to Admin Login. This is a product-access decision for the MVP, not evidence of final authorization design.
+
 ## 16. Navigation Configuration Proposal
 
 Recommended location for the next task: `js/navigationConfig.js` for data and `js/navigation.js` for rendering. Keep `sidebar.js` temporarily as a compatibility entry point that loads/calls the new renderer.
@@ -620,14 +623,13 @@ Define canonical entities and services, migrate browser-local operational record
 2. Does invoice/payment work belong in a new Billing module, CEO/Finance, an external accounting app, or remain contextual from Order?
 3. Which current prototype routes (`orders.html`, `ebol.html`, `economics.html`, `lifecycle.html`) should be visible as Beta versus hidden until shared storage exists?
 4. Which roles may view full Internal Cost Breakdown, and which fields belong in Broker Cost Summary?
-5. Is `Administration` visible only to Admin, or do Business Analyst/CFO receive limited subpages?
-6. Which roles may view/edit Engine pages? No role matrix is assumed by this audit.
-7. Are Knowledge Base materials hosted internally, externally, or in a connected document platform?
-8. Which system becomes authoritative for Customer/Contact and Invoice/Payment?
-9. Is desktop/laptop the only acceptance viewport for Phase 1, and what minimum supported width/height should be tested?
-10. May Dispatchers/Logisticians view order revenue and allocation, and who may edit or approve actual costs?
-11. Which system creates `TripID`, assigns truck/driver, and owns the weekly Schedule?
-12. Does Texas transfer preserve Trip ID or create parent/child Trips, and can orders/pieces span multiple Trips?
+5. Which roles may view/edit Engine pages after the temporary public MVP phase? No final role matrix is assumed by this audit.
+6. Are Knowledge Base materials hosted internally, externally, or in a connected document platform?
+7. Which system becomes authoritative for Customer/Contact and Invoice/Payment?
+8. Is desktop/laptop the only acceptance viewport for Phase 1, and what minimum supported width/height should be tested?
+9. May Dispatchers/Logisticians view order revenue and allocation, and who may edit or approve actual costs?
+10. Which system creates `TripID`, assigns truck/driver, and owns the weekly Schedule?
+11. Does Texas transfer preserve Trip ID or create parent/child Trips, and can orders/pieces span multiple Trips?
 
 ## 22. Implementation Estimate
 
@@ -647,7 +649,7 @@ Operational entities and external apps should be estimated separately after owne
 
 Execute **Phase 2: Browser QA and Navigation Release Sign-off**:
 
-- complete browser QA for all current routes using admin and basic visibility;
+- complete browser QA for all current routes using public and admin visibility;
 - verify desktop, laptop, drawer breakpoint, and low-height behavior;
 - verify active route, accordion persistence, Planned non-links, Beta badges, fixed utility footer, keyboard focus, Escape, backdrop, and link-close behavior;
 - verify `Estimate Document` menu and estimate-context navigation with query parameters;

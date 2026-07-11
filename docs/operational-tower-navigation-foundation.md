@@ -14,7 +14,7 @@ Implemented:
 - pathname-based active route detection;
 - one-module accordion with versioned persistence;
 - dense 232px three-zone sidebar;
-- existing admin/basic visibility compatibility;
+- temporary public/admin MVP visibility model;
 - responsive off-canvas drawer;
 - automated navigation smoke coverage.
 
@@ -151,14 +151,15 @@ Navigation status and product maturity are independent.
 
 Product maturity values are `production`, `beta`, `prototype`, `planned`, `deprecated`, and `unknown`.
 
-## 7. Legacy Admin/Basic Compatibility
+## 7. Temporary Public/Admin MVP Model
 
-- `basic` sees the five existing Broker Calculator routes: Quick Quote, Quote Draft, Drafts, Estimates, and Estimate Document.
-- `admin` sees all nine modules and the current admin routes.
-- Planned-only modules and items are admin-only until a business role matrix is approved.
+- Public users see eight modules: Broker Calculator, Dispatching, Logistics, Warehouse, Analytics, CEO, Engine, and Knowledge Base.
+- Existing working routes, including Actual Trip Data, Cost Breakdown, Economics Review, Variables, References, ZIP Coverage, and Formulas, do not require admin login.
+- An authenticated admin sees the same eight modules plus Administration.
+- Login and logout change only Administration visibility. Public utility shows `Admin Login`; authenticated utility shows `Sign Out`.
 - The role hint remains `zabermanUserRole`; `?role=basic` retains its existing downgrade behavior.
-- `/api/admin/session`, login, logout, and reload behavior are unchanged.
-- UI visibility is not route authorization.
+- The existing admin token, `/api/admin/session`, login, logout, and reload behavior are unchanged.
+- Administration visibility is an MVP navigation rule, not a complete RBAC or authorization model.
 
 ## 8. Active Route Detection
 
@@ -217,7 +218,7 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 
 - Role/permission fields are not enforced RBAC.
 - Help is visible as a disabled future utility because no approved Help destination exists.
-- Planned modules expose target architecture to admin users but have no routes.
+- Planned items remain non-interactive for both public and admin users; Administration is the only login-gated module.
 - Dynamic dependency loading may briefly delay sidebar content on a cold CDN/browser load; the fixed shell width applies immediately after renderer initialization.
 - Browser QA could not run in the Codex in-app browser because it could not connect to the workspace localhost server. Automated registry/renderer checks cover the navigation contract; visual cross-browser QA remains required before release.
 
@@ -236,7 +237,7 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 - hidden Invoices;
 - query-safe active route detection;
 - active-module priority and stored state;
-- admin/basic non-expansion;
+- public sees eight modules, admin sees nine, and login/logout changes only Administration;
 - `sidebar.js` compatibility loading.
 
 The full existing smoke suite remains the pricing/workflow regression gate.
