@@ -1,12 +1,22 @@
 # Broker Calculator Final UI Audit
 
-Status: CURRENT audit. Audit date: 2026-07-12. Scope: UI review only; no production code changed.
+Status: RELEASE SIGN-OFF COMPLETE. Audit date: 2026-07-12. Sign-off date: 2026-07-12. Scope: UI review only; no production code changed by the audit or sign-off.
 
 ## Executive Summary
 
 The Broker Calculator redesign is materially consistent with `docs/broker-compact-ui-foundation.md`. Quick Quote, Quote Draft, My Drafts, My Estimates, and Cost Breakdown v4 use compact headers, reduced section gaps, one-level surfaces, dense controls, collapsed secondary content, and clearer action hierarchy. Estimate Document remains an intentionally document-oriented customer artifact.
 
-No P0 issue was found. Four P1 issues should be addressed before final UI sign-off: mobile page overflow in Quote Draft and Estimate Document, duplicated Quick Quote workflow CTA, and stale `data-admin-only` gating in Quote Draft. Remaining findings are P2 consistency or maintainability improvements.
+No P0 issue was found. All four P1 findings were closed by `af8b0dd1b4ac0fde99db89dbf40756129cb8ab49` and verified again on `d5ba633eba19ca903b55c68ca6c2ffdbf21e7fee` during final release sign-off. Broker Calculator UI is approved for the current release; remaining findings are non-blocking P2 consistency or maintainability improvements.
+
+## Release Sign-off
+
+- **Decision:** Approved. No open P0 or P1 Broker UI findings.
+- **Tested main checkpoint:** `d5ba633eba19ca903b55c68ca6c2ffdbf21e7fee` (`Add Google Sheets payload v2 foundation`), which includes the P1 fix commit `af8b0dd1b4ac0fde99db89dbf40756129cb8ab49`.
+- **Responsive gate:** all six Broker pages passed at 1440, 1280, 1024, and 600 px without page-level horizontal overflow.
+- **Workflow gate:** Quick Quote Save Draft -> Convert to Full Quote -> Quote Draft preserved lead and item data; Generate Estimate, Preview, Breakdown, and existing route contracts remain covered by smoke tests.
+- **Access gate:** Open Cost Breakdown and Preview eBOL are visible without admin login. Google Sheet Payload retains its separately governed visibility.
+- **Document gate:** Estimate Document mobile screen layout fits 600 px; its independent print media contract remains present and unchanged.
+- **Runtime gate:** no application console errors or missing local assets. The existing Tailwind CDN development warning remains non-blocking.
 
 ## Audit Evidence
 
@@ -33,6 +43,8 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 
 ### BUI-01 — Quote Draft mobile page overflow
 
+- **Status:** Closed in `af8b0dd`; verified at 1440 / 1280 / 1024 / 600 during release sign-off.
+
 - **Page:** `index.html`
 - **Problem:** At 600px the document is 762px wide for a 585px client viewport. Route/form and item content is clipped and the browser displays a page-level horizontal scrollbar.
 - **Impact:** Mobile/tablet drawer users must pan the whole page to reach fields; this is a functional responsive regression.
@@ -41,6 +53,8 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 - **Affected files:** `index.html`, optionally `tools/smoke_test_workflow.js` or a focused responsive test.
 
 ### BUI-02 — Estimate Document mobile page overflow
+
+- **Status:** Closed in `af8b0dd`; screen-mode verified at 600 px and print media contract retained.
 
 - **Page:** `estimate-document.html`
 - **Problem:** At 600px the approved document renders at 794px wide for a 585px client viewport. Financial and shipment tables are clipped and require page-level horizontal panning.
@@ -51,6 +65,8 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 
 ### BUI-03 — Quick Quote duplicates the same workflow transition
 
+- **Status:** Closed in `af8b0dd`; exactly one visible Convert to Full Quote action remains in the summary.
+
 - **Page:** `quick-quote.html`
 - **Problem:** `Convert to Full Quote` appears as a dark CTA in both the compact header and the summary action area.
 - **Impact:** Two visually primary instances compete and contradict the foundation rule of one primary next action.
@@ -59,6 +75,8 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 - **Affected files:** `quick-quote.html`, `js/quickQuote.js`, workflow smoke assertions.
 
 ### BUI-04 — Working Quote Draft actions retain obsolete admin visibility
+
+- **Status:** Closed in `af8b0dd` for Cost Breakdown and eBOL. Google Sheet Payload remains intentionally separate from this finding.
 
 - **Page:** `index.html`
 - **Problem:** `Open Cost Breakdown`, `Preview eBOL`, and Google Sheet Payload still use `data-admin-only`. The current MVP rule states that only the Administration module is login-gated.
@@ -123,12 +141,12 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 
 | Page | Assessment | Notes |
 |---|---|---|
-| Quick Quote | Meets foundation with one P1 CTA issue and P2 mobile header polish | Form, warnings, items, summary, and drawer behave correctly |
-| Quote Draft | Meets desktop foundation; mobile requires correction | Access disclosure, summary stacking, actions, and warning states work |
+| Quick Quote | Release approved; P2 mobile header polish remains optional | Form, warnings, items, summary, CTA hierarchy, transfer, and drawer behave correctly |
+| Quote Draft | Release approved at desktop and mobile | Access disclosure, summary stacking, actions, item-local overflow, and warning states work |
 | My Drafts | Meets foundation | Empty/populated states, filters, backup, row actions, and notes are consistent |
 | My Estimates | Meets foundation with P2 table/terminology issues | Preview, Breakdown, overflow actions, filters, and backup work |
 | Cost Breakdown v4 | Meets CEO-oriented foundation | Tabs, Notes, responsive tab scrolling, source review, and print contracts pass |
-| Estimate Document | Approved; no redesign needed | Only the mobile viewport overflow requires a targeted non-print fix |
+| Estimate Document | Release approved; no redesign needed | Mobile screen layout and print contract are verified |
 
 ## What Does Not Require Change
 
@@ -140,15 +158,13 @@ No P0 issue was found. Four P1 issues should be addressed before final UI sign-o
 
 ## Recommended Atomic Backlog
 
-1. **P1 — Fix Quote Draft 600px page overflow.** Do not combine with visual token extraction.
-2. **P1 — Fix Estimate Document screen-only mobile overflow.** Preserve print/document layout.
-3. **P1 — Remove duplicate Quick Quote Convert to Full Quote CTA.** No other Quick Quote redesign.
-4. **P1 — Align Quote Draft working actions with Public 8 / Admin 9.** Address payload disclosure separately.
-5. **P2 — Extract accepted broker compact primitives into one stylesheet.** No markup redesign in the same task.
-6. **P2 — Normalize compact header rhythm after shared tokens exist.** Keep individual workflow actions unchanged.
-7. **P2 — Optimize My Drafts desktop table width.** No filter or storage changes.
-8. **P2 — Optimize My Estimates desktop table width.** No lifecycle changes.
-9. **P2 — Resolve `Converted to Invoice` status ownership.** Treat legacy compatibility as a product decision.
-10. **P2 — Synchronize My Estimates Preview terminology.** Documentation/copy-only change.
+Completed P1 work is retained above for traceability. The remaining backlog is:
+
+1. **P2 — Extract accepted broker compact primitives into one stylesheet.** No markup redesign in the same task.
+2. **P2 — Normalize compact header rhythm after shared tokens exist.** Keep individual workflow actions unchanged.
+3. **P2 — Optimize My Drafts desktop table width.** No filter or storage changes.
+4. **P2 — Optimize My Estimates desktop table width.** No lifecycle changes.
+5. **P2 — Resolve `Converted to Invoice` status ownership.** Treat legacy compatibility as a product decision.
+6. **P2 — Synchronize My Estimates Preview terminology.** Documentation/copy-only change.
 
 Each backlog item is intentionally independent and should receive its own focused implementation and verification.
