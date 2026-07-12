@@ -409,7 +409,7 @@
     };
     byId("quickAddItem").addEventListener("click", addQuickItem);
     byId("quickSaveDraft").addEventListener("click", saveFullDraft);
-    [byId("quickFullQuote"), byId("quickFullQuoteBottom")].forEach((link) => {
+    [byId("quickFullQuoteBottom")].filter(Boolean).forEach((link) => {
       link.addEventListener("click", saveFullDraft);
     });
     [byId("quickEstimateBottom")].filter(Boolean).forEach((link) => {

@@ -15,7 +15,19 @@
     .bq-control { width:100%; height:36px; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; }
     .bq-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
     #itemsBody input, #itemsBody select { min-height:36px; border-radius:7px; }
+    .bq-workspace, .bq-workspace > *, .bq-surface { min-width:0; }
     @media (max-width:1279px) { .bq-workspace { grid-template-columns:1fr !important; } .bq-summary { position:static !important; } }
+    @media (max-width:639px) {
+      main { min-width:0; }
+      main > header { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:8px 12px; }
+      main > header > div:last-child { flex-wrap:wrap; justify-content:flex-end; }
+      main > div { padding:12px !important; }
+      .bq-route-grid, .bq-customer-grid { grid-template-columns:minmax(0,1fr); }
+      .bq-route-grid > *, .bq-customer-grid > * { grid-column:1 / -1; }
+      .bq-route-grid > .bq-route-icon { display:none; }
+      .bq-access-grid { grid-template-columns:minmax(0,1fr); }
+      .bq-access-grid > div + div { border-left:0; border-top:1px solid #e2e8f0; padding-left:0; padding-top:12px; }
+    }
   </style>
 </head>
 
@@ -48,14 +60,14 @@
                 <span id="routeStatus" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Checking</span>
               </div>
 
-              <div class="grid grid-cols-12 gap-3">
+              <div class="bq-route-grid grid grid-cols-12 gap-3">
                 <label class="col-span-3 text-sm">
                   <span class="text-xs text-slate-400">Pickup ZIP</span>
                   <input id="pickupZip" data-recalculate class="bq-control font-bold" />
                   <span class="text-xs text-slate-400 mt-1 block">Zone: <b id="pickupZone" class="text-slate-700">-</b></span>
                 </label>
 
-                <div class="col-span-2 flex items-center justify-center pt-4">
+                <div class="bq-route-icon col-span-2 flex items-center justify-center pt-4">
                   <i data-lucide="truck" class="w-7 h-7 text-teal-600"></i>
                 </div>
 
@@ -77,7 +89,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-12 gap-3 mt-3 text-sm">
+              <div class="bq-customer-grid grid grid-cols-12 gap-3 mt-3 text-sm">
                 <label class="col-span-3">
                   <span class="text-xs text-slate-400">Lead Name</span>
                   <input id="leadName" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
@@ -106,7 +118,7 @@
 
               <details id="accessConditions" class="mt-3 border-t border-slate-200">
                 <summary class="cursor-pointer select-none py-3 text-sm font-bold text-slate-800">Access Conditions</summary>
-                <div class="grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-sm">
+                <div class="bq-access-grid grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-sm">
                   <div>
                     <h4 class="font-semibold text-slate-800 mb-3">Pickup</h4>
                     <div class="grid grid-cols-2 gap-3">
@@ -299,8 +311,8 @@
               <div class="border-t border-slate-200 p-4 space-y-2 bg-slate-50">
                 <button id="sendToSheet" class="w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Save to Google Sheets</button>
                 <a href="estimate-document.html" data-generate-estimate class="block text-center w-full py-2 text-sm text-slate-600 hover:text-slate-900">Generate Estimate</a>
-                <a href="breakdown.html" data-admin-only class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Open Cost Breakdown</a>
-                <a href="ebol.html" data-admin-only class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Preview eBOL</a>
+                <a href="breakdown.html" class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Open Cost Breakdown</a>
+                <a href="ebol.html" class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Preview eBOL</a>
               </div>
             </section>
 

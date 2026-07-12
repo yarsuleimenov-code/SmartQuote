@@ -254,6 +254,32 @@
       text-decoration: none;
     }
 
+    @media screen and (max-width: 600px) {
+      main { min-width: 0; }
+
+      .topbar {
+        height: auto;
+        min-height: 64px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+      }
+
+      .topbar > div:last-child { flex-wrap: wrap; }
+
+      .document {
+        width: calc(100% - 16px);
+        min-height: auto;
+        margin: 8px;
+        padding: 16px;
+      }
+
+      .header-row { flex-wrap: wrap; gap: 10px; }
+      .brand { min-width: 0; text-align: left; }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .table { display: block; max-width: 100%; overflow-x: auto; }
+    }
+
     @page {
       size: A4;
       margin: 8mm;
