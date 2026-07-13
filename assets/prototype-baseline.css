@@ -1,0 +1,31 @@
+body::before {
+  content: "PROTOTYPE · SYNTHETIC DATA ONLY · NOT FOR CUSTOMER USE";
+  position: fixed;
+  top: 0.5rem;
+  right: 0.75rem;
+  z-index: 9999;
+  max-width: calc(100vw - 1.5rem);
+  border: 1px solid rgb(251 191 36);
+  border-radius: 9999px;
+  background: rgb(255 251 235 / 0.96);
+  padding: 0.3rem 0.65rem;
+  color: rgb(146 64 14);
+  font: 700 0.65rem/1.1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.035em;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.12);
+}
+
+@media (max-width: 640px) {
+  body::before {
+    right: 0.5rem;
+    max-width: calc(100vw - 1rem);
+    font-size: 0.56rem;
+  }
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}

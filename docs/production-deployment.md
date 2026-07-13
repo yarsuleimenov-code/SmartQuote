@@ -55,6 +55,18 @@ Do not set these flags for the default deployed prototype. The frontend does not
 
 The test Apps Script project must use matching Script Properties. The quote/estimate writer requires `SMARTQUOTE_ENVIRONMENT=test` and `ENABLE_TEST_SHEETS_WRITES=true`. The separate Pricing Admin test script requires `SMARTQUOTE_ENVIRONMENT=test` and `ENABLE_TEST_PRICING_ADMIN_WRITES=true`. Missing properties deny writes.
 
+## Public Demo Browser Baseline
+
+- Root pages load pinned local Tailwind `3.4.17` CSS and Lucide `0.468.0`; no runtime UI script is loaded from a CDN.
+- `_headers` enables HSTS, nosniff, frame denial, Referrer-Policy, Permissions-Policy and no-store HTML caching on Cloudflare Pages.
+- CSP is intentionally `Report-Only` while legacy inline scripts remain. It excludes `unsafe-eval`; enforcement should be enabled only after inline scripts are moved to local files or nonces/hashes are introduced.
+- Every root page displays `Prototype · Synthetic Data Only · Not for Customer Use`; the label is hidden in print output.
+- Rebuild static Tailwind CSS after adding new utility classes:
+
+```powershell
+pnpm dlx tailwindcss@3.4.17 -i assets/tailwind-input.css -o assets/vendor/tailwind-3.4.17.min.css --minify --content './*.html,./js/*.js,./sidebar.js'
+```
+
 The Pages Function at `functions/api/sheets/save.js` injects `SHEETS_AUTH_TOKEN` server-side before forwarding the request to Apps Script.
 
 `ADMIN_AUTH_TOKEN` is the token entered on `admin-login.html`.
