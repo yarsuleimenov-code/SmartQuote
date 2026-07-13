@@ -373,34 +373,34 @@
   function statusTone(value) {
     const raw = String(value || "").toUpperCase();
     if (raw.includes("CRITICAL") || raw.includes("INVALID") || raw.includes("DISCREPANCY") || raw.includes("REQUIRES_REVIEW") || raw.includes("MISSING")) {
-      return "bg-red-50 text-red-700 border-red-200";
+      return "text-red-700";
     }
     if (raw.includes("WARNING") || raw.includes("PARTIAL") || raw.includes("DRAFT") || raw.includes("IN_TRANSIT") || raw.includes("AT_INTERMEDIATE")) {
-      return "bg-amber-50 text-amber-800 border-amber-200";
+      return "text-amber-700";
     }
     if (raw.includes("PLANNED") || raw.includes("NOT_STARTED") || raw.includes("NOT_ALLOCATED") || raw.includes("EXCLUDED")) {
-      return "bg-slate-100 text-slate-700 border-slate-200";
+      return "text-slate-500";
     }
     if (raw.includes("COMPLETE") || raw.includes("COMPLETED") || raw.includes("ALLOCATED") || raw.includes("COLLECTED") || raw.includes("READY")) {
-      return "bg-green-50 text-green-700 border-green-200";
+      return "text-green-700";
     }
-    return "bg-blue-50 text-blue-700 border-blue-200";
+    return "text-blue-700";
   }
 
   function toneClass(tone) {
     const tones = {
-      blue: "text-blue-700 bg-blue-50 border-blue-200",
-      amber: "text-amber-800 bg-amber-50 border-amber-200",
-      red: "text-red-700 bg-red-50 border-red-200",
-      purple: "text-purple-700 bg-purple-50 border-purple-200",
-      teal: "text-teal-700 bg-teal-50 border-teal-200",
-      slate: "text-slate-700 bg-slate-50 border-slate-200",
+      blue: "text-blue-700",
+      amber: "text-amber-700",
+      red: "text-red-700",
+      purple: "text-purple-700",
+      teal: "text-teal-700",
+      slate: "text-slate-500",
     };
     return tones[tone] || tones.slate;
   }
 
   function badge(value) {
-    return `<span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusTone(value)}">${escapeHtml(value)}</span>`;
+    return `<span class="at-status ${statusTone(value)}"><span class="at-status-dot" aria-hidden="true"></span>${escapeHtml(value)}</span>`;
   }
 
   function renderMetadata() {
@@ -440,7 +440,7 @@
     ];
 
     byId("manifestSource").innerHTML = rows.map(([label, value]) => `
-      <p class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-500">${escapeHtml(label)}<br><b class="text-slate-700">${escapeHtml(value)}</b></p>
+      <p class="border-l-2 border-slate-200 pl-3 text-slate-500">${escapeHtml(label)}<br><b class="text-slate-700">${escapeHtml(value)}</b></p>
     `).join("");
   }
 
@@ -457,16 +457,16 @@
       ["#issues", "Issues"],
     ];
     byId("sectionNav").innerHTML = sections.map(([href, label]) => `
-      <a href="${href}" class="rounded-lg border border-slate-200 px-3 py-2 text-slate-600 hover:bg-slate-50">${label}</a>
+      <a href="${href}" class="shrink-0 border-b-2 border-transparent px-3 py-3 text-slate-600 hover:border-teal-300 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">${label}</a>
     `).join("");
   }
 
   function renderSummaryCards() {
     byId("summaryCards").innerHTML = summaryCards.map((card) => `
-      <article class="bg-white rounded-lg border border-slate-200 p-4">
+      <article class="border-b border-slate-100 px-3 py-2 sm:border-b-0 sm:border-r last:border-0">
         <p class="text-xs text-slate-400">${escapeHtml(card.label)}</p>
-        <p class="mt-1 text-2xl font-bold text-slate-800">${escapeHtml(card.value)}</p>
-        <span class="mt-3 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${toneClass(card.tone)}">${escapeHtml(card.status)}</span>
+        <p class="mt-1 text-xl font-bold text-slate-800">${escapeHtml(card.value)}</p>
+        <span class="at-status mt-1 ${toneClass(card.tone)}"><span class="at-status-dot" aria-hidden="true"></span>${escapeHtml(card.status)}</span>
       </article>
     `).join("");
   }
@@ -475,7 +475,7 @@
     byId("routeTimeline").innerHTML = `
       <div class="grid gap-3 xl:grid-cols-5">
         ${timeline.map((node, index) => `
-          <article class="relative rounded-lg border ${node.kind === "Intermediate Warehouse" ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"} p-4">
+          <article class="relative rounded-lg border ${node.kind === "Intermediate Warehouse" ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"} p-3">
             ${index < timeline.length - 1 ? `<div class="hidden xl:block absolute top-8 -right-4 h-0.5 w-5 bg-slate-300"></div>` : ""}
             <p class="text-xs font-semibold uppercase text-slate-400">${escapeHtml(node.kind)}</p>
             <h4 class="mt-1 font-bold text-slate-800">${escapeHtml(node.title)}</h4>
@@ -495,7 +495,7 @@
 
   function renderFilters() {
     byId("orderFilters").innerHTML = filterLabels.map(([value, label]) => `
-      <button type="button" data-order-filter="${value}" class="rounded-full border px-3 py-1.5 text-xs font-semibold ${value === activeFilter ? "border-slate-800 bg-slate-800 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}">
+      <button type="button" data-order-filter="${value}" class="at-control border px-3 py-1.5 text-xs font-semibold ${value === activeFilter ? "border-teal-600 bg-teal-50 text-teal-800" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}">
         ${escapeHtml(label)}
       </button>
     `).join("");
@@ -513,7 +513,7 @@
     const visibleOrders = orders.filter((order) => order.filterTags.includes(activeFilter));
     byId("ordersTableBody").innerHTML = visibleOrders.map((order) => `
       <tr>
-        <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(order.id)}</td>
+        <td class="font-semibold text-slate-800">${escapeHtml(order.id)}</td>
         <td class="px-4 py-3">${escapeHtml(order.estimateId)}</td>
         <td class="px-4 py-3">${escapeHtml(order.title)}</td>
         <td class="px-4 py-3">${escapeHtml(order.origin)}</td>
@@ -528,7 +528,7 @@
         <td class="px-4 py-3">${badge(order.allocationStatus)}</td>
         <td class="px-4 py-3">${badge(order.actualWorkflowStatus)}</td>
         <td class="px-4 py-3">${badge(order.financialReviewStatus)}</td>
-        <td class="px-4 py-3">
+        <td>
           <div class="flex justify-end gap-2">
             <button type="button" data-placeholder-action class="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">View</button>
             <a href="breakdown.html" class="rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50">Open Cost Breakdown</a>
@@ -551,7 +551,7 @@
 
   function renderLegs() {
     byId("tripLegs").innerHTML = legs.map((leg, index) => `
-      <details class="rounded-lg border border-slate-200 p-4" ${index === 0 ? "open" : ""}>
+      <details class="rounded-lg border border-slate-200 p-3" ${index === 0 ? "open" : ""}>
         <summary class="cursor-pointer">
           <div class="inline-flex w-full flex-col gap-3 align-middle lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -639,7 +639,7 @@
 
   function renderAllocation() {
     byId("allocationSummary").innerHTML = allocationSummary.map(([label, value]) => `
-      <article class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <article class="border-l-2 border-slate-200 pl-3 py-1">
         <p class="text-xs text-slate-400">${escapeHtml(label)}</p>
         <p class="mt-1 text-xl font-bold text-slate-800">${escapeHtml(value)}</p>
       </article>
@@ -657,7 +657,7 @@
 
   function renderReconciliation() {
     byId("reconciliationBlocks").innerHTML = reconciliation.map((block) => `
-      <article class="rounded-lg border border-slate-200 p-4">
+      <article class="border-l-2 border-slate-200 pl-3 py-2">
         <h4 class="font-bold text-slate-800">${escapeHtml(block.title)}</h4>
         <div class="mt-3 divide-y divide-slate-100 text-sm">
           ${block.rows.map(([label, value]) => row(label, value)).join("")}

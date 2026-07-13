@@ -10,6 +10,22 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .at-page { display: grid; min-width: 0; gap: 12px; }
+    .at-page > *, .at-surface { min-width: 0; }
+    .at-surface { border: 1px solid #dbe3ee; border-radius: 8px; background: #fff; padding: 14px 16px; }
+    .at-page section { scroll-margin-top: 5.5rem; }
+    .at-table th, .at-table td { padding: 9px 12px; line-height: 1.25; vertical-align: middle; }
+    .at-table th { font-size: 12px; font-weight: 600; }
+    .at-table td { font-size: 12px; }
+    .at-control { min-height: 36px; border-radius: 7px; }
+    .at-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+    .at-status-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: currentColor; }
+    @media (max-width: 640px) {
+      .at-surface { padding: 12px; }
+      .at-page { padding: 12px; }
+    }
+  </style>
 </head>
 
 <body class="bg-slate-100 text-slate-700">
@@ -31,20 +47,20 @@
         </div>
       </header>
 
-      <div class="p-4 lg:p-6">
-        <section class="bg-white rounded-lg border border-slate-200 p-5 mb-5">
-          <div class="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+      <div class="at-page p-4 lg:p-5">
+        <section class="at-surface">
+          <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div>
-              <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-bold text-slate-800">Actual Trip Data</h1>
-                <span id="tripIdBadge" class="px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-700 font-semibold">Trip</span>
-                <span id="tripDirectionBadge" class="px-3 py-1 text-xs rounded-full bg-slate-100 text-slate-700 font-semibold">Direction</span>
-                <span id="tripStatusBadge" class="px-3 py-1 text-xs rounded-full bg-amber-100 text-amber-800 font-semibold">Status</span>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h1 class="text-base font-bold text-slate-800">Trip Overview</h1>
+                <span id="tripIdBadge" class="at-status text-blue-700">Trip</span>
+                <span id="tripDirectionBadge" class="at-status text-slate-600">Direction</span>
+                <span id="tripStatusBadge" class="at-status text-amber-700">Status</span>
               </div>
-              <p class="text-sm text-slate-500 mt-2 max-w-4xl">
+              <p class="mt-1 text-xs text-slate-500 max-w-3xl">
                 Capture actual trip operations, warehouse events, and trip-level costs before per-order financial review.
               </p>
-              <p class="mt-3 inline-flex rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              <p class="mt-3 border-l-2 border-amber-400 pl-3 text-xs text-amber-800">
                 Wireframe prototype - launched standalone for UX validation. No calculation, persistence, or integration is implemented.
               </p>
             </div>
@@ -53,26 +69,26 @@
           </div>
         </section>
 
-        <nav class="bg-white rounded-lg border border-slate-200 p-3 mb-5">
-          <div id="sectionNav" class="flex flex-wrap gap-2 text-sm"></div>
+        <nav class="at-surface py-0">
+          <div id="sectionNav" class="flex overflow-x-auto text-sm"></div>
         </nav>
 
-        <section id="overview" class="scroll-mt-24 mb-5">
-          <div id="summaryCards" class="grid gap-4 md:grid-cols-2 xl:grid-cols-6"></div>
+        <section id="overview" class="at-surface">
+          <div id="summaryCards" class="grid gap-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"></div>
         </section>
 
-        <section id="route" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="route" class="at-surface">
           <div class="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h3 class="font-bold text-slate-800">Route Timeline</h3>
               <p class="mt-1 text-xs text-slate-500">Texas is shown as a first-class route node because unload, transfer, and continuation decisions happen there.</p>
             </div>
-            <span class="text-xs px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">CA -> TX -> NJ</span>
+            <span class="at-status text-blue-700"><span class="at-status-dot"></span>CA -&gt; TX -&gt; NJ</span>
           </div>
           <div id="routeTimeline" class="mt-5"></div>
         </section>
 
-        <section id="orders" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="orders" class="at-surface">
           <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h3 class="font-bold text-slate-800">Orders in Trip</h3>
@@ -82,7 +98,7 @@
           </div>
           <div id="manifestSource" class="mt-4 grid gap-3 text-sm md:grid-cols-3 xl:grid-cols-6"></div>
           <div class="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="min-w-[1720px] w-full text-sm">
+            <table class="at-table min-w-[1720px] w-full text-sm">
               <thead class="bg-slate-50 text-slate-500">
                 <tr>
                   <th class="text-left px-4 py-3">Order ID</th>
@@ -108,7 +124,7 @@
           </div>
         </section>
 
-        <section id="legs" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="legs" class="at-surface">
           <div>
             <h3 class="font-bold text-slate-800">Trip Legs</h3>
             <p class="mt-1 text-xs text-slate-500">Wireframe only - no actual calculation or persistence is implemented.</p>
@@ -116,13 +132,13 @@
           <div id="tripLegs" class="mt-4 space-y-3"></div>
         </section>
 
-        <section id="texas" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="texas" class="at-surface">
           <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h3 class="font-bold text-slate-800">Texas Intermediate Warehouse Event</h3>
               <p class="mt-1 text-xs text-slate-500">Dedicated operational event for unload, hold, transfer, reload, and next-trip handling.</p>
             </div>
-            <span class="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">AT_INTERMEDIATE_WAREHOUSE</span>
+            <span class="at-status text-amber-700"><span class="at-status-dot"></span>AT_INTERMEDIATE_WAREHOUSE</span>
           </div>
           <div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
             Orders unloaded at Texas should not receive costs from later legs unless they continue in the trip.
@@ -130,11 +146,11 @@
           <div id="texasEvent" class="mt-4 grid gap-4 xl:grid-cols-2"></div>
         </section>
 
-        <section id="revenue" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="revenue" class="at-surface">
           <h3 class="font-bold text-slate-800">Order-Level Revenue</h3>
           <p class="mt-1 text-xs text-slate-500">Revenue remains order-level, not trip-level.</p>
           <div class="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="min-w-[980px] w-full text-sm">
+            <table class="at-table min-w-[980px] w-full text-sm">
               <thead class="bg-slate-50 text-slate-500">
                 <tr>
                   <th class="text-left px-4 py-3">Order ID</th>
@@ -153,17 +169,17 @@
           </div>
         </section>
 
-        <section id="allocation" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5 mb-5">
+        <section id="allocation" class="at-surface">
           <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h3 class="font-bold text-slate-800">Allocation Preview</h3>
               <p class="mt-1 text-xs text-slate-500">Conceptual preview only. No allocation engine is implemented.</p>
             </div>
-            <span class="text-xs px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold">PREVIEW ONLY</span>
+            <span class="at-status text-purple-700"><span class="at-status-dot"></span>PREVIEW ONLY</span>
           </div>
           <div id="allocationSummary" class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4"></div>
           <div class="mt-4 overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="min-w-[780px] w-full text-sm">
+            <table class="at-table min-w-[780px] w-full text-sm">
               <thead class="bg-slate-50 text-slate-500">
                 <tr>
                   <th class="text-left px-4 py-3">Order ID</th>
@@ -177,14 +193,14 @@
           </div>
         </section>
 
-        <section id="reconciliation" class="scroll-mt-24 mb-5">
-          <details class="bg-white rounded-lg border border-slate-200 p-5" open>
+        <section id="reconciliation">
+          <details class="at-surface">
             <summary class="cursor-pointer font-semibold text-slate-800">Reconciliation</summary>
             <div id="reconciliationBlocks" class="mt-4 grid gap-4 lg:grid-cols-3"></div>
           </details>
         </section>
 
-        <section id="issues" class="scroll-mt-24 bg-white rounded-lg border border-slate-200 p-5">
+        <section id="issues" class="at-surface">
           <h3 class="font-bold text-slate-800">Validation and Review Issues</h3>
           <p class="mt-1 text-xs text-slate-500">Mock issue list for reviewing where operational and financial discrepancies would be surfaced.</p>
           <div id="issuesPanel" class="mt-4 space-y-3"></div>
