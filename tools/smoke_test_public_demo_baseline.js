@@ -11,7 +11,7 @@ assert(htmlFiles.length > 0, "Expected root HTML pages.");
 const externalRuntimeScripts = [];
 htmlFiles.forEach((file) => {
   const html = fs.readFileSync(file, "utf8");
-  assert(html.includes('href="assets/prototype-baseline.css"'), `${file} must load the prototype baseline label.`);
+  assert(html.includes('href="assets/prototype-baseline.css"'), `${file} must load the shared prototype baseline asset.`);
   assert(html.includes('href="assets/vendor/tailwind-3.4.17.min.css"'), `${file} must load pinned static Tailwind CSS.`);
   if (html.includes("data-lucide=")) {
     assert(html.includes('src="assets/vendor/lucide-0.468.0.js"'), `${file} must load pinned local Lucide.`);
@@ -29,9 +29,8 @@ assert(externalRuntimeScripts.length === 0, `External runtime scripts remain: ${
 ].forEach((file) => assert(fs.existsSync(file) && fs.statSync(file).size > 0, `Missing baseline asset: ${file}`));
 
 const css = fs.readFileSync("assets/prototype-baseline.css", "utf8");
-assert(css.includes("SYNTHETIC DATA ONLY"), "Prototype label must state the synthetic-data boundary.");
-assert(css.includes("NOT FOR CUSTOMER USE"), "Prototype label must state the customer-use boundary.");
-assert(css.includes("@media print"), "Prototype label must not alter printed prototype documents.");
+assert(!css.includes("body::before"), "Shared baseline must not inject a fixed overlay over page controls.");
+assert(!css.includes("SYNTHETIC DATA ONLY") && !css.includes("NOT FOR CUSTOMER USE"), "Global prototype badge copy must be removed.");
 
 const headers = fs.readFileSync("_headers", "utf8");
 [

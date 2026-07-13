@@ -1,5 +1,5 @@
 (function () {
-  const broker = Object.freeze({ id: "BR-DEMO-001", name: "Alex Morgan", label: "Alex Morgan — Demo Broker" });
+  const broker = Object.freeze({ id: "BR-DEMO-001", name: "Arthur Morgan", label: "Arthur Morgan" });
 
   const periods = Object.freeze([
     {

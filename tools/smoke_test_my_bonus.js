@@ -24,7 +24,7 @@ for (const file of ["js/myBonusData.js", "js/myBonus.js"]) {
 const data = context.window.MyBonusMockData;
 const app = context.window.MyBonusApp;
 assert(data && app, "My Bonus data and app contracts must load.");
-assert.strictEqual(data.broker.label, "Alex Morgan — Demo Broker");
+assert.strictEqual(data.broker.label, "Arthur Morgan");
 assert(Object.isFrozen(data) && Object.isFrozen(data.periods), "Mock data container must be fixed.");
 assert.strictEqual(data.defaultPeriodId, "2026-07");
 

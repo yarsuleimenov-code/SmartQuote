@@ -60,7 +60,7 @@ The test Apps Script project must use matching Script Properties. The quote/esti
 - Root pages load pinned local Tailwind `3.4.17` CSS and Lucide `0.468.0`; no runtime UI script is loaded from a CDN.
 - `_headers` enables HSTS, nosniff, frame denial, Referrer-Policy, Permissions-Policy and no-store HTML caching on Cloudflare Pages.
 - CSP is intentionally `Report-Only` while legacy inline scripts remain. It excludes `unsafe-eval`; enforcement should be enabled only after inline scripts are moved to local files or nonces/hashes are introduced.
-- Every root page displays `Prototype · Synthetic Data Only · Not for Customer Use`; the label is hidden in print output.
+- The former fixed prototype badge was removed because it obscured page controls. Prototype/mock boundaries must be stated in the relevant page content without a global overlay.
 - Rebuild static Tailwind CSS after adding new utility classes:
 
 ```powershell

@@ -8,7 +8,7 @@ Status: approved product direction; wireframe scope
 
 Keep the Broker Calculator navigation position previously reserved for `Cost Summary`, but repurpose it as **My Bonus**: a personal monthly bonus forecast for one signed-in broker.
 
-The first version is a wireframe with deterministic synthetic data for `Alex Morgan — Demo Broker`. It is not connected to Quote/Estimate storage, pricing, payroll, Google Sheets, or Apps Script. Values and tier rules demonstrate the intended interaction only and are not company compensation policy or a payroll commitment.
+The first version is a wireframe with deterministic synthetic data for `Arthur Morgan`. It is not connected to Quote/Estimate storage, pricing, payroll, Google Sheets, or Apps Script. Values and tier rules demonstrate the intended interaction only and are not company compensation policy or a payroll commitment.
 
 ## Repository evidence
 
@@ -68,7 +68,7 @@ My Bonus is therefore not a pricing breakdown. It is a personal performance and 
 
 ## Recommended TO-BE
 
-`Broker Calculator → My Bonus` opens a working page for `Alex Morgan — Demo Broker`. The user selects a fixed demo month and sees calculation status, compact KPIs, tier progress, a transparent order contribution table, exclusion/review reasons, and a collapsible calculation explanation.
+`Broker Calculator → My Bonus` opens a working page for `Arthur Morgan`. The user selects a fixed demo month and sees calculation status, compact KPIs, tier progress, a transparent order contribution table, exclusion/review reasons, and a collapsible calculation explanation.
 
 The page must always label the output as prototype/mock compensation data and distinguish:
 
