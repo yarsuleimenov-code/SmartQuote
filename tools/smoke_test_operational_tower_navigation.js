@@ -92,8 +92,24 @@ for (const [id, owner] of Object.entries(ownership)) {
   assert.strictEqual(items.find((item) => item.id === id)?.owner, owner, `${id} owner must be ${owner}.`);
 }
 
-assert.strictEqual(runtime.normalizeRoute("/estimates.html?estimateId=ES-1#review"), "estimates.html");
+assert.strictEqual(runtime.normalizeRoute("/estimates.html?estimateId=ES-1#review"), "estimates");
 const adminModules = runtime.visibleModules(registry, "admin");
+const visibleRoutedItems = adminModules.flatMap((module) => module.items).filter((item) => item.target?.href);
+for (const item of visibleRoutedItems) {
+  const extensionless = item.target.href.replace(/\.html$/i, "");
+  for (const pathname of [
+    `/${item.target.href}`,
+    `/${extensionless}`,
+    `/deployed/runtime/${item.target.href}`,
+    `/deployed/runtime/${extensionless}/`,
+    `/${extensionless}?source=smoke#current`,
+  ]) {
+    const activeRoute = runtime.findActiveEntry(adminModules, pathname);
+    assert.strictEqual(activeRoute.item?.id, item.id, `${pathname} must activate ${item.id}.`);
+    assert.strictEqual(runtime.resolveInitialExpanded(adminModules, activeRoute, "engine"), activeRoute.module.id, `${pathname} must expand its active module.`);
+    assert.strictEqual(visibleRoutedItems.filter((candidate) => runtime.normalizeRoute(candidate.target.href) === activeRoute.currentRoute).length, 1, `${pathname} must match exactly one sidebar item.`);
+  }
+}
 const activeEstimate = runtime.findActiveEntry(adminModules, "/estimate-document.html?estimateId=ES-1");
 assert.strictEqual(activeEstimate.item.id, "estimate-document", "Query parameters must not break active route detection.");
 assert.strictEqual(runtime.resolveInitialExpanded(adminModules, activeEstimate, "engine"), "broker-calculator", "Active module must override saved state.");

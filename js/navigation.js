@@ -4,7 +4,8 @@
 
   function normalizeRoute(pathname) {
     const clean = String(pathname || "").split("?")[0].split("#")[0].replace(/\\/g, "/");
-    return clean.split("/").filter(Boolean).pop() || "index.html";
+    const route = clean.split("/").filter(Boolean).pop() || "index";
+    return route.replace(/\.html$/i, "");
   }
 
   function resolveLegacyRole(locationValue = window.location, storage = window.localStorage) {
