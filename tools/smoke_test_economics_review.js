@@ -85,6 +85,8 @@ includes(html, "whitespace-nowrap", "Orders table should prevent wrapping in com
 includes(js, "floorStatusIndicator(order.floorStatus)", "Orders Floor Status should use the compact professional indicator");
 includes(js, "warningList(warnings)", "Orders Warnings should use the compact severity list");
 assert(!js.includes("warnings.map((warning) => badge(warning.type))"), "Orders Warnings must not return to pill badges.");
+assert(!js.includes('inline-flex rounded-full px-2 py-1'), "Shared Economics Review statuses must not render as pills.");
+assert(!js.includes('inline-flex rounded-full border px-2.5'), "Recommended Actions must not render as pills.");
 assert(!js.includes("CEO Preview changes quoted revenue"), "CEO insight block must not include hardcoded narrative text.");
 assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must not include scenario-specific margin narrative.");
 

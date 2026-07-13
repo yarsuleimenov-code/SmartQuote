@@ -622,15 +622,16 @@
 
   function statusClass(value) {
     const normalized = String(value || "").toLowerCase();
-    if (normalized.includes("critical") || normalized.includes("negative") || normalized.includes("below")) return "bg-red-100 text-red-700";
-    if (normalized.includes("warning") || normalized.includes("review") || normalized.includes("low") || normalized.includes("missing")) return "bg-amber-100 text-amber-800";
-    if (normalized.includes("approved") || normalized.includes("standard") || normalized.includes("active")) return "bg-green-100 text-green-700";
-    if (normalized.includes("info") || normalized.includes("viewed")) return "bg-blue-100 text-blue-700";
-    return "bg-slate-100 text-slate-600";
+    if (normalized.includes("critical") || normalized.includes("negative") || normalized.includes("below")) return ["bg-red-500", "text-red-700"];
+    if (normalized.includes("warning") || normalized.includes("review") || normalized.includes("low") || normalized.includes("missing")) return ["bg-amber-500", "text-amber-800"];
+    if (normalized.includes("approved") || normalized.includes("standard") || normalized.includes("active")) return ["bg-emerald-500", "text-slate-700"];
+    if (normalized.includes("info") || normalized.includes("viewed")) return ["bg-slate-400", "text-slate-600"];
+    return ["bg-slate-400", "text-slate-600"];
   }
 
-  function badge(value) {
-    return `<span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClass(value)}">${escapeHtml(value || dash)}</span>`;
+  function badge(value, toneValue = value) {
+    const [dotClass, textClass] = statusClass(toneValue);
+    return `<span class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold ${textClass}"><span class="h-1.5 w-1.5 rounded-full ${dotClass}" aria-hidden="true"></span>${escapeHtml(value || dash)}</span>`;
   }
 
   function floorStatusIndicator(value) {
@@ -1000,7 +1001,7 @@
       : emptyOverviewState("No major risks for selected period.");
 
     byId("erRecommendedActions").innerHTML = buildExecutiveActions(orders, pricingMode, summary).map(([action, tone]) => `
-      <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${tone === "red" ? "border-red-200 bg-red-50 text-red-700" : tone === "amber" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-green-200 bg-green-50 text-green-700"}">
+      <span class="inline-flex border-l-2 pl-2 text-xs font-semibold leading-5 ${tone === "red" ? "border-red-400 text-red-700" : tone === "amber" ? "border-amber-400 text-amber-800" : "border-emerald-400 text-emerald-700"}">
         ${escapeHtml(action)}
       </span>
     `).join("");
@@ -1219,7 +1220,7 @@
         <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(order.id)}</td>
         <td class="px-4 py-3">${escapeHtml(order.route)}</td>
         <td class="px-4 py-3">${escapeHtml(order.broker)}</td>
-        <td class="px-4 py-3">${badge(type)}</td>
+        <td class="px-4 py-3">${badge(type, severity)}</td>
         <td class="px-4 py-3">${escapeHtml(impact)}</td>
         <td class="px-4 py-3">${escapeHtml(action)}</td>
       </tr>
@@ -1282,7 +1283,7 @@
         <div class="mt-3 space-y-2">
           ${warnings.length ? warnings.map((warning) => `
             <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
-              <div class="flex items-center justify-between gap-2">${badge(warning.severity)}${badge(warning.type)}</div>
+              <div class="flex items-center justify-between gap-2">${badge(warning.severity)}${badge(warning.type, warning.severity)}</div>
               <p class="mt-2 text-sm text-slate-600">${escapeHtml(warning.impact)}</p>
               <p class="mt-1 text-xs text-slate-500">${escapeHtml(warning.action)}</p>
             </div>
