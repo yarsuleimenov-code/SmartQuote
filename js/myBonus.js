@@ -76,7 +76,7 @@
     document.getElementById("bonusKpis").innerHTML = [
       metric("Closed Orders", summary.closedOrders, "Closed in selected demo month"),
       metric("Eligible Orders", summary.eligibleOrders, "Confirmed + pending review"),
-      metric("Eligible Revenue", currency.format(summary.eligibleRevenue), "Demonstration bonus basis"),
+      metric("Eligible Fee Base", currency.format(summary.eligibleRevenue), "Broker fee base from mock rows"),
       metric("Confirmed Bonus", currency.format(summary.confirmedBonus), "Confirmed demo rows only"),
       metric("Pending Bonus", currency.format(summary.pendingBonus), "Not yet confirmed"),
       metric("Projected Month-End Bonus", summary.projectedMonthEndBonus == null ? "Unavailable" : currency.format(summary.projectedMonthEndBonus), "Synthetic forecast; not payroll"),
@@ -89,7 +89,7 @@
     document.getElementById("bonusCurrentTier").textContent = period.currentTier || "Not available";
     document.getElementById("bonusProjectedTier").textContent = period.projectedTier || "Not available";
     document.getElementById("bonusTarget").textContent = period.targetRevenue == null ? "Not available" : currency.format(period.targetRevenue);
-    document.getElementById("bonusRemaining").textContent = summary.remainingToNextTier == null ? "Tier inputs are not available for this period" : `${currency.format(summary.remainingToNextTier)} eligible revenue to next tier`;
+    document.getElementById("bonusRemaining").textContent = summary.remainingToNextTier == null ? "Target inputs are not available for this period" : `${currency.format(summary.remainingToNextTier)} fee base to monthly target`;
     renderOrders(period);
   }
 
