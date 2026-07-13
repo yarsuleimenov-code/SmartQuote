@@ -20,7 +20,7 @@ Implemented:
 - responsive off-canvas drawer;
 - automated navigation smoke coverage.
 
-Not changed: existing page contents and URLs, pricing, contracts, data sources, business workflows, or authentication endpoints. A later approved integration selectively restored the frozen `actual-trip.html` and `js/actualTrip.js` files without changing their baseline content.
+Phase 1 did not change page contents, pricing, contracts, data sources, business workflows, or authentication endpoints. Later domain tasks added My Bonus and updated Actual Trip presentation without changing the navigation architecture.
 
 ## 2. Implemented Architecture
 
@@ -207,7 +207,7 @@ commit: a1741fada8629f39791892747bb392f2ebfd12fa
 route: actual-trip.html
 ```
 
-The approved integration selectively restored `actual-trip.html` and `js/actualTrip.js` from the frozen commit. Their baseline content remains unchanged. The route uses the shared Operational Tower sidebar; internal screen sections remain in-page navigation and are not module items.
+The approved integration selectively restored `actual-trip.html` and `js/actualTrip.js` from the frozen commit. The data/business concept remains frozen; the screen presentation was subsequently aligned with compact SmartQuote UI. The route uses the shared Operational Tower sidebar; internal screen sections remain in-page navigation and are not module items.
 
 Limitations remain: all Trip data is mock, persistence and real integrations are absent, Trip lifecycle and ownership are not approved, and financial-section role permissions are not finalized.
 
@@ -225,7 +225,7 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 - Help is visible as a disabled future utility because no approved Help destination exists.
 - Planned items remain non-interactive for both public and admin users; Administration is the only login-gated module.
 - Dynamic dependency loading may briefly delay sidebar content on a cold CDN/browser load; the fixed shell width applies immediately after renderer initialization.
-- Browser QA could not run in the Codex in-app browser because it could not connect to the workspace localhost server. Automated registry/renderer checks cover the navigation contract; visual cross-browser QA remains required before release.
+- Browser QA has been completed for the current sidebar/drawer and active-route foundation in implementation tasks. Repeat it when navigation registry, access visibility, drawer behavior, or route ownership changes.
 
 ## 15. Test Coverage
 
@@ -247,6 +247,6 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 
 The full existing smoke suite remains the pricing/workflow regression gate.
 
-## 16. Next Implementation Phase
+## 16. Open Navigation Backlog
 
-Phase 2 is Browser QA and Navigation Release Sign-off: verify public/admin login and logout, desktop/sidebar and responsive drawer behavior, Actual Trip Data routing, console errors, 404s, and supported viewports. It must not expand prototype business logic, introduce RBAC, or create Planned pages. Real Logistics persistence/integrations, the business role matrix, Help destination, and Invoice ownership remain separate decisions.
+Real RBAC/authorization, the final business role matrix, Administration pages, Help destination, Invoice ownership, and planned module pages remain separate product decisions. Navigation changes must not silently activate planned business logic or integrations.

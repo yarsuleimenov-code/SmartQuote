@@ -4,7 +4,7 @@
 
 Status: `IMPLEMENTED`.
 
-Actual Financial Review UI v1 is part of Cost Breakdown v3.
+Actual Financial Review UI v1 is presented inside Cost Breakdown v4. The UI version change did not alter the Actual Financial Contract or review calculations.
 
 It displays completed-trip actual data and quoted-vs-actual variance using the existing contract functions:
 

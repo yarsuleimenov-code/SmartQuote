@@ -1,334 +1,150 @@
 # SmartQuote Current State
 
-> Status: CURRENT cross-domain snapshot. Use [Documentation Index](./README.md) for task routing. Do not load this file by default for a local domain task.
+Status: CURRENT compact cross-domain snapshot. Read it after [Documentation Index](./README.md), then select one domain pack.
 
-## 1. Project Purpose
+## Purpose and Boundary
 
-SmartQuote is a test-mode broker pricing MVP for Zaberman LLC. It supports quote creation, local drafts, frozen estimate snapshots, customer estimate documents, internal financial review, and controlled pricing audit.
+SmartQuote is a browser-local broker pricing and operational-review prototype for Zaberman LLC. It supports quote creation, local drafts, frozen estimate snapshots, customer estimate documents, internal financial review, and selected Operational Tower wireframes.
 
-The repository is not a production backend. Current pricing runs locally in JavaScript and is used as the confirmed MVP baseline for business validation.
-
-## 2. Current Architecture
-
-Current quote flow:
+Public tracked documentation must preserve this boundary:
 
 ```text
-Form Inputs
-+ Variables
-+ References
+Prototype
+Synthetic data only where marked
+External writes disabled by default
+Not for customer or payroll use unless a page is explicitly customer-facing
+```
+
+The repository is not a production backend, shared operational database, payroll system, or final authorization implementation.
+
+## Operational Tower
+
+The shared configuration-driven sidebar contains nine modules:
+
+```text
+Broker Calculator
+Dispatching
+Logistics
+Warehouse
+Analytics
+CEO
+Administration
+Engine
+Knowledge Base
+```
+
+Temporary MVP access model:
+
+- public users see all modules except Administration;
+- an authenticated admin additionally sees Administration;
+- login/logout changes only Administration visibility;
+- existing working routes do not require login;
+- this is navigation visibility, not complete RBAC or backend authorization.
+
+Source: [Navigation Foundation](./operational-tower-navigation-foundation.md).
+
+## Implemented Broker Calculator
+
+| Page | Route | State |
+| --- | --- | --- |
+| Quick Quote | `quick-quote.html` | Working compact presales flow using the current local pricing engine |
+| Quote Draft | `index.html` | Working full quote form with sticky calculation summary |
+| Drafts | `drafts.html` | Local draft storage, filters, actions, backup/import/export |
+| Estimates | `estimates.html` | Frozen estimate snapshots, Preview, Breakdown, Reopen Draft, Delete |
+| Estimate Document | `estimate-document.html` | Approved customer-facing screen/print document |
+| Cost Breakdown v4 | `breakdown.html` | Internal CEO/Finance single-order financial review |
+| My Bonus | `my-bonus.html` | Wireframe with fixed synthetic broker and deterministic mock periods |
+
+Broker pages follow [Broker Compact UI Foundation](./broker-compact-ui-foundation.md). Pricing, storage, snapshots, and financial contracts remain separate from UI presentation.
+
+### My Bonus boundary
+
+My Bonus is an active prototype route under Broker Calculator. It uses a fixed synthetic broker and page-local mock bonus rules. It has no pricing, Quote/Estimate storage, payroll, Google Sheets, Apps Script, or external API integration. Demonstration tiers and estimated values are not approved compensation policy. The future authoritative data source is not determined.
+
+Source: [My Bonus](./cost-summary-discovery-and-plan.md).
+
+## CEO / Financial Review
+
+### Economics Review
+
+`economics.html` is a CEO-oriented period review over fixed prototype economics data. It provides Overview, Orders, Routes, Brokers, Component Audit, and Warnings. It is read-only and must not modify pricing, contracts, Route Economics, risk deduplication, or Orders business logic.
+
+### Cost Breakdown v4
+
+Cost Breakdown v4 is the current UI over unchanged Financial Output Contract v3. Its version applies to presentation only. It organizes Executive Summary, Risks / Exceptions, Cost Structure, Route Economics, Actual vs Quoted, and Audit without recalculating financial values.
+
+Approved invariants:
+
+- Financial Output Contract v3 remains canonical quoted financial output;
+- Actual Financial Contract is a separate optional overlay;
+- Route Economics v1/v2 and CEO Preview remain shadow comparisons;
+- stage revenue allocation remains provisional and is not approved for payroll or branch accounting;
+- missing actual values remain unavailable, not zero.
+
+Sources: [Economics Review](./economics-review.md), [Cost Breakdown v4](./cost-breakdown-v4.md), and [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md).
+
+## Logistics / Actual Trip
+
+`actual-trip.html` is an internal Beta route with Prototype product maturity. It uses compact SmartQuote UI for trip metadata, route timeline, manifest orders, trip legs, Texas event, revenue, allocation preview, reconciliation, and issues.
+
+All trip data is mock. There is no persistence, approved Trip lifecycle, production allocation engine, external integration, accounting workflow, or operational ownership model. Placeholder actions do not create or update real records.
+
+Source: [Logistics / Actual Trip](./logistics-actual-trip.md).
+
+## Pricing and Contracts
+
+Current pricing runs locally in JavaScript. The confirmed regression baseline remains protected by smoke tests. Route Economics candidate values remain audit-only in `SHADOW` mode and do not replace customer price.
+
+Quote flow:
+
+```text
+Form Inputs + Variables + References
 -> Pricing Calculator
 -> Calculation Contract
--> Financial Output Contract
--> Cost Breakdown
+-> Financial Output Contract v3
+-> Estimate / Cost Breakdown
 ```
 
-Implemented actual review flow:
+Drafts may recalculate against current runtime configuration. Estimate snapshots are frozen and preserve quote, calculation output, contracts, configuration versions, and shadow data. Actual financial data is stored as a separate overlay and must not overwrite quoted financial output.
 
-```text
-Financial Output Contract
-+ optional actualFinancialRecord
--> buildFinancialReview()
--> Actual vs Quoted UI
-```
+## Integrations
 
-Planned actual input flow:
+- Browser-local storage is active for drafts, estimates, configuration, and backup flows.
+- Google Sheets payload generation exists, but browser-side remote writes are disabled by default.
+- Pricing Admin remote writes are disabled by default.
+- Test Apps Script writes require explicit test environment flags and matching server-side configuration.
+- External actual-data, payroll, CRM, TMS, database, and My Bonus integrations are not implemented.
 
-```text
-Actual Trip Form Inputs
-+ approved Variables
-+ approved References
--> Actual Financial Record
-```
+Do not infer production integration readiness from a payload builder or setup document.
 
-Actual Trip Input Form, form-to-record mapping, and actual record persistence are not implemented. Actual Financial Contract, Quoted vs Actual variance, and Actual Financial Review UI are implemented.
+## Public Demo and Security Baseline
 
-## 3. Implemented Components
+All root pages use pinned local Tailwind `3.4.17` CSS and Lucide `0.468.0`; runtime UI dependencies are not loaded from public CDNs. `_headers` defines the static deployment security baseline, including HSTS, nosniff, frame denial, restrictive permissions, no-store HTML caching, and CSP Report-Only.
 
-| Component | Status | Notes |
-| --- | --- | --- |
-| Production Pricing | ACTIVE | Customer price remains current production formula in `SHADOW`. |
-| Route Economics v1 | SHADOW COMPARISON | Candidate price is calculated for audit. |
-| Route Economics v2 | SHADOW COMPARISON | Floor-protected candidate is calculated for audit. |
-| Pricing Calculator | IMPLEMENTED | Local JavaScript MVP pricing engine. |
-| Calculation Contract | IMPLEMENTED | Versioned calculation output and formula trace boundary. |
-| Financial Output Contract v3 | IMPLEMENTED | Canonical source for financial UI and audit. |
-| Cost Breakdown v4 | IMPLEMENTED | CEO-oriented tabbed UI over unchanged Financial Output Contract v3, with executive summary, consolidated risks, and detailed drill-down. |
-| Actual Financial Contract | IMPLEMENTED | Normalized actual financial overlay. |
-| Quoted vs Actual Variance | IMPLEMENTED | Contract-level variance and reconciliation. |
-| Actual Financial Review UI | IMPLEMENTED | Browser QA passed for actual statuses and responsive widths. |
-| Draft Review | IMPLEMENTED | Live draft Cost Breakdown. |
-| Estimate Snapshot Review | IMPLEMENTED | Frozen snapshot Cost Breakdown. |
-| Operational Tower Navigation Foundation | IMPLEMENTED | Configuration-driven nine-module sidebar with temporary public/admin MVP visibility. |
-| Actual Trip Data Navigation Integration | BETA / PROTOTYPE | Frozen screen restored unchanged as public internal `actual-trip.html`; real data/persistence/integrations are absent. |
-| Administration Access | ADMIN SESSION ONLY | Public sees eight modules; authenticated admin additionally sees Administration. Existing admin token/session endpoints are retained. |
+The prototype safety label is shared across root pages and hidden in print. CSP remains Report-Only while legacy inline code exists. This is a prototype hardening baseline, not a claim of production security certification.
 
-## 4. Active Pricing Mode
+Source: [Production Deployment](./production-deployment.md).
 
-Confirmed control values:
+## Implemented QA Gates
 
-```text
-Production price: 1470
-Route Economics v1: 1720
-Route Economics v2: 1580
-routeEconomicsActivationMode: SHADOW
-```
+The smoke suite covers pricing, calculation and financial contracts, Route Economics, storage/backup, workflow, Broker pages, Cost Breakdown, Actual Financial Review, Economics Review, navigation, Actual Trip, My Bonus, and Public Demo baseline.
 
-Route Economics is not active for customer pricing. Candidate values are audit-only until Product Owner approval.
-CEO Preview is also audit-only. It uses Route Economics shadow values for visibility and comparison, but it does not replace production customer price, estimate generation price, or customer-facing estimate document price.
+Browser QA has been performed for the compact Broker pages, Cost Breakdown, Economics Review, Actual Trip, My Bonus, and public-demo asset migration at supported desktop/mobile widths. Browser evidence is task-specific; smoke tests remain the repeatable repository gate.
 
-## 5. Quote Domain
+## Known Limitations and Open Backlog
 
-Quote Domain contains:
+- No production backend or shared multi-user persistence.
+- No complete RBAC/authorization matrix.
+- Administration business pages remain planned.
+- Several Operational Tower modules contain planned or prototype pages only.
+- Actual Trip has no real data capture, persistence, lifecycle, allocation, or integrations.
+- Actual Financial input and save/edit workflow are not implemented.
+- Route Economics activation requires Product Owner approval.
+- Stage allocation is provisional and unsuitable for payroll/branch accounting.
+- My Bonus policy, identity, eligibility, data source, approval, dispute, and payroll contracts are undefined.
+- CSP enforcement requires removal or governance of legacy inline code.
+- eBOL retains a known narrow-screen overflow risk and requires a separate UI task.
 
-- order and customer inputs;
-- route and item inputs;
-- Variables;
-- References;
-- pricing formulas;
-- Pricing Calculator;
-- Calculation Contract;
-- Financial Output Contract.
+## Repository State Rule
 
-Quoted values are immutable after estimate snapshot generation. They must not be reused as actual completed-trip values.
-
-## 6. Actual Domain
-
-Actual Domain is partially implemented.
-
-Implemented:
-
-- `actualFinancialRecord` contract structure;
-- actual status model;
-- actual stage and order-level cost structure;
-- actual revenue model;
-- normalization adapter;
-- validation warnings.
-
-Not implemented:
-
-- Actual Trip Input Form;
-- Form-to-record mapping;
-- mapping form inputs into `actualFinancialRecord`;
-- actual record save/edit workflow;
-- external actual-data integrations.
-
-Future actual-data sources are:
-
-```text
-Form Inputs
-Variables
-References
-```
-
-External database, Kommo, Spoke, TMS, CRM, or Google Sheets integrations are not required for the current actual-data MVP.
-
-## 7. Review Domain
-
-Review Domain contains:
-
-- immutable quoted financial output;
-- optional `actualFinancialRecord`;
-- quoted-vs-actual variance;
-- actual cost and revenue reconciliation;
-- validation warnings;
-- actual record metadata;
-- Cost Breakdown v4 CEO UI and Actual Financial Review UI over unchanged v3 financial contracts.
-
-Review UI must consume contracts and must not recalculate financial values.
-
-## 8. Financial Contracts
-
-Financial Output Contract v3 separates:
-
-- buy-side cost;
-- sell-side revenue;
-- markup;
-- gross margin;
-- stage financials;
-- order-level components;
-- broker fee reconciliation;
-- financial floor status.
-
-Actual Financial Contract v1 supports statuses:
-
-```text
-NOT_AVAILABLE
-PARTIAL
-COMPLETE
-INVALID
-```
-
-Quoted-vs-actual variance uses:
-
-```text
-cost variance = actual cost - quoted cost
-revenue variance = actual net revenue - quoted net revenue
-```
-
-Missing actual values remain `null` and render as `—` in UI, not `$0`.
-
-## 9. Cost Breakdown
-
-Cost Breakdown v4 is implemented as the current CEO-oriented UI. Financial Output Contract v3 and all financial calculations remain unchanged; the v4 version applies only to Cost Breakdown structure and presentation.
-
-Data source:
-
-```text
-result.calculationContract.financialOutput
-```
-
-Legacy financial reconstruction is prohibited. The UI must not rebuild financial values from legacy `totals.*`, `stageBreakdown.*`, or Route Economics audit fields when an equivalent Financial Output Contract field exists.
-
-Implemented sections:
-
-- Price Storyline;
-- Price Composition;
-- Financial Health;
-- CEO Preview: Route Economics;
-- Stage Economics;
-- Component Margin Treatment;
-- Actual vs Quoted;
-- Financial Audit.
-
-Zero-value order-level components with `amount = 0` and `priceImpact = false` are hidden in the primary composition view. The full component list remains available in Financial Audit.
-
-CEO Preview Route Economics adds visibility for:
-
-- Production Price, Route Economics v1 Shadow Price, Route Economics v2 Shadow Price, CEO Preview Price, and delta versus production;
-- Interstate Manager Fee as a route-pair operational cost applied once per route pair, not once per order;
-- Route Utilization: vehicle capacity, planned utilization, planned commercial capacity, order amount, and fallback utilization;
-- Round-Trip Direction Balancing: current and opposite direction load, revenue allocation share, balancing adjustment, and price impact;
-- Component Margin Treatment for Pickup, Interstate, Delivery, Protection Plan / Insurance, Damage Surcharge, Broker Fee, Additional Charges, and Quote Adjustments;
-- Broker Fee audit values: Broker Fee Amount, Expected Net Revenue after Broker Fee, Actual Net Revenue after Broker Fee, and Reconciliation Delta.
-
-Protection Plan / Insurance and Damage Surcharge are visible in Component Margin Treatment. Their margin treatment is not production-approved; the current production formula includes them in service cost / financial reporting, but does not separately mark them up.
-
-Cost Breakdown shows handling hours for Pickup and Delivery. Driving time is explicitly not included, so these values are not full route labor time.
-
-## 10. Actual vs Quoted
-
-Actual Financial Review UI is implemented inside Cost Breakdown v4 without changing the Actual Financial Contract.
-
-It renders:
-
-- actual status banner;
-- total financial comparison;
-- stage cost comparison;
-- actual revenue;
-- actual stage details;
-- actual order-level costs;
-- actual reconciliation;
-- validation warnings;
-- metadata.
-
-The UI calls:
-
-```text
-buildFinancialReview(financialOutput, rawActualRecord)
-```
-
-It does not calculate variance, actual totals, gross profit, gross margin, or reconciliation.
-
-Browser QA status: PASSED.
-
-## 11. Variables and References
-
-Variables and References are the current editable/governable business input areas.
-
-For the planned actual input flow:
-
-- Variables may provide approved rates or defaults;
-- References may provide approved lookup values;
-- operational actual values must be captured separately through Actual Trip inputs.
-
-Quoted values must not be used as substitutes for actual completed-trip values.
-
-## 12. Drafts and Estimate Snapshots
-
-Drafts are live and may recalculate against current runtime configuration.
-
-Estimate snapshots are frozen and preserve:
-
-- quote;
-- calculation result;
-- calculation contract;
-- financial output;
-- formula/configuration versions;
-- Route Economics shadow data.
-
-Actual financial data is stored as a separate overlay and must not overwrite `calculationContract.financialOutput`.
-
-## 13. Tests and QA
-
-Confirmed smoke tests include:
-
-- calculator baseline;
-- route economics;
-- financial output contract;
-- quoted-vs-actual contract;
-- Cost Breakdown v4 UI;
-- Cost Breakdown actuals UI;
-- workflow.
-- Operational Tower navigation registry, renderer contract, routes, statuses, ownership, persistence metadata, and public/admin visibility.
-
-Operational Tower browser QA is not recorded as passed. The Codex in-app browser could not connect to the workspace localhost server during implementation; automated navigation and regression checks passed, but visual cross-browser verification remains required before release.
-
-Browser QA for Actual vs Quoted passed on the local Cost Breakdown page with:
-
-- no actual data;
-- complete favorable actuals;
-- complete unfavorable actuals;
-- partial actuals;
-- invalid actuals;
-- responsive widths `1440`, `1280`, `1024`, and mobile-width simulation.
-
-## 14. Known Limitations
-
-- Current implementation is a local MVP, not a production backend.
-- Stage revenue allocation is provisional and not approved for payroll or branch accounting.
-- Financial floor statuses are reporting-only.
-- Actual data entry is not implemented.
-- Actual record persistence workflow is not implemented.
-- External actual-data integration is not implemented.
-
-## 15. Not Implemented
-
-- Actual Trip Input Form;
-- Form-to-record mapping;
-- mapping actual form inputs into `actualFinancialRecord`;
-- workflow for saving/editing actual records;
-- Product Owner-approved stage revenue allocation;
-- Route Economics activation;
-- external actual-data integrations;
-- branch accounting;
-- payroll use;
-- BI/reporting dashboards.
-- Final Operational Tower role/permission matrix and Administration route authorization;
-- Actual Trip Data persistence, real integrations, approved Trip lifecycle/ownership, and final financial-section role matrix;
-- Planned Operational Tower business pages.
-
-## 16. Logistics Operations Boundary
-
-Actual Trip Data is integrated into Operational Tower navigation as an internal Beta route while remaining a frozen prototype.
-
-SmartQuote `main` includes only the selectively restored baseline files:
-
-- `actual-trip.html`;
-- `js/actualTrip.js`;
-
-The screen uses mock data and has no persistence, real integrations, approved Trip lifecycle, or approved Trip ownership. Its internal sections remain one screen. `docs/logistics-project-bootstrap/**` and the historical Actual Trip Data entry point in `estimates.html` were not restored.
-
-## 17. Current Repository Checkpoint
-
-```text
-Branch: main
-Navigation Foundation implementation checkpoint: 833397c7c1ee42f285d0ec3c7868e4e40404a9b4
-
-Historical pricing implementation baseline: bae823023d0c5f526dc2749d20ef0ba7c851e2e9
-Historical documentation synchronization baseline: 344a0205029e796ebd14a9594e1e3f9dfd431cc8
-Historical repository checkpoint: aebae86f3accaa5bd8322a2a6fa32d15a7157c88
-```
-
-Navigation Foundation implementation details are maintained in `docs/operational-tower-navigation-foundation.md`. The historical hashes above remain the pricing/documentation baseline and are not the current Navigation Foundation implementation checkpoint. This document intentionally does not identify the documentation-sync commit as Current HEAD.
-
-`outputs/timesheet_review/` remains an untracked local output folder and is not part of the project checkpoint.
+Use Git for live `HEAD`, branch, ahead/behind status, and file inventory. Do not add commit hashes to this document as a current-state pointer. Historical implementation hashes belong in audit or handoff material.

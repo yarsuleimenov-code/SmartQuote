@@ -4,7 +4,7 @@ Status: BETA navigation / PROTOTYPE product maturity. Owner: Logistics / Operati
 
 ## Purpose
 
-Actual Trip Data is an internal Operational Tower screen for validating how one physical trip can consolidate orders, route legs, warehouse events, revenue, cost allocation, reconciliation, and operational issues. It is a frozen concept for product discovery, not a production Logistics system.
+Actual Trip Data is an internal Operational Tower screen for validating how one physical trip can consolidate orders, route legs, warehouse events, revenue, cost allocation, reconciliation, and operational issues. Its data and business concept remain a frozen prototype, while its presentation now follows the compact SmartQuote UI.
 
 Route: `actual-trip.html`. The route is public in the temporary MVP access model and appears under Logistics with a Beta badge.
 
@@ -41,6 +41,7 @@ The integrated baseline files are `actual-trip.html` and `js/actualTrip.js`. The
 - Shared Operational Tower sidebar and public access.
 - Static presentation of trip metadata, route timeline, orders, legs, warehouse operations, revenue, allocation, reconciliation, and issues.
 - Mock manifest and derived display calculations contained in `js/actualTrip.js`.
+- Compact one-level surfaces, dense tables, linear section navigation, dot-and-text statuses, local table scrolling, and collapsed Reconciliation by default.
 
 ## Not Implemented
 
@@ -53,6 +54,8 @@ The integrated baseline files are `actual-trip.html` and `js/actualTrip.js`. The
 ## Mock Data Limits and Open Decisions
 
 All displayed Trip data is hard-coded demonstration data. It must not be treated as an operational record, financial source of truth, or approved data model.
+
+Header and row actions remain wireframe placeholders. They do not save, complete, view, or reconcile production records.
 
 Before product development, approve: Trip creation trigger and lifecycle; Order-to-Trip assignment rules; leg and warehouse event ownership; exception handling; actual-cost capture; revenue/cost allocation; reconciliation authority; persistence model; and integration boundaries.
 

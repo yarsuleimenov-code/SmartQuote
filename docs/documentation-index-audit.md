@@ -1,10 +1,10 @@
 # Documentation Index Audit
 
-Status: CURRENT audit. Owner: Product / Engineering. Audit date: 2026-07-11.
+Status: REFERENCE audit. Owner: Product / Engineering. Original audit date: 2026-07-11. Inventory refreshed: 2026-07-13.
 
 ## Executive Summary
 
-The repository has useful documentation but previously had no maintained routing layer. The final inventory contains 59 Markdown files, standard Markdown cross-links are sparse, and several filenames or status statements can be mistaken for current truth. The recommended operating model is now:
+The repository has useful documentation and a maintained routing layer. After this refresh the tracked inventory contains 64 Markdown files. Historical classifications below describe the original audit and must not override the current [Documentation Index](./README.md).
 
 ```text
 AGENTS.md -> docs/README.md -> one domain document -> task files
@@ -14,7 +14,7 @@ AGENTS.md -> docs/README.md -> one domain document -> task files
 
 ## Findings
 
-- Final inventory: 59 Markdown files; 57 under `docs/`, plus root `README.md` and `AGENTS.md`.
+- Refreshed inventory: 64 tracked Markdown files; Git is the source for the live file list.
 - Baseline inventory before this documentation task: 56. The three additions are `docs/README.md`, this audit, and `docs/logistics-actual-trip.md`.
 - The heaviest likely default chain (`AGENTS.md`, root README, project context, current state) was about 6,800 words before domain files.
 - Standard Markdown link validation found no broken relative links, but most documents have no incoming or outgoing Markdown links. Backticked/plain-text paths are not reliably machine-verifiable.

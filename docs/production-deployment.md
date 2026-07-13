@@ -1,5 +1,7 @@
 # Production Deployment
 
+Status: CURRENT deployment and public-demo context. Owner: Engineering / Operations.
+
 ## Google Sheets Endpoint Protection
 
 Frontend config lives in `js/config.js`.

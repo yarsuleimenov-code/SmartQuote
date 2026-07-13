@@ -95,6 +95,19 @@ Sticky Key Metrics where useful
 
 Preserve financial readability. Do not force form-level density onto large audit tables or financial explanations.
 
+### My Bonus
+
+```text
+Compact Header
+Period Control
+Dense Monthly KPIs
+Tier Progress
+Dense Contribution Table
+Collapsed Methodology
+```
+
+My Bonus uses the compact visual foundation but remains a synthetic compensation wireframe. It must not imply approved payroll policy, real broker identity, or integration with pricing and estimate storage.
+
 ## Anti-patterns
 
 Do not use:

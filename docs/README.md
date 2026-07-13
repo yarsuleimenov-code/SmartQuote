@@ -7,43 +7,47 @@ Status: CURRENT. Owner: Product / Engineering.
 Use the smallest context that can answer the task:
 
 ```text
-AGENTS.md -> docs/README.md -> one domain document -> task files
+AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> task files
 ```
 
-Do not read `current-state.md`, historical handoffs, audits, sprint transcripts, or architecture packs by default. Add them only when the task needs cross-domain status, decision history, or traceability.
+[Current State](./current-state.md) is intentionally compact and belongs to the default context path. After it, select exactly one domain pack. Do not load all documentation, audits, handoffs, sprint packs, or architecture files by default.
 
-## Context Packs
+## Current Context Map
 
-| Task | Read first | Add only when needed |
-|---|---|---|
-| Pricing / Calculator | [Pricing Engine Flow](./pricing-engine-flow.md) | [Pricing Test Cases](./pricing-test-cases.md), [Formula Specification](./formula-specification.md) |
-| Broker UI / Calculator Pages | [Broker Compact UI Foundation](./broker-compact-ui-foundation.md), affected HTML/JS | Pricing documents only when behavior or formulas change |
-| Navigation / Operational Tower | [Navigation Foundation](./operational-tower-navigation-foundation.md) | [Navigation Audit](./operational-tower-navigation-audit.md) for decision history |
-| Logistics / Actual Trip Data | [Logistics / Actual Trip](./logistics-actual-trip.md), `../actual-trip.html`, `../js/actualTrip.js` | [Navigation Foundation](./operational-tower-navigation-foundation.md) only for sidebar changes |
-| Dispatching | [Operational Edge Cases](./operational-edge-cases.md) | [Operational Masterdata Mapping](./operational-masterdata-mapping.md) |
-| Warehouse | [Operational Masterdata Mapping](./operational-masterdata-mapping.md) | [Entity Model](./entity-model.md) |
-| Financial Review / Cost Breakdown UI | [Cost Breakdown v4 CEO UI](./cost-breakdown-v4.md) | [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md), [Actual Financial Contract](./calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md); Cost Breakdown v3 is historical |
-| Documentation | [Documentation Index Audit](./documentation-index-audit.md) | [Project Context](./project-context.md) |
-| Release / QA | [Production Deployment](./production-deployment.md) | [UAT Test Cases](./uat-test-cases.md), domain smoke tests |
+| Area / document | When to read | Contains | Status |
+| --- | --- | --- | --- |
+| [Current State](./current-state.md) | Cross-domain status, boundaries, known defects | Implemented modules, immutable contracts, integrations, security boundary, backlog | CURRENT |
+| [Architecture](./architecture.md) | Cross-cutting technical design | Browser-local architecture and target boundaries | REFERENCE |
+| [Navigation Foundation](./operational-tower-navigation-foundation.md) | Sidebar, access visibility, routes, drawer | Registry, public/admin model, navigation statuses, QA | CURRENT |
+| [Broker Compact UI Foundation](./broker-compact-ui-foundation.md) | Broker Calculator UI work | Compact layout, CTA hierarchy, page patterns | CURRENT |
+| [My Bonus](./cost-summary-discovery-and-plan.md) | Broker bonus prototype | Implemented wireframe boundary, synthetic rules, open decisions | CURRENT |
+| [Broker Product Pipeline](./broker-product-pipeline.md) | Product priorities | Broker workflow roadmap and sequencing | REFERENCE |
+| [Economics Review](./economics-review.md) | CEO period economics UI | Current read-only review scope, invariants, tests | CURRENT |
+| [Cost Breakdown v4](./cost-breakdown-v4.md) | Single-order financial review UI | CEO-oriented tabs over Financial Output Contract v3 | CURRENT |
+| [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md) | Financial field meaning or contract changes | Canonical quoted financial output | CURRENT |
+| [Actual Financial Contract](./calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md) | Actual vs Quoted data work | Actual overlay, statuses, reconciliation | CURRENT |
+| [Logistics / Actual Trip](./logistics-actual-trip.md) | Actual Trip screen work | Prototype boundary, compact UI, mock sections, backlog | CURRENT |
+| [Pricing Engine Flow](./pricing-engine-flow.md) | Pricing/calculator behavior | Runtime calculation flow and entry points | CURRENT |
+| [Production Deployment](./production-deployment.md) | Deployment, public demo, security headers | Local assets, prototype boundary, disabled writes, deployment configuration | CURRENT |
+| [Pricing Admin Sheets Setup](./pricing-admin-sheets-setup.md) | Explicit test integration setup | Separate test workbook and guarded write configuration | REFERENCE |
 
-For a repository-wide status or limitation question, read [Current State](./current-state.md). For product priority, read [Broker Product Pipeline](./broker-product-pipeline.md). Use Git, not documentation, for Current HEAD.
+## Historical and Decision Material
 
-## Status Model
+| Document | When to read | Contains | Status |
+| --- | --- | --- | --- |
+| [Documentation Index Audit](./documentation-index-audit.md) | Documentation inventory or cleanup | Classification and routing decisions | REFERENCE |
+| [Broker UI Audit](./broker-ui-audit.md) | Release traceability | Completed Broker UI sign-off and residual findings | HISTORICAL |
+| [Navigation Audit](./operational-tower-navigation-audit.md) | Navigation decision history | Pre-foundation findings and recommendation | HISTORICAL |
+| [Cost Breakdown v3](./calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md) | Previous UI contract history | Superseded Cost Breakdown presentation | HISTORICAL |
+| [Current Handoff](./current-handoff.md) | Legacy implementation traceability | Pre-current handoff state | HISTORICAL |
+| [Developer Handoff](./DEVELOPER_HANDOFF.md) | Target architecture history | Legacy production design intent | HISTORICAL |
 
-- **Current** — maintained source for present behavior or routing.
-- **Domain** — maintained specialist reference; load only for that domain.
-- **Historical** — traceability only; cannot override runtime or current contracts.
-- **Archive candidate** — retained, but should move after links and unique knowledge are extracted.
-- **Draft** — proposal or decision pack that is not approved implementation truth.
+Sprint transcripts, Excel gap analyses, meeting plans, audits, proposals, and roadmap documents are optional traceability material. They cannot override runtime, tests, CURRENT domain documents, or implemented contracts.
 
 ## Source-of-Truth Rules
 
-1. Executable runtime and smoke tests define implemented behavior.
-2. Current contracts define approved UI/data expectations within their scope.
-3. Normalized formula sources define planning identifiers and mappings; generated files remain derived.
-4. `current-state.md` summarizes cross-domain state but is not a live Git HEAD pointer.
-5. Historical handoffs, audits, transcripts, and plans provide context only.
-
-## Historical and Audit Material
-
-Use these only for traceability: `current-handoff.md`, `DEVELOPER_HANDOFF.md`, `cost-breakdown-output-audit.md`, `operational-tower-navigation-audit.md`, meeting/sprint plans, transcript findings, legacy references, gap analyses, readiness reports, and roadmap documents. Their status and migration recommendations are recorded in [Documentation Index Audit](./documentation-index-audit.md).
+1. Runtime and smoke tests define implemented behavior.
+2. CURRENT contracts define approved invariants within their domain.
+3. `current-state.md` is a maintained summary, not a live Git HEAD pointer.
+4. Git defines the current commit and file inventory.
+5. Prototype means synthetic data only, external writes disabled by default, and not for customer or payroll use.

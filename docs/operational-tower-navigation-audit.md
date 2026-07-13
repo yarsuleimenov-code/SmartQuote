@@ -1,5 +1,7 @@
 ﻿# Zaberman Operational Tower — Navigation Audit
 
+Status: HISTORICAL pre-foundation audit. Superseded for current behavior by [Navigation Foundation](./operational-tower-navigation-foundation.md). Route counts and recommendations below describe the repository before the navigation registry, Actual Trip integration, and My Bonus route.
+
 ## 1. Executive Summary
 
 SmartQuote is a static, browser-local broker calculator MVP, not yet a shared operational platform. It has 16 HTML routes, 15 of which use one shared `sidebar.js`. The navigation markup is centralized, but page metadata, business ownership, statuses, roles, and permissions are not modeled as a registry.

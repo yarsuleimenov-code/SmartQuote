@@ -30,7 +30,7 @@ No financial section is deleted. Tabs change disclosure and placement only, with
 
 ## Executive Summary and Risks
 
-The sticky KPI rail shows Final Price, Operational Cost, Net Revenue, Gross Profit, Gross Margin, Financial Floor Status, and Route Economics Delta. A second strip shows Decision Status, items requiring review, and Actual data status.
+The Executive Summary shows Final Price, Operational Cost, Net Revenue, Gross Profit, Gross Margin, Financial Floor Status, and Route Economics Delta. A second strip shows Decision Status, items requiring review, and Actual data status. The summary and tab strip remain in normal document flow; only the shared system header is sticky.
 
 Risks / Exceptions consolidates provisional stage allocation, Component Margin Treatment review, shadow-only Route Economics, below-floor/invalid conditions, and unavailable Actual data. Semantic colors are green for healthy/approved, amber for review/provisional/shadow, red for invalid/below-floor/critical, and gray for unavailable/informational.
 

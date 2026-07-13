@@ -41,8 +41,9 @@ Work as a Senior Business Analyst, Product Manager, and Product Engineer.
 
 ## Project Context
 
-- Start with `docs/README.md`, then select one task-specific context pack.
-- Default read order: `AGENTS.md` -> `docs/README.md` -> one domain document -> task files.
-- Read `docs/current-state.md` only for cross-domain implementation status, limitations, or checkpoint questions; it is not default context for local tasks.
+- Start with `docs/README.md`, then read the compact `docs/current-state.md` snapshot and select one task-specific context pack.
+- Default read order: `AGENTS.md` -> `docs/README.md` -> `docs/current-state.md` -> one domain document -> task files.
 - Treat runtime and tests as implementation truth. Use historical and audit documents only when the index explicitly routes to them.
-- Keep `.codex/` and `outputs/timesheet_review/` out of commits.
+- Do not load the whole `docs/` tree for a normal task. After the compact current-state snapshot, read one domain context pack, then the task files.
+- Keep `.codex/`, `outputs/timesheet_review/`, and local confidential audits out of commits.
+- Local confidential exclusions include `docs/security-audit-private.md`, `docs/security-audit-prototype-reassessment-private.md`, and `docs/google-sheets-integration-audit.md`; do not read them unless the user explicitly requires that private audit scope.
