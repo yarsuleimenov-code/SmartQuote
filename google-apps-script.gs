@@ -111,6 +111,7 @@ const HEADERS = {
 
 function doPost(e) {
   try {
+    verifyTestWritesEnabled_();
     const data = JSON.parse(e.postData.contents);
     verifyAuth_(data);
     const remoteId = Utilities.getUuid();
@@ -153,6 +154,14 @@ function verifyAuth_(data) {
   }
 }
 
+function verifyTestWritesEnabled_() {
+  const properties = PropertiesService.getScriptProperties();
+  if (properties.getProperty("SMARTQUOTE_ENVIRONMENT") !== "test"
+      || properties.getProperty("ENABLE_TEST_SHEETS_WRITES") !== "true") {
+    throw new Error("Test integration writes are disabled.");
+  }
+}
+
 function getExpectedToken_() {
   return PropertiesService.getScriptProperties().getProperty(AUTH_TOKEN_PROPERTY);
 }
@@ -168,7 +177,7 @@ function appendQuote_(remoteId, timestamp, data) {
   const route = data.route || {};
   const customer = data.customer || {};
   const options = data.options || {};
-  getSheet_(SHEETS.quotes).appendRow([
+  appendSafeRow_(getSheet_(SHEETS.quotes), [
     remoteId,
     timestamp,
     data.quote_id,
@@ -200,7 +209,7 @@ function appendQuote_(remoteId, timestamp, data) {
 function appendItems_(remoteId, data) {
   const sheet = getSheet_(SHEETS.items);
   (data.items || []).forEach(function (item) {
-    sheet.appendRow([
+    appendSafeRow_(sheet, [
       remoteId,
       data.quote_id,
       data.estimate_id,
@@ -230,7 +239,7 @@ function appendItems_(remoteId, data) {
 function appendEstimate_(remoteId, timestamp, data) {
   const customer = data.customer || {};
   const totals = data.totals || {};
-  getSheet_(SHEETS.estimates).appendRow([
+  appendSafeRow_(getSheet_(SHEETS.estimates), [
     remoteId,
     timestamp,
     data.quote_id,
@@ -247,7 +256,7 @@ function appendEstimate_(remoteId, timestamp, data) {
 
 function appendPricing_(remoteId, data) {
   const totals = data.totals || {};
-  getSheet_(SHEETS.pricing).appendRow([
+  appendSafeRow_(getSheet_(SHEETS.pricing), [
     remoteId,
     data.quote_id,
     data.estimate_id,
@@ -276,7 +285,7 @@ function appendPricing_(remoteId, data) {
 function appendAudit_(remoteId, timestamp, data) {
   const auditPayload = Object.assign({}, data);
   delete auditPayload.auth_token;
-  getSheet_(SHEETS.audit).appendRow([
+  appendSafeRow_(getSheet_(SHEETS.audit), [
     remoteId,
     timestamp,
     data.action,
@@ -291,6 +300,16 @@ function appendAudit_(remoteId, timestamp, data) {
 function getSheet_(sheetName) {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   return spreadsheet.getSheetByName(sheetName) || spreadsheet.insertSheet(sheetName);
+}
+
+function appendSafeRow_(sheet, row) {
+  sheet.appendRow(row.map(sheetSafeValue_));
+}
+
+function sheetSafeValue_(value) {
+  if (typeof value !== "string") return value;
+  const firstVisible = value.replace(/^[\s\u0000-\u001F\u007F]+/, "").charAt(0);
+  return /^[=+\-@]$/.test(firstVisible) ? "'" + value : value;
 }
 
 function ensureHeaders_(sheet, headers) {

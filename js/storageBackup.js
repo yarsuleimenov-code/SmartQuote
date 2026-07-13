@@ -145,7 +145,8 @@
     writeRaw(preImportBackupKey, JSON.stringify(preImport));
 
     Object.entries(backup.storage).forEach(([key, raw]) => {
-      writeRaw(key, raw);
+      const safeRaw = window.CalculatorStorage?.sanitizeStoredJson?.(key, raw) ?? raw;
+      writeRaw(key, safeRaw);
     });
 
     const importedAt = new Date().toISOString();

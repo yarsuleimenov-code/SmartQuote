@@ -84,7 +84,7 @@
     if (!config.enabled || !config.endpoint) {
       return {
         skipped: true,
-        message: "Google Sheet integration is disabled until an Apps Script endpoint is configured.",
+        message: "Integration disabled in prototype mode.",
       };
     }
 

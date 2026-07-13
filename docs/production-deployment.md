@@ -44,6 +44,17 @@ ADMIN_AUTH_TOKEN=<generated-admin-login-token>
 ADMIN_SESSION_SECRET=<generated-cookie-signing-secret>
 ```
 
+Prototype write integrations are fail-closed. The Sheets proxy accepts writes only when both test-only flags are set server-side:
+
+```text
+SMARTQUOTE_ENVIRONMENT=test
+ENABLE_TEST_SHEETS_WRITES=true
+```
+
+Do not set these flags for the default deployed prototype. The frontend does not contain the Apps Script endpoint or token. Browser-side Pricing Admin writes remain disabled in `js/config.js`; local prototype storage continues to work.
+
+The test Apps Script project must use matching Script Properties. The quote/estimate writer requires `SMARTQUOTE_ENVIRONMENT=test` and `ENABLE_TEST_SHEETS_WRITES=true`. The separate Pricing Admin test script requires `SMARTQUOTE_ENVIRONMENT=test` and `ENABLE_TEST_PRICING_ADMIN_WRITES=true`. Missing properties deny writes.
+
 The Pages Function at `functions/api/sheets/save.js` injects `SHEETS_AUTH_TOKEN` server-side before forwarding the request to Apps Script.
 
 `ADMIN_AUTH_TOKEN` is the token entered on `admin-login.html`.

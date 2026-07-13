@@ -24,6 +24,60 @@
     return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   }
 
+  function isSafeId(value) {
+    return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
+  }
+
+  function uniqueId(candidate, prefix, used) {
+    if (isSafeId(candidate) && !used.has(candidate)) {
+      used.add(candidate);
+      return candidate;
+    }
+    let replacement;
+    do {
+      replacement = createId(prefix);
+    } while (used.has(replacement));
+    used.add(replacement);
+    return replacement;
+  }
+
+  function normalizeItems(items, preferredIds = []) {
+    if (!Array.isArray(items)) return [];
+    const used = new Set();
+    return items.map((item, index) => ({
+      ...(item && typeof item === "object" ? item : {}),
+      id: uniqueId(preferredIds[index] || item?.id, "item", used),
+    }));
+  }
+
+  function normalizeDraftRecord(draft, usedDraftIds = new Set()) {
+    const normalized = draft && typeof draft === "object" ? { ...draft } : {};
+    normalized.localId = uniqueId(normalized.localId, "draft", usedDraftIds);
+    normalized.items = normalizeItems(normalized.items);
+    return normalized;
+  }
+
+  function normalizeEstimateRecord(snapshot, usedSnapshotIds = new Set()) {
+    const normalized = snapshot && typeof snapshot === "object" ? { ...snapshot } : {};
+    normalized.snapshotId = uniqueId(normalized.snapshotId, "estimate", usedSnapshotIds);
+    const quote = normalized.quote && typeof normalized.quote === "object" ? { ...normalized.quote } : normalized.quote;
+    const quoteItems = normalizeItems(quote?.items);
+    if (quote) quote.items = quoteItems;
+    const result = normalized.result && typeof normalized.result === "object" ? { ...normalized.result } : normalized.result;
+    if (result) result.items = normalizeItems(result.items, quoteItems.map((item) => item.id));
+    normalized.quote = quote;
+    normalized.result = result;
+    return normalized;
+  }
+
+  function normalizeList(storageKey, records, normalizer, persist = true) {
+    const source = Array.isArray(records) ? records : [];
+    const used = new Set();
+    const normalized = source.map((record) => normalizer(record, used));
+    if (persist && JSON.stringify(source) !== JSON.stringify(normalized)) writeJson(storageKey, normalized);
+    return normalized;
+  }
+
   function createDisplayId(prefix) {
     const shortPrefix = prefix === "EST" ? "ES" : "DF";
     const timePart = Date.now().toString(36).slice(-4).toUpperCase();
@@ -36,11 +90,11 @@
   }
 
   function normalizeDrafts() {
-    const drafts = readJson(draftsKey, []);
+    const drafts = normalizeList(draftsKey, readJson(draftsKey, []), normalizeDraftRecord);
     if (drafts.length) return drafts;
     const legacy = readJson(key, null);
     if (!legacy) return [];
-    const migrated = { ...legacy, localId: legacy.localId || createId("draft") };
+    const migrated = normalizeDraftRecord(legacy);
     writeJson(draftsKey, [migrated]);
     localStorage.setItem(currentDraftKey, migrated.localId);
     localStorage.setItem(key, JSON.stringify(migrated));
@@ -48,11 +102,11 @@
   }
 
   function normalizeEstimates() {
-    const snapshots = readJson(estimateSnapshotsKey, []);
+    const snapshots = normalizeList(estimateSnapshotsKey, readJson(estimateSnapshotsKey, []), normalizeEstimateRecord);
     if (snapshots.length) return snapshots;
     const legacy = readJson(estimateSnapshotKey, null);
     if (!legacy) return [];
-    const migrated = { ...legacy, snapshotId: legacy.snapshotId || createId("estimate") };
+    const migrated = normalizeEstimateRecord(legacy);
     writeJson(estimateSnapshotsKey, [migrated]);
     localStorage.setItem(currentEstimateKey, migrated.snapshotId);
     localStorage.setItem(estimateSnapshotKey, JSON.stringify(migrated));
@@ -61,11 +115,11 @@
 
   window.CalculatorStorage = {
     save(draft) {
+      const normalizedDraft = normalizeDraftRecord(draft);
       const estimateId = isPlaceholderId(draft.estimateId) ? createDisplayId("DRAFT") : draft.estimateId;
       const snapshot = {
-        ...draft,
+        ...normalizedDraft,
         estimateId,
-        localId: draft.localId || createId("draft"),
         updatedAt: new Date().toISOString(),
       };
       draft.localId = snapshot.localId;
@@ -116,6 +170,7 @@
       }
     },
     saveEstimateSnapshot(snapshot) {
+      snapshot = normalizeEstimateRecord(snapshot);
       const variablesSnapshot = snapshot.variablesSnapshot || window.PricingConfig?.snapshot?.() || null;
       const calculationTimestamp = snapshot.calculationTimestamp || snapshot.createdAt || new Date().toISOString();
       const estimateId = isPlaceholderId(snapshot.estimateId || snapshot.quote?.estimateId)
@@ -202,6 +257,24 @@
       } else {
         this.clearEstimateSnapshot();
       }
+    },
+    isSafeId,
+    normalizeItemIds(items) {
+      return normalizeItems(items);
+    },
+    sanitizeStoredJson(storageKey, raw) {
+      if (typeof raw !== "string" || !raw) return raw;
+      let value;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        return raw;
+      }
+      if (storageKey === draftsKey) return JSON.stringify(normalizeList(storageKey, value, normalizeDraftRecord, false));
+      if (storageKey === key) return JSON.stringify(normalizeDraftRecord(value));
+      if (storageKey === estimateSnapshotsKey) return JSON.stringify(normalizeList(storageKey, value, normalizeEstimateRecord, false));
+      if (storageKey === estimateSnapshotKey) return JSON.stringify(normalizeEstimateRecord(value));
+      return raw;
     },
   };
 })();

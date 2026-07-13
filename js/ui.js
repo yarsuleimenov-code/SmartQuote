@@ -248,7 +248,8 @@
       if (target === "quoteOptions") return byId("extraLaborPeople");
       if (target?.startsWith("item:")) {
         const [, itemId, field] = target.split(":");
-        const itemRows = byId("itemsBody")?.querySelectorAll(`[data-item-id="${itemId}"]`);
+        const itemIndex = quote.items.findIndex((item) => item.id === itemId);
+        const itemRows = itemIndex < 0 ? [] : byId("itemsBody")?.querySelectorAll(`[data-item-index="${itemIndex}"]`);
         if (!itemRows?.length) return null;
         if (field) {
           for (const row of itemRows) {
@@ -278,7 +279,7 @@
         target.classList.add("border-red-400", "bg-red-50", "ring-1", "ring-red-200");
         return;
       }
-      const row = target.closest("[data-item-id]");
+      const row = target.closest("[data-item-index]");
       if (row) {
         row.setAttribute("data-warning-highlight", "true");
         row.classList.add("ring-2", "ring-amber-200", "bg-amber-50/40");
@@ -346,7 +347,7 @@
         const groupBg = index % 2 === 0 ? "bg-white" : "bg-slate-50/70";
         const detailBg = index % 2 === 0 ? "bg-slate-50/70" : "bg-slate-100/70";
         return `
-          <tr data-item-id="${item.id}" class="border-t-8 border-t-slate-100 ${groupBg}">
+          <tr data-item-index="${index}" class="border-t-8 border-t-slate-100 ${groupBg}">
             <td class="px-3 pt-3">
               <label class="block">
                 <span class="text-xs text-slate-400">Item</span>
@@ -405,7 +406,7 @@
               <span class="mt-1 block px-2 py-2 text-slate-800" data-computed="totalWeight">${computed.totalWeight || 0}</span>
             </td>
           </tr>
-          <tr data-item-id="${item.id}" class="${detailBg}">
+          <tr data-item-index="${index}" class="${detailBg}">
             <td colspan="9" class="px-3 pb-2">
               <div class="grid grid-cols-12 gap-3 items-end text-sm rounded-lg border border-slate-200/80 bg-white/70 p-2">
                 <div class="col-span-2">
@@ -438,7 +439,7 @@
               </div>
             </td>
           </tr>
-          <tr data-item-id="${item.id}" class="border-b-2 border-b-slate-200 ${detailBg}">
+          <tr data-item-index="${index}" class="border-b-2 border-b-slate-200 ${detailBg}">
             <td colspan="9" class="px-3 pb-3">
               <div class="flex items-center justify-between gap-4 rounded-lg bg-white/60 px-3 py-2 text-xs">
                 <div class="text-slate-500">
@@ -519,8 +520,8 @@
     }
 
     function refreshItemComputed() {
-      result.items.forEach((item) => {
-        const itemRows = Array.from(byId("itemsBody").querySelectorAll(`[data-item-id="${item.id}"]`));
+      result.items.forEach((item, index) => {
+        const itemRows = Array.from(byId("itemsBody").querySelectorAll(`[data-item-index="${index}"]`));
         if (!itemRows.length) return;
         const effectiveVolume = itemRows.map((row) => row.querySelector('[data-computed="effectiveVolume"]')).find(Boolean);
         const totalWeight = itemRows.map((row) => row.querySelector('[data-computed="totalWeight"]')).find(Boolean);
@@ -548,9 +549,9 @@
     }
 
     function updateItemFromControl(control) {
-      const row = control.closest("[data-item-id]");
+      const row = control.closest("[data-item-index]");
       if (!row) return;
-      const item = quote.items.find((entry) => entry.id === row.dataset.itemId);
+      const item = quote.items[Number(row.dataset.itemIndex)];
       if (!item) return;
       const field = control.dataset.field;
       if (control.type === "checkbox") {
@@ -611,17 +612,18 @@
       });
       byId("itemsBody").addEventListener("click", (event) => {
         if (!event.target.dataset.action) return;
-        const row = event.target.closest("[data-item-id]");
+        const row = event.target.closest("[data-item-index]");
         if (!row) return;
-        const item = quote.items.find((entry) => entry.id === row.dataset.itemId);
+        const itemIndex = Number(row.dataset.itemIndex);
+        const item = quote.items[itemIndex];
         if (event.target.dataset.action === "duplicate-item" && item) {
           quote.items.splice(quote.items.indexOf(item) + 1, 0, { ...item, id: createId(), name: item.name ? `${item.name} copy` : "" });
         } else if (event.target.dataset.action === "clear-item") {
-          quote.items = quote.items.map((entry) => entry.id === row.dataset.itemId ? createEmptyItem(row.dataset.itemId) : entry);
+          quote.items[itemIndex] = createEmptyItem(item?.id);
         } else if (event.target.dataset.action === "delete-item" && quote.items.length === 1) {
-          quote.items = [createEmptyItem(row.dataset.itemId)];
+          quote.items = [createEmptyItem(item?.id)];
         } else if (event.target.dataset.action === "delete-item") {
-          quote.items = quote.items.filter((item) => item.id !== row.dataset.itemId);
+          quote.items.splice(itemIndex, 1);
         } else if (event.target.dataset.action === "set-unit" && item) {
           item.unitMode = event.target.dataset.unit === "ft" ? "ft" : "in";
         } else if (event.target.dataset.action === "set-protection" && item) {

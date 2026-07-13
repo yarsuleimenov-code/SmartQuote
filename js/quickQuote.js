@@ -95,9 +95,9 @@
   let currentDraftId = "";
 
   function readItemControl(control) {
-    const card = control.closest("[data-quick-item-id]");
+    const card = control.closest("[data-quick-item-index]");
     if (!card) return;
-    const item = quickItems.find((entry) => entry.id === card.dataset.quickItemId);
+    const item = quickItems[Number(card.dataset.quickItemIndex)];
     if (!item) return;
     const field = control.dataset.field;
     if (field === "template") {
@@ -206,8 +206,8 @@
   }
 
   function renderItems() {
-    byId("quickItems").innerHTML = quickItems.map((item) => `
-      <div data-quick-item-id="${item.id}" class="py-3">
+    byId("quickItems").innerHTML = quickItems.map((item, index) => `
+      <div data-quick-item-index="${index}" class="py-3">
         <div class="grid grid-cols-12 gap-2 items-end text-sm">
           <label class="col-span-2">
             <span class="text-xs text-slate-400">Catalog Item</span>
@@ -387,17 +387,18 @@
     });
     byId("quickItems").addEventListener("click", (event) => {
       if (!event.target.dataset.action) return;
-      const card = event.target.closest("[data-quick-item-id]");
+      const card = event.target.closest("[data-quick-item-index]");
       if (!card) return;
-      const item = quickItems.find((entry) => entry.id === card.dataset.quickItemId);
+      const itemIndex = Number(card.dataset.quickItemIndex);
+      const item = quickItems[itemIndex];
       if (event.target.dataset.action === "duplicate" && item) {
         quickItems.splice(quickItems.indexOf(item) + 1, 0, { ...item, id: createId(), name: item.name ? `${item.name} copy` : "" });
       } else if (event.target.dataset.action === "clear") {
-        quickItems = quickItems.map((entry) => entry.id === card.dataset.quickItemId ? createEmptyQuickItem(card.dataset.quickItemId) : entry);
+        quickItems[itemIndex] = createEmptyQuickItem(item?.id);
       } else if (event.target.dataset.action === "delete" && quickItems.length === 1) {
-        quickItems = [createEmptyQuickItem(card.dataset.quickItemId)];
+        quickItems = [createEmptyQuickItem(item?.id)];
       } else if (event.target.dataset.action === "delete") {
-        quickItems = quickItems.filter((item) => item.id !== card.dataset.quickItemId);
+        quickItems.splice(itemIndex, 1);
       }
       renderItems();
       updateSummary();

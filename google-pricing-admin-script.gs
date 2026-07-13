@@ -61,16 +61,17 @@ const PRICING_ADMIN_HEADERS = {
 };
 
 function doGet() {
-  ensurePricingAdminWorkbook_();
   return pricingAdminJson_({
     success: true,
     app: "SmartQuote Pricing Admin Storage",
+    writesEnabled: pricingAdminTestWritesEnabled_(),
     sheets: Object.values(PRICING_ADMIN_SHEETS),
   });
 }
 
 function doPost(e) {
   try {
+    if (!pricingAdminTestWritesEnabled_()) throw new Error("Test integration writes are disabled.");
     const data = JSON.parse(e.postData.contents || "{}");
     const action = data.action;
     const payload = data.payload;
@@ -98,6 +99,12 @@ function doPost(e) {
       error: error.message || String(error),
     });
   }
+}
+
+function pricingAdminTestWritesEnabled_() {
+  const properties = PropertiesService.getScriptProperties();
+  return properties.getProperty("SMARTQUOTE_ENVIRONMENT") === "test"
+    && properties.getProperty("ENABLE_TEST_PRICING_ADMIN_WRITES") === "true";
 }
 
 function appendVariablesVersion_(record) {
@@ -186,7 +193,13 @@ function ensurePricingAdminWorkbook_() {
 }
 
 function appendRow_(sheetName, row) {
-  getOrCreateSheet_(sheetName).appendRow(row);
+  getOrCreateSheet_(sheetName).appendRow(row.map(pricingAdminSheetSafeValue_));
+}
+
+function pricingAdminSheetSafeValue_(value) {
+  if (typeof value !== "string") return value;
+  const firstVisible = value.replace(/^[\s\u0000-\u001F\u007F]+/, "").charAt(0);
+  return /^[=+\-@]$/.test(firstVisible) ? "'" + value : value;
 }
 
 function getOrCreateSheet_(sheetName) {

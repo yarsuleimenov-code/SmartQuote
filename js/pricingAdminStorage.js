@@ -1,6 +1,7 @@
 (function () {
   const config = window.ZabermanConfig?.pricingAdmin || {};
-  const endpoint = String(config.endpoint || window.PRICING_ADMIN_SCRIPT_URL || "").trim();
+  const remoteEnabled = config.enabled === true;
+  const endpoint = remoteEnabled ? String(config.endpoint || "").trim() : "";
   const storageKeys = window.PricingConfig?.storageKeys || {
     currentVariables: "currentVariables",
     variablesVersions: "variablesVersions",
@@ -46,7 +47,7 @@
       return {
         success: false,
         skipped: true,
-        reason: "PRICING_ADMIN_SCRIPT_URL is not configured.",
+        reason: "Integration disabled in prototype mode.",
       };
     }
 
