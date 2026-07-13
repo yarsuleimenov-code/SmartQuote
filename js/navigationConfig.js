@@ -46,7 +46,7 @@
           page("drafts", "Drafts", "drafts.html", "active", "production", "broker-calculator", 30, allLegacyUsers),
           page("estimates", "Estimates", "estimates.html", "active", "production", "broker-calculator", 40, allLegacyUsers),
           page("estimate-document", "Estimate Document", "estimate-document.html", "active", "production", "broker-calculator", 50, allLegacyUsers),
-          planned("cost-summary", "Cost Summary", "broker-calculator", 60),
+          page("my-bonus", "My Bonus", "my-bonus.html", "active", "prototype", "broker-calculator", 60, allLegacyUsers),
         ],
       },
       {

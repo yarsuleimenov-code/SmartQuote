@@ -71,7 +71,7 @@ Broker Calculator
   Drafts
   Estimates
   Estimate Document
-  Cost Summary [Planned]
+  My Bonus [Prototype]
 
 Dispatching
   Orders [Beta]
@@ -214,6 +214,10 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 ## 13. Estimate Document Mapping
 
 `Estimate Document` is a permanent active Broker Calculator item using the existing `estimate-document.html` route. Existing estimate-specific links and query parameters remain unchanged. No duplicate route was created.
+
+## 13.1 My Bonus Wireframe
+
+`My Bonus` replaces the planned `Cost Summary` placeholder with the active `my-bonus.html` prototype route. It is a personal broker wireframe backed only by fixed synthetic data. It does not use Quote/Estimate storage, pricing, financial contracts, payroll, Google Sheets, or Apps Script. Demonstration tiers and estimated amounts are not approved compensation policy or payroll commitments.
 
 ## 14. Known Limitations
 

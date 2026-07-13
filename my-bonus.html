@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaberman LLC Pricing Calculator | My Bonus</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+  <link rel="stylesheet" href="assets/prototype-baseline.css" />
+  <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
+  <script src="assets/vendor/lucide-0.468.0.js"></script>
+  <style>
+    .bonus-page { display:flex; flex-direction:column; gap:12px; padding:16px 20px 24px; }
+    .bonus-surface { min-width:0; border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
+    .bonus-control { width:100%; height:36px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; font-size:13px; }
+    .bonus-label { color:#475569; font-size:12px; font-weight:600; }
+    .bonus-metrics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .bonus-metric { min-width:0; padding:12px 14px; border-right:1px solid #e2e8f0; }
+    .bonus-metric:last-child { border-right:0; }
+    .bonus-metric p { color:#64748b; font-size:11px; font-weight:700; line-height:1.3; }
+    .bonus-metric strong { display:block; margin-top:5px; color:#0f172a; font-size:20px; line-height:1.2; }
+    .bonus-metric span { display:block; margin-top:4px; color:#94a3b8; font-size:10px; line-height:1.3; }
+    .bonus-progress-grid { display:grid; grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(120px,.5fr)); gap:16px; align-items:center; }
+    .bonus-table-wrap { max-width:100%; overflow-x:auto; }
+    .bonus-table { width:100%; min-width:1120px; border-collapse:collapse; font-size:12px; }
+    .bonus-table th { padding:9px 10px; background:#f8fafc; color:#64748b; font-size:11px; font-weight:700; text-align:left; white-space:nowrap; }
+    .bonus-table td { padding:9px 10px; border-top:1px solid #e2e8f0; vertical-align:top; white-space:nowrap; }
+    .bonus-table small { display:block; max-width:190px; margin-top:4px; color:#64748b; font-size:10px; line-height:1.3; white-space:normal; }
+    .bonus-status { display:inline-flex; align-items:center; min-height:22px; border-radius:5px; padding:2px 7px; font-size:10px; font-weight:700; }
+    .bonus-status--confirmed { color:#166534; background:#dcfce7; }
+    .bonus-status--pending { color:#92400e; background:#fef3c7; }
+    .bonus-status--excluded { color:#475569; background:#e2e8f0; }
+    .bonus-empty { display:flex; flex-direction:column; align-items:center; gap:5px; padding:40px 16px; color:#64748b; text-align:center; }
+    .bonus-empty strong { color:#334155; font-size:14px; }
+    @media (max-width:1279px) {
+      .bonus-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .bonus-metric:nth-child(3) { border-right:0; }
+      .bonus-metric:nth-child(-n+3) { border-bottom:1px solid #e2e8f0; }
+      .bonus-progress-grid { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:639px) {
+      .bonus-page { padding:12px; }
+      .bonus-header { align-items:flex-start !important; }
+      .bonus-header-meta { width:100%; align-items:stretch !important; }
+      .bonus-header-meta > div { flex:1 1 140px; }
+      .bonus-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .bonus-metric { border-right:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; }
+      .bonus-metric:nth-child(2n) { border-right:0; }
+      .bonus-metric:nth-last-child(-n+2) { border-bottom:0; }
+      .bonus-progress-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-700">
+  <div class="min-h-screen flex">
+    <div id="sidebar"></div>
+    <main class="w-full min-w-0 lg:ml-64">
+      <header class="bonus-header min-h-16 bg-white border-b border-slate-200 flex flex-col gap-3 px-4 py-3 sticky top-0 z-30 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+        <div>
+          <p class="text-xs text-slate-400">Zaberman LLC / Broker Calculator</p>
+          <h1 class="text-lg font-bold text-slate-900">My Bonus</h1>
+          <p class="text-xs text-slate-500">Monthly performance and estimated payout</p>
+        </div>
+        <div class="bonus-header-meta flex flex-wrap items-end gap-4 text-xs">
+          <div><span class="bonus-label block">Demo broker</span><strong id="bonusBrokerName" class="block mt-1 text-slate-800"></strong></div>
+          <div><span class="bonus-label block">Period</span><strong id="bonusPeriodRange" class="block mt-1 text-slate-800"></strong></div>
+          <div><span class="bonus-label block">Calculation status</span><strong id="bonusCalculationStatus" class="block mt-1 text-amber-700"></strong></div>
+          <label class="min-w-52"><span class="bonus-label block">Select demo period</span><select id="bonusPeriod" class="bonus-control mt-1" aria-label="Select demo period"></select></label>
+        </div>
+      </header>
+
+      <div class="bonus-page">
+        <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><strong>Prototype / mock compensation view.</strong> Synthetic values are for UI demonstration only and are not a payroll commitment.</div>
+
+        <section class="bonus-surface" aria-labelledby="monthlySummaryHeading">
+          <div class="border-b border-slate-100 px-4 py-3"><h2 id="monthlySummaryHeading" class="text-sm font-bold text-slate-900">Monthly summary</h2></div>
+          <div id="bonusKpis" class="bonus-metrics"></div>
+        </section>
+
+        <section class="bonus-surface p-4" aria-labelledby="progressHeading">
+          <div class="bonus-progress-grid">
+            <div>
+              <div class="flex items-center justify-between gap-3"><div><h2 id="progressHeading" class="text-sm font-bold text-slate-900">Progress to next demo tier</h2><p id="bonusRemaining" class="mt-1 text-xs text-slate-500"></p></div><strong id="bonusProgressValue" class="text-lg text-teal-700"></strong></div>
+              <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Eligible revenue progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bonusProgressBar" class="h-full rounded-full bg-teal-500 transition-[width]"></div></div>
+            </div>
+            <div><span class="bonus-label block">Current tier</span><strong id="bonusCurrentTier" class="mt-1 block text-base text-slate-900"></strong></div>
+            <div><span class="bonus-label block">Monthly goal</span><strong id="bonusTarget" class="mt-1 block text-base text-slate-900"></strong></div>
+            <div><span class="bonus-label block">Projected tier</span><strong id="bonusProjectedTier" class="mt-1 block text-base text-slate-900"></strong></div>
+          </div>
+        </section>
+
+        <section class="bonus-surface" aria-labelledby="ordersHeading">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div><h2 id="ordersHeading" class="text-sm font-bold text-slate-900">Closed order contribution</h2><p class="mt-1 text-xs text-slate-500">Fixed synthetic orders for the selected demo month</p></div><span class="text-xs text-slate-500">Confirmed · Pending Review · Excluded</span></div>
+          <div class="bonus-table-wrap">
+            <table class="bonus-table">
+              <thead><tr><th>Order ID</th><th>Closed Date</th><th>Customer</th><th>Route</th><th class="text-right">Final Price</th><th class="text-right">Bonus Basis</th><th class="text-right">Rate</th><th class="text-right">Estimated Bonus</th><th>Status / Reason</th></tr></thead>
+              <tbody id="bonusOrderRows"></tbody>
+            </table>
+          </div>
+          <div id="bonusEmptyState" class="bonus-empty hidden"></div>
+        </section>
+
+        <details class="bonus-surface">
+          <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500">How the estimate is calculated</summary>
+          <div class="border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+            <p><code>Estimated Bonus = Bonus Basis × Assigned Rate</code></p>
+            <ul class="mt-2 list-disc space-y-1 pl-5"><li>All broker, order, customer, route, tier, and amount data on this page is fixed synthetic mock data.</li><li>The formula and tiers demonstrate the wireframe only; they are not approved company compensation rules.</li><li>Confirmed means confirmed inside this mock dataset, not confirmed by payroll.</li><li>Actual payout requires approved rules, verified closed orders, payment status, broker ownership, and payroll confirmation.</li><li>The future production data source has not been selected.</li></ul>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+  <script src="js/myBonusData.js"></script>
+  <script src="js/myBonus.js"></script>
+  <script src="sidebar.js"></script>
+</body>
+</html>

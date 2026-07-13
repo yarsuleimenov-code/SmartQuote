@@ -63,6 +63,15 @@ assert(estimateDocument, "Estimate Document must be in Broker Calculator.");
 assert.strictEqual(estimateDocument.target.href, "estimate-document.html");
 assert.strictEqual(estimateDocument.navigationStatus, "active");
 assert.strictEqual(estimateDocument.owner, "broker-calculator");
+const myBonus = broker.items.find((item) => item.id === "my-bonus");
+assert(myBonus, "My Bonus must replace Cost Summary in Broker Calculator.");
+assert.strictEqual(myBonus.target.href, "my-bonus.html");
+assert.strictEqual(myBonus.navigationStatus, "active");
+assert.strictEqual(myBonus.productMaturity, "prototype");
+assert.strictEqual(myBonus.owner, "broker-calculator");
+assert(!broker.items.some((item) => item.id === "cost-summary" || item.label === "Cost Summary"), "Cost Summary placeholder must be removed.");
+const activeMyBonus = runtime.findActiveEntry(runtime.visibleModules(registry, "basic"), "/my-bonus.html");
+assert.strictEqual(activeMyBonus.item?.id, "my-bonus", "My Bonus route must receive active state.");
 
 const logistics = byModule.logistics;
 assert.deepStrictEqual(Array.from(logistics.items, (item) => item.label), ["Actual Trip Data"]);
