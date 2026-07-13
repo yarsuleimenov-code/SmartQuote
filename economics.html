@@ -10,6 +10,39 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .er-page { display:flex; flex-direction:column; gap:12px; }
+    .er-page > * { margin:0 !important; min-width:0; }
+    .er-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
+    .er-control { width:100%; height:36px; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; }
+    .er-label { color:#475569; font-size:12px; font-weight:600; }
+    .er-tabs { display:flex; gap:20px; overflow-x:auto; border-bottom:1px solid #e2e8f0; }
+    .er-tab { flex:none; min-height:36px; border-bottom:2px solid transparent; padding:8px 2px 7px; color:#64748b; font-size:13px; font-weight:600; white-space:nowrap; }
+    .er-tab:hover { color:#0f766e; }
+    .er-tab:focus-visible { outline:2px solid #14b8a6; outline-offset:-2px; }
+    .er-tab[aria-selected="true"] { border-bottom-color:#0d9488; color:#0f766e; }
+    .er-data-panel { border:0; background:transparent; }
+    .er-data-panel > div { padding:0; }
+    .er-page table th, .er-page table td { line-height:1.25; }
+    .er-page details > summary { min-height:40px; }
+    #erFilters { order:1; }
+    #erKpiCards { order:2; }
+    #erTabSurface { order:3; }
+    #erDataSurface { order:4; }
+    #erNotes { order:5; }
+    #erEmptyState { padding-top:32px !important; padding-bottom:32px !important; }
+    @media (max-width:1279px) {
+      .er-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+      .er-filter-grid > :last-child { grid-column:1 / -1; }
+    }
+    @media (max-width:639px) {
+      main > header { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:8px 12px; }
+      main > header > div:last-child { flex-wrap:wrap; }
+      .er-page { padding:12px !important; }
+      .er-context { align-items:flex-start; flex-direction:column; }
+      .er-tabs { gap:16px; }
+    }
+  </style>
 </head>
 
 <body class="bg-slate-100 text-slate-700">
@@ -29,44 +62,32 @@
         </div>
       </header>
 
-      <div class="p-4 lg:p-6">
-        <section class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
-          <div class="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
-            <div class="max-w-5xl">
-              <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-bold text-slate-800">Economics Review</h1>
-                <span class="px-3 py-1 text-xs rounded-full bg-amber-100 text-amber-800 font-semibold">CEO Preview / Audit Layer</span>
-              </div>
-              <p class="text-sm text-slate-500 mt-2">
-                Period-based quote and order economics review for pricing, margin, route economics, and component treatment.
-              </p>
-              <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                Production pricing remains unchanged. Route Economics is shown in SHADOW / CEO Preview mode.
-              </p>
+      <div class="er-page p-4 lg:p-5">
+        <section id="erFilters" class="er-surface p-4">
+          <div class="er-context mb-3 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h1 class="text-base font-bold text-slate-900">Period Economics</h1>
+              <p class="text-xs text-slate-500">CEO Preview / Audit Layer · Production pricing remains unchanged; Route Economics is read-only SHADOW analysis.</p>
             </div>
-
-            <div class="grid gap-x-6 gap-y-1 text-sm text-slate-500 sm:grid-cols-2 xl:text-right">
-              <p>Data source: <b id="erDataSource" class="text-slate-700">Demo dataset</b></p>
-              <p>Scenario: <b id="erModeLabel" class="text-slate-700">CEO Preview</b></p>
-              <p>Period: <b id="erPeriodLabel" class="text-slate-700">This Month</b></p>
-              <p>Records: <b id="erRecordCount" class="text-slate-700">0</b></p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span>Source <b id="erDataSource" class="text-slate-700">Demo dataset</b></span>
+              <span>Scenario <b id="erModeLabel" class="text-slate-700">CEO Preview</b></span>
+              <span>Period <b id="erPeriodLabel" class="text-slate-700">This Month</b></span>
+              <span>Records <b id="erRecordCount" class="text-slate-700">0</b></span>
             </div>
           </div>
-        </section>
-
-        <section class="bg-white rounded-xl border border-slate-200 p-5 mb-4">
-          <div class="grid gap-4 text-sm md:grid-cols-2 xl:grid-cols-5">
+          <div class="er-filter-grid grid grid-cols-5 gap-3 text-sm">
             <label>
-              <span class="text-xs text-slate-400">Data Source</span>
-              <select id="erDataSourceMode" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+              <span class="er-label">Data Source</span>
+              <select id="erDataSourceMode" class="er-control">
                 <option>Local snapshots</option>
                 <option selected>Demo dataset</option>
               </select>
             </label>
 
             <label>
-              <span class="text-xs text-slate-400">Period</span>
-              <select id="erPeriod" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+              <span class="er-label">Period</span>
+              <select id="erPeriod" class="er-control">
                 <option>This Week</option>
                 <option>Last Week</option>
                 <option selected>This Month</option>
@@ -77,23 +98,23 @@
             </label>
 
             <label>
-              <span class="text-xs text-slate-400">Route</span>
-              <select id="erRoute" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+              <span class="er-label">Route</span>
+              <select id="erRoute" class="er-control">
                 <option>All Routes</option>
               </select>
             </label>
 
             <label>
-              <span class="text-xs text-slate-400">Broker</span>
-              <select id="erBroker" class="mt-1 w-full border rounded-lg px-3 py-2 bg-white">
+              <span class="er-label">Broker</span>
+              <select id="erBroker" class="er-control">
                 <option>All Brokers</option>
               </select>
             </label>
 
             <div>
-              <span class="text-xs text-slate-400">Scenario</span>
+              <span class="er-label">Scenario</span>
               <input id="erPricingMode" type="hidden" value="CEO Preview" />
-              <div class="mt-1 flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+              <div class="mt-1 flex h-9 items-center gap-2 rounded-[7px] border border-slate-200 bg-slate-50 px-3">
                 <span class="font-semibold text-slate-800">CEO Preview</span>
                 <span class="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-700">Shadow</span>
                 <span class="ml-auto text-xs text-slate-500">Production unchanged</span>
@@ -101,9 +122,9 @@
             </div>
           </div>
 
-          <details class="mt-4 rounded-lg border border-slate-200 bg-slate-50">
-            <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700">Advanced Filters</summary>
-            <div class="grid gap-4 border-t border-slate-200 p-4 text-sm md:grid-cols-2 xl:grid-cols-5">
+          <details class="mt-3 border-t border-slate-200">
+            <summary class="cursor-pointer py-2 text-sm font-semibold text-slate-700">Advanced Filters</summary>
+            <div class="grid gap-3 border-t border-slate-200 pt-3 text-sm md:grid-cols-2 xl:grid-cols-5">
               <label>
                 <span class="text-xs text-slate-400">Custom Date Range</span>
                 <input id="erDateRange" class="mt-1 w-full border rounded-lg px-3 py-2 disabled:bg-slate-100 disabled:text-slate-400" value="Jul 1 - Jul 31, 2026" disabled readonly />
@@ -155,9 +176,9 @@
           </details>
         </section>
 
-        <section id="erKpiCards" class="mb-4 space-y-3"></section>
+        <section id="erKpiCards"></section>
 
-        <details class="mb-4 rounded-xl border border-slate-200 bg-white">
+        <details id="erNotes" class="er-surface">
           <summary class="cursor-pointer px-5 py-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
             Notes / Термины и методология расчета
           </summary>
@@ -265,18 +286,18 @@
           </div>
         </details>
 
-        <section class="bg-white rounded-xl border border-slate-200 px-3 py-3 mb-0">
-          <div id="erTabs" class="flex gap-2 overflow-x-auto text-sm font-semibold">
-            <button data-tab="overview" class="er-tab px-3 py-2 rounded-lg bg-slate-800 text-white" type="button">Overview</button>
-            <button data-tab="orders" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Orders</button>
-            <button data-tab="routes" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Routes</button>
-            <button data-tab="brokers" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Brokers</button>
-            <button data-tab="components" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Component Audit</button>
-            <button data-tab="warnings" class="er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100" type="button">Warnings</button>
+        <section id="erTabSurface" class="er-surface px-4 pt-1">
+          <div id="erTabs" class="er-tabs">
+            <button data-tab="overview" class="er-tab" type="button" aria-selected="true">Overview</button>
+            <button data-tab="orders" class="er-tab" type="button" aria-selected="false">Orders</button>
+            <button data-tab="routes" class="er-tab" type="button" aria-selected="false">Routes</button>
+            <button data-tab="brokers" class="er-tab" type="button" aria-selected="false">Brokers</button>
+            <button data-tab="components" class="er-tab" type="button" aria-selected="false">Component Audit</button>
+            <button data-tab="warnings" class="er-tab" type="button" aria-selected="false">Warnings</button>
           </div>
         </section>
 
-        <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <section id="erDataSurface" class="er-data-panel">
           <div class="p-5">
             <section id="erOverviewPanel" data-panel="overview" class="space-y-3">
               <section class="rounded-xl border border-slate-200 bg-white p-3">

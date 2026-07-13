@@ -82,6 +82,9 @@ includes(js, "erDataSourceMode", "Data Source switch should drive data loading")
 includes(js, "compactRoute", "Orders table should use compact route display");
 includes(js, "\\u2192", "Orders table should shorten route display with arrow");
 includes(html, "whitespace-nowrap", "Orders table should prevent wrapping in compact columns");
+includes(js, "floorStatusIndicator(order.floorStatus)", "Orders Floor Status should use the compact professional indicator");
+includes(js, "warningList(warnings)", "Orders Warnings should use the compact severity list");
+assert(!js.includes("warnings.map((warning) => badge(warning.type))"), "Orders Warnings must not return to pill badges.");
 assert(!js.includes("CEO Preview changes quoted revenue"), "CEO insight block must not include hardcoded narrative text.");
 assert(!js.includes("Gross margin after Broker Fee is"), "CEO insight block must not include scenario-specific margin narrative.");
 

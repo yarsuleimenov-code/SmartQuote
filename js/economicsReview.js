@@ -633,6 +633,29 @@
     return `<span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold ${statusClass(value)}">${escapeHtml(value || dash)}</span>`;
   }
 
+  function floorStatusIndicator(value) {
+    const belowFloor = String(value || "").toLowerCase().includes("below");
+    return `
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold ${belowFloor ? "text-red-700" : "text-slate-700"}">
+        <span class="h-1.5 w-1.5 rounded-full ${belowFloor ? "bg-red-500" : "bg-emerald-500"}" aria-hidden="true"></span>
+        ${escapeHtml(value || dash)}
+      </span>
+    `;
+  }
+
+  function warningList(warnings) {
+    if (!warnings.length) return `<span class="text-slate-400">${dash}</span>`;
+    return `<div class="flex min-w-[260px] flex-wrap gap-x-3 gap-y-1">${warnings.map((warning) => {
+      const severity = String(warning.severity || "").toLowerCase();
+      const tone = severity === "critical"
+        ? "border-red-400 text-red-700"
+        : severity === "warning"
+          ? "border-amber-400 text-amber-800"
+          : "border-slate-300 text-slate-600";
+      return `<span class="inline-flex whitespace-nowrap border-l-2 pl-1.5 text-[11px] font-medium leading-4 ${tone}">${escapeHtml(warning.type)}</span>`;
+    }).join("")}</div>`;
+  }
+
   function dateRangeForPeriod(period) {
     const ranges = {
       "This Week": ["2026-07-06", "2026-07-12", "Jul 6 - Jul 12, 2026"],
@@ -911,16 +934,16 @@
       ["Review Load", `${summary.warningsCount} warnings / ${summary.belowFloorCount} below floor`, summary.belowFloorCount ? "red" : summary.warningsCount ? "amber" : "green"],
     ];
     return `
-      <section class="rounded-xl border border-slate-200 bg-white px-4 py-3">
+      <section class="er-surface px-4 py-3">
         <div class="mb-2 flex items-baseline justify-between gap-3">
           <h3 class="font-bold text-slate-900">Period Economics Snapshot</h3>
           <p class="text-xs text-slate-500">Production baseline + CEO Preview scenario</p>
         </div>
-        <div class="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-4 xl:grid-cols-7">
           ${metrics.map(([name, value, tone]) => `
             <div class="min-w-0 border-t border-slate-100 pt-2 xl:border-l xl:border-t-0 xl:pl-3 xl:first:border-l-0 xl:first:pl-0">
               <p class="text-[11px] leading-4 text-slate-500">${escapeHtml(name)}</p>
-              <p class="mt-0.5 break-words text-sm font-bold ${toneTextClass(tone)}">${escapeHtml(value)}</p>
+              <p class="mt-0.5 break-words text-base font-bold leading-5 ${toneTextClass(tone)}">${escapeHtml(value)}</p>
             </div>
           `).join("")}
         </div>
@@ -1001,8 +1024,8 @@
           <td class="px-3 py-2 text-right">${formatCurrency(operationalCost(order))}</td>
           <td class="px-3 py-2 text-right">${formatCurrency(grossProfit(order, pricingMode))}</td>
           <td class="px-3 py-2 text-right">${formatPercent(grossMargin(order, pricingMode))}</td>
-          <td class="px-3 py-2">${badge(order.floorStatus)}</td>
-          <td class="px-3 py-2">${warnings.length ? warnings.map((warning) => badge(warning.type)).join(" ") : dash}</td>
+          <td class="px-3 py-2">${floorStatusIndicator(order.floorStatus)}</td>
+          <td class="px-3 py-2">${warningList(warnings)}</td>
           <td class="min-w-[220px] whitespace-nowrap px-3 py-2 text-right">
             <div class="flex flex-nowrap justify-end gap-1.5">
               <a href="breakdown.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="whitespace-nowrap rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">Cost Breakdown</a>
@@ -1382,9 +1405,8 @@
     });
     document.querySelectorAll(".er-tab").forEach((button) => {
       const isActive = button.dataset.tab === tab;
-      button.className = isActive
-        ? "er-tab px-3 py-2 rounded-lg bg-slate-800 text-white"
-        : "er-tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100";
+      button.className = "er-tab";
+      button.setAttribute("aria-selected", String(isActive));
     });
   }
 
