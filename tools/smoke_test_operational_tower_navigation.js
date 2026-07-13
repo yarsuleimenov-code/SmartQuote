@@ -51,6 +51,12 @@ for (const item of allItems) {
 }
 
 const byModule = Object.fromEntries(registry.modules.map((module) => [module.id, module]));
+assert.deepStrictEqual(Array.from(byModule.dispatching.items, (item) => item.label), [
+  "Orders",
+  "Schedule Board",
+  "PU/DEL Table",
+  "Dispatch Alerts",
+], "Dispatching must expose one combined PU/DEL planning entry.");
 const broker = byModule["broker-calculator"];
 const estimateDocument = broker.items.find((item) => item.id === "estimate-document");
 assert(estimateDocument, "Estimate Document must be in Broker Calculator.");

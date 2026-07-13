@@ -61,8 +61,7 @@
         items: [
           page("orders", "Orders", "orders.html", "beta", "prototype", "dispatching", 10),
           planned("schedule-board", "Schedule Board", "dispatching", 20),
-          planned("pickup-schedule", "Pickup Schedule", "dispatching", 30),
-          planned("delivery-schedule", "Delivery Schedule", "dispatching", 40),
+          planned("pu-del-table", "PU/DEL Table", "dispatching", 30),
           planned("dispatch-alerts", "Dispatch Alerts", "dispatching", 50),
         ],
       },

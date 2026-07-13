@@ -76,8 +76,7 @@ Broker Calculator
 Dispatching
   Orders [Beta]
   Schedule Board [Planned]
-  Pickup Schedule [Planned]
-  Delivery Schedule [Planned]
+  PU/DEL Table [Planned]
   Dispatch Alerts [Planned]
 
 Logistics
