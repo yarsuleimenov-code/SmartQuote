@@ -7,7 +7,14 @@
   }
 
   function mapBy(list, key) { return new Map((list || []).map((entry) => [entry[key], entry])); }
-  function dateInputValue(value) { return value ? String(value).slice(0, 10) : ""; }
+  function dateInputValue(value) {
+    if (!value) return "";
+    const text = String(value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+    const date = new Date(text);
+    if (Number.isNaN(date.getTime())) return text.slice(0, 10);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
   function profileFor(variant) { return mapBy(state.catalog?.packaging_profiles, "packaging_profile_id").get(variant.packaging_profile_id) || {}; }
   function typeFor(variant) { return mapBy(state.catalog?.item_types, "item_type_id").get(variant.item_type_id) || {}; }
   function categoryFor(variant) { return mapBy(state.catalog?.categories, "category_id").get(typeFor(variant).category_id) || {}; }
