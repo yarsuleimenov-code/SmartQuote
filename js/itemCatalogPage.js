@@ -51,18 +51,30 @@
   }
 
   function actionButtons(variant) {
-    const view = `<button data-action="view" data-id="${escapeHtml(variant.item_id)}" class="text-teal-700 hover:underline">View</button>`;
+    const iconButton = (action, label, icon, colorClass = "text-slate-600") => `<button type="button" data-action="${action}" data-id="${escapeHtml(variant.item_id)}" class="inline-flex h-8 w-8 items-center justify-center rounded-md ${colorClass} hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-500" aria-label="${label}" title="${label}"><i data-lucide="${icon}" class="h-4 w-4" aria-hidden="true"></i></button>`;
+    const view = iconButton("view", "View", "eye", "text-teal-700");
     if (!state.isAdmin || state.readOnly) return view;
     const statusAction = variant.status === "Inactive" ? "reactivate" : "deactivate";
-    return `${view}<button data-action="edit" data-id="${escapeHtml(variant.item_id)}" class="text-slate-700 hover:underline">Edit</button><button data-action="duplicate" data-id="${escapeHtml(variant.item_id)}" class="text-slate-700 hover:underline">Duplicate</button><button data-action="${statusAction}" data-id="${escapeHtml(variant.item_id)}" class="${statusAction === "deactivate" ? "text-red-700" : "text-teal-700"} hover:underline">${statusAction === "deactivate" ? "Deactivate" : "Reactivate"}</button>`;
+    return `${view}${iconButton("edit", "Edit", "pencil")}${iconButton("duplicate", "Duplicate", "copy")}${iconButton(statusAction, statusAction === "deactivate" ? "Deactivate" : "Reactivate", statusAction === "deactivate" ? "circle-off" : "rotate-ccw", statusAction === "deactivate" ? "text-red-700" : "text-teal-700")}`;
+  }
+
+  function confidenceIcon(confidence) {
+    const config = {
+      High: ["shield-check", "text-emerald-600"],
+      Medium: ["shield-alert", "text-amber-500"],
+      Low: ["shield-x", "text-red-600"],
+    }[confidence] || ["shield-question", "text-slate-400"];
+    const label = `${confidence || "Unknown"} confidence`;
+    return `<span class="inline-flex items-center justify-center ${config[1]}" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><i data-lucide="${config[0]}" class="h-5 w-5" aria-hidden="true"></i><span class="sr-only">${escapeHtml(label)}</span></span>`;
   }
 
   function render() {
     const variants = filteredVariants();
     byId("catalogRows").innerHTML = variants.map((variant) => {
       const type = typeFor(variant), category = categoryFor(variant), profile = profileFor(variant), metrics = metricsFor(variant);
-      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(variant.display_name)}</strong><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3 font-semibold">${escapeHtml(variant.size_variant)}</td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3">${escapeHtml(variant.confidence)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-3 whitespace-nowrap text-xs font-semibold">${actionButtons(variant)}</div></td></tr>`;
+      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(variant.display_name)}</strong><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3 font-semibold">${escapeHtml(variant.size_variant)}</td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
     }).join("");
+    window.lucide?.createIcons();
     byId("catalogEmpty").classList.toggle("hidden", variants.length > 0);
     byId("catalogCount").textContent = `${variants.length} item${variants.length === 1 ? "" : "s"}`;
     byId("catalogVersion").textContent = state.catalog ? `v${state.catalog.schema_version} · ${state.catalog.catalog_version}` : "Catalog unavailable";

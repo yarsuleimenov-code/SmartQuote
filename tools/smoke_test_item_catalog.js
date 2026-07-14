@@ -9,9 +9,12 @@ vm.runInContext(fs.readFileSync("js/itemCatalogSeed.js", "utf8"), context);
 
 const calculations = context.window.ItemCatalogCalculations;
 const seed = context.window.ItemCatalogSeed;
+const pageScript = fs.readFileSync("js/itemCatalogPage.js", "utf8");
 assert(seed.schema_version === 1, "Expected schema version 1.");
 assert(seed.item_variants.length >= 100, "Expected at least 100 item variants.");
 assert(seed.item_variants.some((item) => item.status === "Draft" && item.confidence === "Low"), "Expected uncertain records to remain Draft/Low.");
+assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.includes('aria-label="${label}"'), "Catalog actions must use accessible icon buttons.");
+assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
 assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
 assert(new Set(seed.item_variants.map((item) => item.item_id)).size === seed.item_variants.length, "Item IDs must be unique.");
 assert(new Set(seed.item_variants.map((item) => item.variant_code)).size === seed.item_variants.length, "variant_code must be unique.");
