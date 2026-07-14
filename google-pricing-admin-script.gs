@@ -142,7 +142,7 @@ function doPost(e) {
 }
 
 function isItemCatalogAction_(action) {
-  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog"].indexOf(action) >= 0;
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog"].indexOf(action) >= 0;
 }
 
 function verifyItemCatalogGateway_(provided) {
@@ -199,6 +199,7 @@ function mutateItemCatalog_(action, payload, request) {
       return { success: false, conflict: true, code: "VERSION_CONFLICT", current_catalog_version: currentCatalogVersion };
     }
     if (action === "seed_item_catalog") return seedItemCatalogPayload_(payload, request);
+    if (action === "extend_item_catalog") return extendItemCatalogPayload_(payload, request);
     const config = catalogActionConfig_(action, payload);
     const records = readSheetObjects_(config.sheetName);
     const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
@@ -345,6 +346,65 @@ function seedItemCatalogPayload_(payload, request) {
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
     throw error;
   }
+}
+
+function extendItemCatalogPayload_(payload, request) {
+  const existing = {
+    item_categories: readSheetObjects_("item_categories"),
+    item_types: readSheetObjects_("item_types"),
+    item_variants: readSheetObjects_("item_variants"),
+    packaging_profiles: readSheetObjects_("packaging_profiles"),
+  };
+  const extension = prepareItemCatalogExtension_(payload, existing);
+  const combined = {
+    item_categories: existing.item_categories,
+    item_types: existing.item_types.concat(extension.item_types),
+    item_variants: existing.item_variants.concat(extension.item_variants),
+    packaging_profiles: existing.packaging_profiles,
+  };
+  validatePreparedItemCatalogSeed_(combined);
+  const sheetNames = ["item_types", "item_variants"];
+  const snapshots = {};
+  sheetNames.forEach(function (sheetName) { snapshots[sheetName] = getOrCreateSheet_(sheetName).getDataRange().getValues(); });
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    sheetNames.forEach(function (sheetName) { replaceSheetObjects_(sheetName, combined[sheetName]); });
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_taxonomy_extended", "catalog", "catalog", request.expected_catalog_version, nextVersion, {}, {
+      item_types_added: extension.item_types.length,
+      item_variants_added: extension.item_variants.length,
+      source: payload.source || "",
+    }, request.request_id);
+    return { success:true, action:"extend_item_catalog", catalog_version:nextVersion, item_types_added:extension.item_types.length, item_variants_added:extension.item_variants.length };
+  } catch (error) {
+    sheetNames.forEach(function (sheetName) { restoreSheetValues_(sheetName, snapshots[sheetName]); });
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
+function prepareItemCatalogExtension_(payload, existing) {
+  if (!payload || !Array.isArray(payload.item_types) || !payload.item_types.length || !Array.isArray(payload.item_variants) || !payload.item_variants.length) throw new Error("Item Catalog extension requires item_types and item_variants.");
+  const existingTypeIds = seedIdMap_(existing.item_types, "item_type_id");
+  const existingItemIds = seedIdMap_(existing.item_variants, "item_id");
+  const definitions = [
+    ["item_types", "item_type_id", "type_", existingTypeIds],
+    ["item_variants", "item_id", "item_", existingItemIds],
+  ];
+  const prepared = {};
+  definitions.forEach(function (definition) {
+    const seen = {};
+    prepared[definition[0]] = payload[definition[0]].map(function (record) {
+      const id = record && record[definition[1]];
+      const key = String(id || "").toLowerCase();
+      if (!id || String(id).indexOf(definition[2]) !== 0 || !/^[a-z][a-z0-9_]{2,127}$/.test(String(id))) throw new Error(definition[1] + " is invalid.");
+      if (definition[3][key]) throw new Error(definition[1] + " already exists.");
+      if (seen[key]) throw new Error(definition[1] + " must be unique.");
+      seen[key] = true;
+      return buildCatalogRecord_({ idField:definition[1], entityId:id }, record, null);
+    });
+  });
+  return prepared;
 }
 
 function prepareItemCatalogSeed_(payload) {

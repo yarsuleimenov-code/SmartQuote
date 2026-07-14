@@ -170,6 +170,7 @@ save_item_variant
 duplicate_item_variant
 set_item_catalog_status
 save_packaging_profile
+extend_item_catalog
 ```
 
 Every write request contains:
@@ -247,6 +248,7 @@ item_variant_activated / item_variant_deactivated / item_variant_reactivated
 packaging_profile_created / packaging_profile_updated
 version_conflict_rejected / validation_rejected
 catalog_seed_applied / catalog_schema_migrated
+catalog_taxonomy_extended
 ```
 
 Audit snapshots are server-generated and formula-injection-safe. Authentication/session secrets are never logged.
@@ -280,8 +282,17 @@ Kommo composite titles such as `2 items for transport` are excluded unless item 
 | `SRC_IKEA_RUGS` | Common rug size families and transport form | IKEA US FY26 catalog: https://www.ikea.com/us/en/files/pdf/46/4b/464b0041/fy26-l1-refresh-with-july-news-and-hfa_final.pdf |
 | `SRC_GE_APPLIANCES` | Major appliance dimensional families | GE washer specification sheet and Home Depot GE catalog: https://www.homedepot.com/catalog/pdfImages/1b/1b17198d-e00d-4a89-b22a-3f4302c6d4fa.pdf |
 | `SRC_MANUFACTURER_FITNESS` | Fitness equipment dimensional families | Manufacturer family benchmarks; initial records remain Draft/Low until model-level source review |
+| `SRC_DELISAUR_SHIPMENTS_20260714` | Shipment taxonomy frequency and missing Item Type discovery | `National_Delivery_Lanes_Delisaur_Shipments_2026-07-14T0601.csv`; 1,066 rows, 57 source subcategories; contains no physical dimensions or weights |
 
-Source URLs are governance evidence and are intentionally not rendered in Item Catalog UI. The initial seed contains 114 variants: 98 Active/Medium and 16 Draft/Low. Appliance and fitness records remain Draft pending model-mix review.
+Source URLs are governance evidence and are intentionally not rendered in Item Catalog UI. The production baseline was initially seeded with 114 variants: 98 Active/Medium and 16 Draft/Low. Appliance and fitness records remain Draft pending model-mix review.
+
+### Shipment taxonomy alignment
+
+The governed seed now also contains 10 Item Types and 27 provisional variants discovered from the Delisaur shipment taxonomy: Sleeper Sofa, Media Console, Wardrobe / Armoire, Bunk / Loft Bed, Ceiling Light, Bar Cart, Recliner, Daybed, Chaise Lounge, and Storage Chest / Trunk. All 27 variants are `Draft / Low Confidence`, use documented expert-estimate dimensions, and require manufacturer/model evidence before activation. The complete seed is therefore 141 variants: 98 Active and 43 Draft.
+
+`data/item-catalog-source-crosswalk.json` maps all 57 source subcategories and reconciles all 1,066 rows. Ambiguous sets, heterogeneous patio/decor groups, and dirty source classifications remain explicit review outcomes rather than being silently mapped.
+
+Existing non-empty catalogs use the Administration-only `extend_item_catalog` action instead of rerunning the initial seed. It checks the expected catalog version, rejects existing stable IDs, validates the complete merged catalog before writing, batch-replaces only `item_types` and `item_variants`, restores both sheet snapshots on failure, switches `catalog_version` only after successful writes, and records one `catalog_taxonomy_extended` audit event.
 
 ## 12. Future Estimate integration
 
