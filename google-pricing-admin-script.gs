@@ -4,6 +4,11 @@ const PRICING_ADMIN_SHEETS = {
   vehicles: "vehicles",
   audit: "pricing_admin_audit",
   configExports: "config_exports",
+  itemCategories: "item_categories",
+  itemTypes: "item_types",
+  itemVariants: "item_variants",
+  packagingProfiles: "packaging_profiles",
+  itemCatalogAudit: "item_catalog_audit",
 };
 
 const PRICING_ADMIN_HEADERS = {
@@ -58,9 +63,36 @@ const PRICING_ADMIN_HEADERS = {
     "variablesVersion",
     "exportJson",
   ],
+  item_categories: ["category_id", "name", "description", "sort_order", "status", "record_version", "created_at", "updated_at", "updated_by"],
+  item_types: ["item_type_id", "category_id", "name", "description", "aliases_json", "status", "record_version", "created_at", "updated_at", "updated_by"],
+  item_variants: [
+    "item_id", "item_type_id", "variant_code", "size_variant", "display_name",
+    "unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb",
+    "packaging_profile_id", "packaging_factor_override", "packaging_weight_lb_override", "stowability_factor_override",
+    "stackable", "irregular_shape", "fragile", "requires_packaging", "disassembly_recommended", "suggested_team_size",
+    "source_type", "source_refs_json", "sample_size", "calculation_method", "confidence", "research_notes",
+    "last_reviewed_at", "reviewed_by", "status", "record_version", "created_at", "updated_at", "updated_by",
+  ],
+  packaging_profiles: [
+    "packaging_profile_id", "name", "description", "default_packaging_factor", "minimum_packaging_factor",
+    "default_stowability_factor", "default_packaging_weight_lb", "status", "record_version", "created_at", "updated_at", "updated_by",
+  ],
+  item_catalog_audit: [
+    "audit_id", "timestamp", "action", "entity_type", "entity_id", "expected_version", "resulting_version",
+    "previous_snapshot_json", "new_snapshot_json", "updated_by", "source", "request_id",
+  ],
 };
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "get_item_catalog") {
+    try {
+      verifyItemCatalogGateway_(e.parameter.gateway_token);
+      ensurePricingAdminWorkbook_();
+      return pricingAdminJson_(readItemCatalog_(e.parameter.include_inactive === "true" && e.parameter.admin_mode === "true"));
+    } catch (error) {
+      return pricingAdminJson_({ success: false, code: "ITEM_CATALOG_READ_FAILED", error: error.message || String(error) });
+    }
+  }
   return pricingAdminJson_({
     success: true,
     app: "SmartQuote Pricing Admin Storage",
@@ -71,10 +103,18 @@ function doGet() {
 
 function doPost(e) {
   try {
-    if (!pricingAdminTestWritesEnabled_()) throw new Error("Test integration writes are disabled.");
     const data = JSON.parse(e.postData.contents || "{}");
     const action = data.action;
     const payload = data.payload;
+
+    if (isItemCatalogAction_(action)) {
+      verifyItemCatalogGateway_(data.gateway_token);
+      if (data.admin_mode !== true) throw new Error("Administration mode is required.");
+      ensurePricingAdminWorkbook_();
+      return pricingAdminJson_(mutateItemCatalog_(action, payload || {}, data));
+    }
+
+    if (!pricingAdminTestWritesEnabled_()) throw new Error("Test integration writes are disabled.");
 
     ensurePricingAdminWorkbook_();
 
@@ -99,6 +139,314 @@ function doPost(e) {
       error: error.message || String(error),
     });
   }
+}
+
+function isItemCatalogAction_(action) {
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog"].indexOf(action) >= 0;
+}
+
+function verifyItemCatalogGateway_(provided) {
+  const expected = PropertiesService.getScriptProperties().getProperty("ITEM_CATALOG_GATEWAY_TOKEN");
+  if (!expected || !provided || String(provided) !== String(expected)) throw new Error("Unauthorized Item Catalog request.");
+}
+
+function itemCatalogVersion_() {
+  return PropertiesService.getScriptProperties().getProperty("ITEM_CATALOG_VERSION") || "catalog-empty-v1";
+}
+
+function readItemCatalog_(includeInactive) {
+  const filter = function (records) { return includeInactive ? records : records.filter(function (record) { return record.status === "Active"; }); };
+  return {
+    success: true,
+    schema_version: 1,
+    catalog_version: itemCatalogVersion_(),
+    categories: filter(readSheetObjects_("item_categories")),
+    item_types: filter(readSheetObjects_("item_types")).map(parseCatalogJsonFields_),
+    item_variants: filter(readSheetObjects_("item_variants")).map(parseCatalogJsonFields_),
+    packaging_profiles: filter(readSheetObjects_("packaging_profiles")),
+  };
+}
+
+function readSheetObjects_(sheetName) {
+  const sheet = getOrCreateSheet_(sheetName);
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0].map(String);
+  return values.slice(1).filter(function (row) { return row.some(function (cell) { return cell !== ""; }); }).map(function (row) {
+    const record = {};
+    headers.forEach(function (header, index) { record[header] = row[index]; });
+    return record;
+  });
+}
+
+function parseCatalogJsonFields_(record) {
+  const next = Object.assign({}, record);
+  [["aliases_json", "aliases"], ["source_refs_json", "source_refs"]].forEach(function (pair) {
+    if (next[pair[0]] === undefined) return;
+    try { next[pair[1]] = JSON.parse(next[pair[0]] || "[]"); } catch (error) { next[pair[1]] = []; }
+    delete next[pair[0]];
+  });
+  return next;
+}
+
+function mutateItemCatalog_(action, payload, request) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const currentCatalogVersion = itemCatalogVersion_();
+    if (request.expected_catalog_version !== currentCatalogVersion) {
+      appendItemCatalogAudit_("version_conflict_rejected", payload.entity_type || "catalog", payload.item_id || payload.entity_id || "catalog", request.expected_catalog_version, currentCatalogVersion, {}, payload, request.request_id);
+      return { success: false, conflict: true, code: "VERSION_CONFLICT", current_catalog_version: currentCatalogVersion };
+    }
+    if (action === "seed_item_catalog") return seedItemCatalogPayload_(payload, request);
+    const config = catalogActionConfig_(action, payload);
+    const records = readSheetObjects_(config.sheetName);
+    const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
+    const previous = index >= 0 ? records[index] : null;
+    const expectedRecordVersion = Number(payload.expected_record_version || 0);
+    if (previous && expectedRecordVersion !== Number(previous.record_version || 1)) {
+      appendItemCatalogAudit_("version_conflict_rejected", config.entityType, config.entityId, expectedRecordVersion, previous.record_version, previous, payload, request.request_id);
+      return { success: false, conflict: true, code: "VERSION_CONFLICT", current_catalog_version: currentCatalogVersion, current_record: parseCatalogJsonFields_(previous) };
+    }
+    let next = buildCatalogRecord_(config, payload, previous);
+    validateCatalogRecord_(config.entityType, next, records, config.entityId);
+    upsertSheetObject_(config.sheetName, config.idField, next);
+    const nextCatalogVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextCatalogVersion);
+    appendItemCatalogAudit_(config.auditAction, config.entityType, config.entityId, previous ? previous.record_version : 0, next.record_version, previous || {}, next, request.request_id);
+    return { success: true, action: action, entity_id: config.entityId, record_version: next.record_version, catalog_version: nextCatalogVersion };
+  } catch (error) {
+    appendItemCatalogAudit_("validation_rejected", payload.entity_type || "unknown", payload.item_id || payload.entity_id || "", payload.expected_record_version || "", "", {}, { error: error.message }, request.request_id);
+    return { success: false, code: "VALIDATION_FAILED", error: error.message || String(error) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function catalogActionConfig_(action, payload) {
+  if (action === "save_item_category") return { sheetName:"item_categories", idField:"category_id", entityType:"category", entityId:payload.category_id, auditAction:payload.expected_record_version ? "category_updated" : "category_created" };
+  if (action === "save_item_type") return { sheetName:"item_types", idField:"item_type_id", entityType:"item_type", entityId:payload.item_type_id, auditAction:payload.expected_record_version ? "item_type_updated" : "item_type_created" };
+  if (action === "save_packaging_profile") return { sheetName:"packaging_profiles", idField:"packaging_profile_id", entityType:"packaging_profile", entityId:payload.packaging_profile_id, auditAction:payload.expected_record_version ? "packaging_profile_updated" : "packaging_profile_created" };
+  if (action === "duplicate_item_variant") return { sheetName:"item_variants", idField:"item_id", entityType:"item_variant", entityId:payload.item_id, auditAction:"item_variant_duplicated" };
+  if (action === "set_item_catalog_status") {
+    const map = { category:["item_categories","category_id"], item_type:["item_types","item_type_id"], item_variant:["item_variants","item_id"], packaging_profile:["packaging_profiles","packaging_profile_id"] };
+    const target = map[payload.entity_type];
+    if (!target) throw new Error("Unsupported entity_type.");
+    return { sheetName:target[0], idField:target[1], entityType:payload.entity_type, entityId:payload.entity_id, auditAction:payload.status === "Inactive" ? payload.entity_type + "_deactivated" : payload.entity_type + "_reactivated" };
+  }
+  return { sheetName:"item_variants", idField:"item_id", entityType:"item_variant", entityId:payload.item_id, auditAction:payload.expected_record_version ? "item_variant_updated" : "item_variant_created" };
+}
+
+function buildCatalogRecord_(config, payload, previous) {
+  const now = new Date().toISOString();
+  const clean = Object.assign({}, previous || {}, payload);
+  delete clean.expected_record_version;
+  delete clean.entity_type;
+  delete clean.entity_id;
+  if (payload.aliases) clean.aliases_json = JSON.stringify(payload.aliases);
+  if (payload.source_refs) clean.source_refs_json = JSON.stringify(payload.source_refs);
+  delete clean.aliases;
+  delete clean.source_refs;
+  clean[config.idField] = config.entityId;
+  clean.status = clean.status || "Draft";
+  clean.record_version = previous ? Number(previous.record_version || 1) + 1 : 1;
+  clean.created_at = previous ? previous.created_at : now;
+  clean.updated_at = now;
+  clean.updated_by = "Administration";
+  return clean;
+}
+
+function validateCatalogRecord_(entityType, record, records, entityId) {
+  if (!entityId || !/^[a-z][a-z0-9_]{2,127}$/.test(String(entityId))) throw new Error("Stable ID is invalid.");
+  if (["Active", "Inactive", "Draft"].indexOf(record.status) < 0) throw new Error("Status is invalid.");
+  if (entityType === "category" || entityType === "item_type" || entityType === "packaging_profile") {
+    if (["Active", "Inactive"].indexOf(record.status) < 0) throw new Error("Reference status must be Active or Inactive.");
+  }
+  if (entityType === "item_type") {
+    if (!record.category_id || !record.name) throw new Error("category_id and name are required.");
+    if (!readSheetObjects_("item_categories").some(function (category) { return String(category.category_id) === String(record.category_id); })) throw new Error("Referenced category does not exist.");
+    const aliases = (function () { try { return JSON.parse(record.aliases_json || "[]"); } catch (error) { return []; } })().map(function (alias) { return String(alias).trim().toLowerCase(); }).filter(Boolean);
+    const conflict = readSheetObjects_("item_types").find(function (candidate) {
+      if (String(candidate.item_type_id) === String(entityId) || candidate.status !== "Active" || record.status !== "Active") return false;
+      let candidateAliases = [];
+      try { candidateAliases = JSON.parse(candidate.aliases_json || "[]"); } catch (error) {}
+      const names = [candidate.name].concat(candidateAliases).map(function (value) { return String(value).trim().toLowerCase(); });
+      return aliases.concat([String(record.name).trim().toLowerCase()]).some(function (value) { return names.indexOf(value) >= 0; });
+    });
+    if (conflict) throw new Error("Active Item Type name or alias conflicts with " + conflict.item_type_id + ".");
+  }
+  if (entityType === "packaging_profile") {
+    if (!record.name) throw new Error("Packaging Profile name is required.");
+    const minimum = String(record.name).toLowerCase() === "no packaging" ? 1 : 1.15;
+    if (Number(record.minimum_packaging_factor) < minimum || Number(record.default_packaging_factor) < Number(record.minimum_packaging_factor)) throw new Error("Packaging factors are below the allowed minimum.");
+    if (Number(record.default_stowability_factor) < 1 || Number(record.default_packaging_weight_lb) < 0) throw new Error("Packaging Profile defaults are invalid.");
+  }
+  if (entityType !== "item_variant") return;
+  ["item_type_id", "variant_code", "size_variant", "display_name", "packaging_profile_id", "source_type", "calculation_method", "confidence"].forEach(function (field) { if (!record[field]) throw new Error(field + " is required."); });
+  if (["XS", "S", "M", "L", "XL"].indexOf(record.size_variant) < 0) throw new Error("size_variant is invalid.");
+  ["unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb"].forEach(function (field) { if (!(Number(record[field]) > 0)) throw new Error(field + " must be greater than zero."); });
+  if (!(Number(record.suggested_team_size) > 0) || Number(record.suggested_team_size) % 1 !== 0) throw new Error("suggested_team_size must be a positive integer.");
+  if (Number(record.sample_size || 0) < 0) throw new Error("sample_size cannot be negative.");
+  const itemType = readSheetObjects_("item_types").find(function (entry) { return String(entry.item_type_id) === String(record.item_type_id); });
+  const profile = readSheetObjects_("packaging_profiles").find(function (entry) { return String(entry.packaging_profile_id) === String(record.packaging_profile_id); });
+  if (!itemType) throw new Error("Referenced Item Type does not exist.");
+  if (!profile) throw new Error("Referenced Packaging Profile does not exist.");
+  const minimumPackagingFactor = String(profile.name).toLowerCase() === "no packaging" ? 1 : Math.max(1.15, Number(profile.minimum_packaging_factor || 1.15));
+  const packagingFactor = record.packaging_factor_override === "" || record.packaging_factor_override === null || record.packaging_factor_override === undefined ? Number(profile.default_packaging_factor) : Number(record.packaging_factor_override);
+  const stowabilityFactor = record.stowability_factor_override === "" || record.stowability_factor_override === null || record.stowability_factor_override === undefined ? Number(profile.default_stowability_factor) : Number(record.stowability_factor_override);
+  const packagingWeight = record.packaging_weight_lb_override === "" || record.packaging_weight_lb_override === null || record.packaging_weight_lb_override === undefined ? Number(profile.default_packaging_weight_lb) : Number(record.packaging_weight_lb_override);
+  if (!(packagingFactor >= minimumPackagingFactor)) throw new Error("Packaging Factor is below the profile minimum.");
+  if (!(stowabilityFactor >= 1)) throw new Error("Stowability Factor must be at least 1.00.");
+  if (!(packagingWeight >= 0)) throw new Error("Packaging Weight cannot be negative.");
+  if (record.status === "Active" && (!record.last_reviewed_at || !record.reviewed_by)) throw new Error("Active variants require review date and reviewer.");
+  const duplicate = records.find(function (candidate) {
+    return String(candidate.item_id) !== String(entityId) && candidate.status === "Active" && record.status === "Active"
+      && String(candidate.item_type_id) === String(record.item_type_id) && String(candidate.size_variant) === String(record.size_variant);
+  });
+  if (duplicate) throw new Error("Active Item Type + Size Variant must be unique.");
+  if (records.some(function (candidate) { return String(candidate.item_id) !== String(entityId) && String(candidate.variant_code).toLowerCase() === String(record.variant_code).toLowerCase(); })) throw new Error("variant_code must be unique.");
+}
+
+function upsertSheetObject_(sheetName, idField, record) {
+  const sheet = getOrCreateSheet_(sheetName);
+  const headers = PRICING_ADMIN_HEADERS[sheetName];
+  const values = sheet.getDataRange().getValues();
+  const idIndex = headers.indexOf(idField);
+  let rowIndex = -1;
+  for (let row = 1; row < values.length; row += 1) if (String(values[row][idIndex]) === String(record[idField])) { rowIndex = row + 1; break; }
+  const output = headers.map(function (header) { return pricingAdminSheetSafeValue_(record[header] === undefined || record[header] === null ? "" : record[header]); });
+  if (rowIndex > 0) sheet.getRange(rowIndex, 1, 1, output.length).setValues([output]);
+  else sheet.appendRow(output);
+}
+
+function appendItemCatalogAudit_(action, entityType, entityId, expectedVersion, resultingVersion, previous, next, requestId) {
+  appendRow_("item_catalog_audit", [Utilities.getUuid(), new Date().toISOString(), action, entityType, entityId, expectedVersion, resultingVersion, JSON.stringify(previous || {}), JSON.stringify(next || {}), "Administration", "item-catalog-api", requestId || ""]);
+}
+
+function seedItemCatalogPayload_(payload, request) {
+  if (readSheetObjects_("item_variants").length) throw new Error("Item Catalog seed can only be applied to an empty catalog.");
+  const prepared = prepareItemCatalogSeed_(payload);
+  const sheetNames = ["item_categories", "item_types", "item_variants", "packaging_profiles"];
+  const snapshots = {};
+  sheetNames.forEach(function (sheetName) { snapshots[sheetName] = getOrCreateSheet_(sheetName).getDataRange().getValues(); });
+  const nextVersion = payload.catalog_version || "catalog-seed-" + new Date().toISOString();
+  try {
+    sheetNames.forEach(function (sheetName) { replaceSheetObjects_(sheetName, prepared[sheetName]); });
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_seed_applied", "catalog", "catalog", request.expected_catalog_version, nextVersion, {}, {
+      categories: prepared.item_categories.length,
+      item_types: prepared.item_types.length,
+      variants: prepared.item_variants.length,
+      packaging_profiles: prepared.packaging_profiles.length,
+    }, request.request_id);
+    return { success:true, action:"seed_item_catalog", catalog_version:nextVersion, variants:prepared.item_variants.length };
+  } catch (error) {
+    sheetNames.forEach(function (sheetName) { restoreSheetValues_(sheetName, snapshots[sheetName]); });
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
+function prepareItemCatalogSeed_(payload) {
+  if (!payload || typeof payload !== "object") throw new Error("Seed payload is required.");
+  const definitions = [
+    ["item_categories", "categories", "category_id", "cat_"],
+    ["item_types", "item_types", "item_type_id", "type_"],
+    ["item_variants", "item_variants", "item_id", "item_"],
+    ["packaging_profiles", "packaging_profiles", "packaging_profile_id", "pack_"],
+  ];
+  const prepared = {};
+  definitions.forEach(function (definition) {
+    const records = payload[definition[1]];
+    if (!Array.isArray(records) || !records.length) throw new Error(definition[1] + " must be a non-empty array.");
+    const ids = {};
+    prepared[definition[0]] = records.map(function (record) {
+      const id = record && record[definition[2]];
+      if (!id || String(id).indexOf(definition[3]) !== 0 || !/^[a-z][a-z0-9_]{2,127}$/.test(String(id))) throw new Error(definition[2] + " is invalid.");
+      const key = String(id).toLowerCase();
+      if (ids[key]) throw new Error(definition[2] + " must be unique.");
+      ids[key] = true;
+      return buildCatalogRecord_({ idField:definition[2], entityId:id }, record, null);
+    });
+  });
+  validatePreparedItemCatalogSeed_(prepared);
+  return prepared;
+}
+
+function validatePreparedItemCatalogSeed_(prepared) {
+  const categoryIds = seedIdMap_(prepared.item_categories, "category_id");
+  const typeIds = seedIdMap_(prepared.item_types, "item_type_id");
+  const profileIds = seedIdMap_(prepared.packaging_profiles, "packaging_profile_id");
+  const profilesById = {};
+  const categoryNames = {}, profileNames = {}, activeTypeTerms = {}, variantCodes = {}, activeTypeSizes = {};
+
+  prepared.item_categories.forEach(function (record) {
+    if (!record.name || ["Active", "Inactive"].indexOf(record.status) < 0) throw new Error("Seed category is invalid.");
+    seedUniqueValue_(categoryNames, record.name, "Category name");
+  });
+  prepared.packaging_profiles.forEach(function (record) {
+    if (!record.name || ["Active", "Inactive"].indexOf(record.status) < 0) throw new Error("Seed Packaging Profile is invalid.");
+    seedUniqueValue_(profileNames, record.name, "Packaging Profile name");
+    const minimum = String(record.name).toLowerCase() === "no packaging" ? 1 : 1.15;
+    if (Number(record.minimum_packaging_factor) < minimum || Number(record.default_packaging_factor) < Number(record.minimum_packaging_factor) || Number(record.default_stowability_factor) < 1 || Number(record.default_packaging_weight_lb) < 0) throw new Error("Seed Packaging Profile defaults are invalid.");
+    profilesById[String(record.packaging_profile_id)] = record;
+  });
+  prepared.item_types.forEach(function (record) {
+    if (!categoryIds[String(record.category_id)] || !record.name || ["Active", "Inactive"].indexOf(record.status) < 0) throw new Error("Seed Item Type is invalid.");
+    if (record.status !== "Active") return;
+    let aliases = [];
+    try { aliases = JSON.parse(record.aliases_json || "[]"); } catch (error) { throw new Error("Seed Item Type aliases are invalid JSON."); }
+    [record.name].concat(aliases).forEach(function (term) { seedUniqueValue_(activeTypeTerms, term, "Active Item Type name or alias"); });
+  });
+  prepared.item_variants.forEach(function (record) {
+    ["item_type_id", "variant_code", "size_variant", "display_name", "packaging_profile_id", "source_type", "calculation_method", "confidence"].forEach(function (field) { if (!record[field]) throw new Error("Seed " + field + " is required."); });
+    if (!typeIds[String(record.item_type_id)] || !profileIds[String(record.packaging_profile_id)]) throw new Error("Seed variant reference does not exist.");
+    if (["XS", "S", "M", "L", "XL"].indexOf(record.size_variant) < 0 || ["Active", "Inactive", "Draft"].indexOf(record.status) < 0) throw new Error("Seed variant status or size is invalid.");
+    ["unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb"].forEach(function (field) { if (!(Number(record[field]) > 0)) throw new Error("Seed " + field + " must be greater than zero."); });
+    if (!(Number(record.suggested_team_size) > 0) || Number(record.suggested_team_size) % 1 !== 0 || Number(record.sample_size || 0) < 0) throw new Error("Seed team size or sample size is invalid.");
+    if (["High", "Medium", "Low"].indexOf(record.confidence) < 0) throw new Error("Seed confidence is invalid.");
+    const profile = profilesById[String(record.packaging_profile_id)];
+    const minimumPackagingFactor = String(profile.name).toLowerCase() === "no packaging" ? 1 : Math.max(1.15, Number(profile.minimum_packaging_factor || 1.15));
+    const packagingFactor = record.packaging_factor_override === "" || record.packaging_factor_override === null || record.packaging_factor_override === undefined ? Number(profile.default_packaging_factor) : Number(record.packaging_factor_override);
+    const stowabilityFactor = record.stowability_factor_override === "" || record.stowability_factor_override === null || record.stowability_factor_override === undefined ? Number(profile.default_stowability_factor) : Number(record.stowability_factor_override);
+    const packagingWeight = record.packaging_weight_lb_override === "" || record.packaging_weight_lb_override === null || record.packaging_weight_lb_override === undefined ? Number(profile.default_packaging_weight_lb) : Number(record.packaging_weight_lb_override);
+    if (!(packagingFactor >= minimumPackagingFactor) || !(stowabilityFactor >= 1) || !(packagingWeight >= 0)) throw new Error("Seed variant packaging values are invalid.");
+    seedUniqueValue_(variantCodes, record.variant_code, "variant_code");
+    if (record.status === "Active") {
+      if (!record.last_reviewed_at || !record.reviewed_by) throw new Error("Active seed variants require review metadata.");
+      seedUniqueValue_(activeTypeSizes, record.item_type_id + "|" + record.size_variant, "Active Item Type + Size Variant");
+    }
+  });
+}
+
+function seedIdMap_(records, idField) {
+  const result = {};
+  records.forEach(function (record) { result[String(record[idField])] = true; });
+  return result;
+}
+
+function seedUniqueValue_(seen, value, label) {
+  const key = String(value || "").trim().toLowerCase();
+  if (!key) throw new Error(label + " is required.");
+  if (seen[key]) throw new Error(label + " must be unique.");
+  seen[key] = true;
+}
+
+function replaceSheetObjects_(sheetName, records) {
+  const sheet = getOrCreateSheet_(sheetName);
+  const headers = PRICING_ADMIN_HEADERS[sheetName];
+  const rows = records.map(function (record) {
+    return headers.map(function (header) { return pricingAdminSheetSafeValue_(record[header] === undefined || record[header] === null ? "" : record[header]); });
+  });
+  const clearRows = Math.max(sheet.getLastRow() - 1, rows.length);
+  if (clearRows > 0) sheet.getRange(2, 1, clearRows, headers.length).clearContent();
+  if (rows.length) sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function restoreSheetValues_(sheetName, values) {
+  const sheet = getOrCreateSheet_(sheetName);
+  sheet.clearContents();
+  if (values && values.length) sheet.getRange(1, 1, values.length, values[0].length).setValues(values);
 }
 
 function pricingAdminTestWritesEnabled_() {
@@ -183,11 +531,15 @@ function ensurePricingAdminWorkbook_() {
     const sheet = getOrCreateSheet_(sheetName);
     const headers = PRICING_ADMIN_HEADERS[sheetName];
     if (!headers) return;
-    const existing = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    const existing = sheet.getRange(1, 1, 1, Math.max(headers.length, sheet.getLastColumn() || 1)).getValues()[0];
     const isEmpty = existing.every((cell) => !cell);
     if (isEmpty) {
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
       sheet.setFrozenRows(1);
+    } else if (["item_categories", "item_types", "item_variants", "packaging_profiles", "item_catalog_audit"].indexOf(sheetName) >= 0) {
+      const currentHeaders = existing.map(String).filter(Boolean);
+      const missing = headers.filter(function (header) { return currentHeaders.indexOf(header) < 0; });
+      if (missing.length) sheet.getRange(1, currentHeaders.length + 1, 1, missing.length).setValues([missing]);
     }
   });
 }

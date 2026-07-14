@@ -57,6 +57,12 @@ Source: [Navigation Foundation](./operational-tower-navigation-foundation.md).
 
 Broker pages follow [Broker Compact UI Foundation](./broker-compact-ui-foundation.md). Pricing, storage, snapshots, and financial contracts remain separate from UI presentation.
 
+## Engine / Item Catalog
+
+`item-catalog.html` is the corporate reference UI for normalized item variants. Its target master source is the existing Pricing Admin Google Spreadsheet through the extended Apps Script API and the authenticated same-origin `/api/item-catalog` proxy. Public users see Active records; Administration mode enables governed mutations. A confirmed local cache supports read-only fallback only. Catalog calculations and Operational Volume remain separate from pricing Effective Volume, Quick Quote, legacy `js/itemCatalog.js`, and Estimate.
+
+Source: [Item Catalog](./item-catalog.md).
+
 ### My Bonus boundary
 
 My Bonus is an active prototype route under Broker Calculator. It uses a fixed synthetic broker and page-local mock bonus rules. It has no pricing, Quote/Estimate storage, payroll, Google Sheets, Apps Script, or external API integration. Demonstration tiers and estimated values are not approved compensation policy. The future authoritative data source is not determined.

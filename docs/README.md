@@ -30,6 +30,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Pricing Engine Flow](./pricing-engine-flow.md) | Pricing/calculator behavior | Runtime calculation flow and entry points | CURRENT |
 | [Production Deployment](./production-deployment.md) | Deployment, public demo, security headers | Local assets, prototype boundary, disabled writes, deployment configuration | CURRENT |
 | [Pricing Admin Sheets Setup](./pricing-admin-sheets-setup.md) | Explicit test integration setup | Separate test workbook and guarded write configuration | REFERENCE |
+| [Item Catalog](./item-catalog.md) | Item Catalog model, API, storage, governance, and future Estimate boundary | Google Sheets master contract and implementation rules | CURRENT |
 
 ## Historical and Decision Material
 
