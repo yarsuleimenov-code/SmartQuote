@@ -10,9 +10,12 @@ vm.runInContext(fs.readFileSync("js/itemCatalogSeed.js", "utf8"), context);
 const calculations = context.window.ItemCatalogCalculations;
 const seed = context.window.ItemCatalogSeed;
 const pageScript = fs.readFileSync("js/itemCatalogPage.js", "utf8");
+const crosswalk = JSON.parse(fs.readFileSync("data/item-catalog-source-crosswalk.json", "utf8"));
 assert(seed.schema_version === 1, "Expected schema version 1.");
 assert(seed.item_variants.length >= 100, "Expected at least 100 item variants.");
 assert(seed.item_variants.some((item) => item.status === "Draft" && item.confidence === "Low"), "Expected uncertain records to remain Draft/Low.");
+assert(crosswalk.rules.length === 57 && crosswalk.rules.reduce((sum, rule) => sum + rule.shipment_count, 0) === 1066, "Shipment crosswalk must cover every source subcategory and row.");
+assert(crosswalk.rules.some((rule) => rule.resolution === "bundle_review") && crosswalk.rules.some((rule) => rule.resolution === "manual_decompose"), "Ambiguous source categories must not be silently normalized.");
 assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.includes('aria-label="${label}"'), "Catalog actions must use accessible icon buttons.");
 assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
 assert(pageScript.includes('control.type === "date" ? dateInputValue(value)') && pageScript.includes('date.getTimezoneOffset() * 60000'), "Catalog edit form must normalize ISO timestamps to local dates.");
@@ -51,15 +54,32 @@ assert(appsScript.includes("item_catalog_audit") && appsScript.includes("verifyI
 assert(appsScript.includes("prepareItemCatalogSeed_(payload)") && appsScript.includes("validatePreparedItemCatalogSeed_(prepared)"), "Seed must be fully prepared and validated before writes.");
 assert(appsScript.includes("replaceSheetObjects_") && appsScript.includes("setValues(rows)"), "Seed must use batch sheet writes.");
 assert(appsScript.includes("restoreSheetValues_") && appsScript.indexOf('setProperty("ITEM_CATALOG_VERSION", nextVersion)') > appsScript.indexOf("replaceSheetObjects_"), "Seed must restore sheets on failure and switch version after batch writes.");
+assert(appsScript.includes('action === "extend_item_catalog"') && appsScript.includes("prepareItemCatalogExtension_(payload, existing)"), "Existing catalogs must use a governed taxonomy extension action.");
+assert(appsScript.includes('appendItemCatalogAudit_("catalog_taxonomy_extended"') && appsScript.includes('const sheetNames = ["item_types", "item_variants"]'), "Taxonomy extension must be batch-written, auditable and rollback-capable.");
 const appsContext = {};
 vm.createContext(appsContext);
-vm.runInContext(`${appsScript}\nthis.prepareItemCatalogSeed = prepareItemCatalogSeed_;`, appsContext);
+vm.runInContext(`${appsScript}\nthis.prepareItemCatalogSeed = prepareItemCatalogSeed_; this.prepareItemCatalogExtension = prepareItemCatalogExtension_;`, appsContext);
 const preparedSeed = appsContext.prepareItemCatalogSeed(seed);
-assert(preparedSeed.item_variants.length === 114 && preparedSeed.packaging_profiles.length === 7, "Apps Script must prepare the complete seed before writes.");
+assert(preparedSeed.item_types.length === 46 && preparedSeed.item_variants.length === 141 && preparedSeed.packaging_profiles.length === 7, "Apps Script must prepare the complete seed before writes.");
+const extensionTypeIds = new Set(["type_sleeper_sofa","type_media_console","type_wardrobe","type_bunk_bed","type_ceiling_light","type_bar_cart","type_recliner","type_daybed","type_chaise_lounge","type_storage_trunk"]);
+const basePayload = JSON.parse(JSON.stringify(seed));
+basePayload.item_types = basePayload.item_types.filter((entry) => !extensionTypeIds.has(entry.item_type_id));
+basePayload.item_variants = basePayload.item_variants.filter((entry) => !extensionTypeIds.has(entry.item_type_id));
+const preparedBase = appsContext.prepareItemCatalogSeed(basePayload);
+const extensionPayload = {
+  item_types: seed.item_types.filter((entry) => extensionTypeIds.has(entry.item_type_id)),
+  item_variants: seed.item_variants.filter((entry) => extensionTypeIds.has(entry.item_type_id)),
+};
+const preparedExtension = appsContext.prepareItemCatalogExtension(extensionPayload, preparedBase);
+assert(preparedExtension.item_types.length === 10 && preparedExtension.item_variants.length === 27, "Taxonomy extension must contain the governed Draft additions.");
+assert(preparedExtension.item_variants.every((entry) => entry.status === "Draft" && entry.confidence === "Low"), "Taxonomy extension variants must remain Draft/Low until evidence review.");
+let existingExtensionRejected = false;
+try { appsContext.prepareItemCatalogExtension(extensionPayload, preparedSeed); } catch (error) { existingExtensionRejected = /already exists/.test(error.message); }
+assert(existingExtensionRejected, "Taxonomy extension must reject existing stable IDs.");
 const invalidSeed = JSON.parse(JSON.stringify(seed));
 invalidSeed.item_variants[1].item_id = invalidSeed.item_variants[0].item_id;
 let duplicateRejected = false;
 try { appsContext.prepareItemCatalogSeed(invalidSeed); } catch (error) { duplicateRejected = /unique/.test(error.message); }
 assert(duplicateRejected, "Apps Script seed validation must reject duplicate stable IDs before writes.");
 
-console.log(JSON.stringify({ status:"passed", variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));
+console.log(JSON.stringify({ status:"passed", types:seed.item_types.length, variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, extensionVariants:preparedExtension.item_variants.length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));

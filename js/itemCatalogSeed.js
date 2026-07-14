@@ -37,6 +37,11 @@
     ["refrigerator", "cat_appliances", "Refrigerator", ["fridge"]], ["washer", "cat_appliances", "Washer", ["washing machine"]],
     ["dryer", "cat_appliances", "Dryer", []], ["range", "cat_appliances", "Range", ["stove"]], ["dishwasher", "cat_appliances", "Dishwasher", []],
     ["treadmill", "cat_fitness", "Treadmill", []], ["exercise_bike", "cat_fitness", "Exercise Bike", ["stationary bike"]], ["elliptical", "cat_fitness", "Elliptical", []],
+    ["sleeper_sofa", "cat_seating", "Sleeper Sofa", ["sofa bed"]], ["media_console", "cat_storage", "Media Console", ["tv stand", "media storage"]],
+    ["wardrobe", "cat_storage", "Wardrobe / Armoire", ["wardrobe", "armoire"]], ["bunk_bed", "cat_beds", "Bunk / Loft Bed", ["bunk bed", "loft bed"]],
+    ["ceiling_light", "cat_lighting", "Ceiling Light", ["ceiling lamp", "chandelier", "pendant light"]], ["bar_cart", "cat_storage", "Bar Cart", ["tea trolley"]],
+    ["recliner", "cat_seating", "Recliner", ["reclining chair"]], ["daybed", "cat_beds", "Daybed", ["day bed"]],
+    ["chaise_lounge", "cat_seating", "Chaise Lounge", ["chaise"]], ["storage_trunk", "cat_storage", "Storage Chest / Trunk", ["storage chest", "trunk"]],
   ];
   const item_types = typeDefs.map(([slug, category_id, name, aliases]) => ({ item_type_id: `type_${slug}`, category_id, name, description: "", aliases, status: "Active", record_version: 1 }));
 
@@ -54,9 +59,15 @@
     floor_lamp:[["S",12,12,56,12],["M",18,18,66,22]], table_lamp:[["S",10,10,18,7],["M",16,16,28,15]], artwork:[["XS",16,2,20,5],["S",24,2,30,8],["M",36,2,48,15],["L",48,3,60,28],["XL",60,4,72,45]],
     refrigerator:[["S",30,30,66,200],["M",36,34,70,280],["L",42,36,72,360]], washer:[["S",24,25,34,145],["M",28,32,39,200]], dryer:[["S",24,26,34,120],["M",28,32,39,150]], range:[["S",24,28,36,120],["M",30,30,47,180]], dishwasher:[["M",24,25,35,95]],
     treadmill:[["M",72,34,56,220],["L",84,38,60,320]], exercise_bike:[["S",42,22,48,75],["M",52,24,52,110]], elliptical:[["M",70,28,64,180],["L",82,32,70,250]],
+    sleeper_sofa:[["M",80,38,36,190],["L",90,40,38,240]], media_console:[["S",48,18,24,80],["M",60,20,28,120],["L",72,22,30,160]],
+    wardrobe:[["M",40,22,72,150],["L",60,24,76,240],["XL",80,25,80,320]], bunk_bed:[["M",80,42,68,180],["L",82,60,70,260]],
+    ceiling_light:[["XS",18,18,18,12],["S",30,30,24,28],["M",48,48,30,55]], bar_cart:[["S",30,18,32,45],["M",40,20,36,70]],
+    recliner:[["S",32,36,40,75],["M",38,40,42,110],["L",44,42,44,150]], daybed:[["S",75,40,36,110],["M",80,42,38,150],["L",84,46,40,190]],
+    chaise_lounge:[["S",60,28,32,70],["M",68,32,34,100],["L",76,36,36,140]], storage_trunk:[["S",30,18,18,45],["M",42,22,22,75],["L",54,26,26,110]],
   };
 
   const sourceByCategory = { cat_seating:["SRC_KOMMO","SRC_IKEA_SEATING"],cat_tables:["SRC_KOMMO","SRC_IKEA_TABLES"],cat_storage:["SRC_KOMMO","SRC_IKEA_STORAGE"],cat_beds:["SRC_KOMMO","SRC_IKEA_BEDS"],cat_office:["SRC_KOMMO","SRC_IKEA_OFFICE"],cat_lighting:["SRC_KOMMO","SRC_IKEA_LIGHTING"],cat_mirrors:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_artwork:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_rugs:["SRC_KOMMO","SRC_IKEA_RUGS"],cat_appliances:["SRC_KOMMO","SRC_GE_APPLIANCES"],cat_fitness:["SRC_KOMMO","SRC_MANUFACTURER_FITNESS"] };
+  const taxonomyExtensionSlugs = ["sleeper_sofa","media_console","wardrobe","bunk_bed","ceiling_light","bar_cart","recliner","daybed","chaise_lounge","storage_trunk"];
   const typeBySlug = new Map(item_types.map((type) => [type.item_type_id.replace("type_", ""), type]));
   const item_variants = [];
   Object.entries(specs).forEach(([slug, variants]) => variants.forEach(([size, length, width, height, weight]) => {
@@ -64,7 +75,8 @@
     const fragile = ["mirror","artwork","table_lamp","floor_lamp"].includes(slug);
     const irregular = ["sectional","rug","floor_lamp","treadmill","exercise_bike","elliptical"].includes(slug);
     const heavy = weight >= 150;
-    const lowConfidence = ["refrigerator","washer","dryer","range","dishwasher","treadmill","exercise_bike","elliptical"].includes(slug);
+    const taxonomyExtension = taxonomyExtensionSlugs.includes(slug);
+    const lowConfidence = taxonomyExtension || ["refrigerator","washer","dryer","range","dishwasher","treadmill","exercise_bike","elliptical"].includes(slug);
     const packaging_profile_id = fragile ? (slug === "artwork" ? "pack_artwork" : "pack_mirror_glass") : irregular ? "pack_irregular" : ["sofa","loveseat","sectional","armchair","ottoman"].includes(slug) ? "pack_upholstered" : "pack_standard";
     item_variants.push({
       item_id:`item_${slug}_${size.toLowerCase()}`, item_type_id:type.item_type_id, variant_code:`${slug}_${size.toLowerCase()}`,
@@ -73,10 +85,10 @@
       packaging_factor_override:null, packaging_weight_lb_override:null, stowability_factor_override:null,
       stackable:["dining_chair","stool","rug"].includes(slug), irregular_shape:irregular, fragile,
       requires_packaging:packaging_profile_id !== "pack_none", disassembly_recommended:["dining_table","desk","bed_frame","bookcase","treadmill"].includes(slug),
-      suggested_team_size:heavy ? 2 : 1, source_type:lowConfidence ? "Web Research" : "Kommo + Web Research",
-      source_refs:sourceByCategory[type.category_id] || ["SRC_KOMMO"], sample_size:0,
-      calculation_method:lowConfidence ? "Web Benchmark" : "Combined Benchmark", confidence:lowConfidence ? "Low" : "Medium",
-      research_notes:lowConfidence ? "Manufacturer family benchmark; confirm model mix before activation." : "Normalized benchmark; review source register and Kommo cleaning rules.",
+      suggested_team_size:heavy ? 2 : 1, source_type:taxonomyExtension ? "Expert Estimate" : lowConfidence ? "Web Research" : "Kommo + Web Research",
+      source_refs:taxonomyExtension ? ["SRC_DELISAUR_SHIPMENTS_20260714"] : sourceByCategory[type.category_id] || ["SRC_KOMMO"], sample_size:0,
+      calculation_method:taxonomyExtension ? "Expert Estimate" : lowConfidence ? "Web Benchmark" : "Combined Benchmark", confidence:lowConfidence ? "Low" : "Medium",
+      research_notes:taxonomyExtension ? "Shipment taxonomy is supported; physical benchmark is provisional and requires manufacturer/model evidence before activation." : lowConfidence ? "Manufacturer family benchmark; confirm model mix before activation." : "Normalized benchmark; review source register and Kommo cleaning rules.",
       last_reviewed_at:"2026-07-14", reviewed_by:"Initial research", status:lowConfidence ? "Draft" : "Active", record_version:1,
     });
   }));
