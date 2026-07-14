@@ -48,6 +48,7 @@ const repository = fs.readFileSync("js/itemCatalogRepository.js", "utf8");
 const proxy = fs.readFileSync("functions/api/item-catalog.js", "utf8");
 const appsScript = fs.readFileSync("google-pricing-admin-script.gs", "utf8");
 assert(html.includes("js/itemCatalogRepository.js") && html.includes("js/itemCatalogCalculations.js"), "Catalog page must use repository and pure calculations.");
+assert(html.includes("Item Catalog is loading. Please wait.") && html.includes("Loading catalog…") && pageScript.includes('notice("Item Catalog is loading. Please wait.")'), "Catalog loading state must not appear unavailable before the API responds.");
 assert(repository.includes("/api/item-catalog") && !repository.includes("script.google.com"), "Frontend must not access Google Spreadsheet/Apps Script directly.");
 assert(proxy.includes("verifyAdminSession") && proxy.includes("ITEM_CATALOG_GATEWAY_TOKEN"), "Write proxy must validate admin session and keep gateway token server-side.");
 assert(appsScript.includes("LockService.getScriptLock") && appsScript.includes("VERSION_CONFLICT"), "Apps Script must enforce optimistic concurrency.");

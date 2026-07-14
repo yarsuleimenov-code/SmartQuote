@@ -180,6 +180,7 @@
   }
 
   async function initialize() {
+    notice("Item Catalog is loading. Please wait.");
     try { const response=await fetch("/api/admin/session"); state.isAdmin=response.ok && (await response.json()).isAdmin === true; } catch { state.isAdmin=false; }
     try {
       const loaded = await window.ItemCatalogRepository.load(); Object.assign(state, loaded); state.readOnly = loaded.source === "cache" || !state.isAdmin;
