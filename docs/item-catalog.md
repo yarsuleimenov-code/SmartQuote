@@ -253,6 +253,8 @@ Audit snapshots are server-generated and formula-injection-safe. Authentication/
 
 ## 11. Seed methodology
 
+Seed execution is a governed batch operation. The API validates the complete payload and all cross-sheet references before writing, snapshots the four target sheets, writes each entity set with one batch `setValues`, and changes `catalog_version` only after every batch succeeds. If a batch fails, the sheet snapshots are restored and the previous catalog version remains authoritative. Google Sheets does not provide cross-sheet transactions; the script lock, pre-validation, batch duration, rollback, and final version switch are the supported consistency boundary.
+
 The initial seed combines:
 
 - Kommo deals created from 2026-01-01;

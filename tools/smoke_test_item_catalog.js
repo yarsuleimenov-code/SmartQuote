@@ -47,5 +47,18 @@ assert(repository.includes("/api/item-catalog") && !repository.includes("script.
 assert(proxy.includes("verifyAdminSession") && proxy.includes("ITEM_CATALOG_GATEWAY_TOKEN"), "Write proxy must validate admin session and keep gateway token server-side.");
 assert(appsScript.includes("LockService.getScriptLock") && appsScript.includes("VERSION_CONFLICT"), "Apps Script must enforce optimistic concurrency.");
 assert(appsScript.includes("item_catalog_audit") && appsScript.includes("verifyItemCatalogGateway_"), "Apps Script must audit and authorize catalog writes.");
+assert(appsScript.includes("prepareItemCatalogSeed_(payload)") && appsScript.includes("validatePreparedItemCatalogSeed_(prepared)"), "Seed must be fully prepared and validated before writes.");
+assert(appsScript.includes("replaceSheetObjects_") && appsScript.includes("setValues(rows)"), "Seed must use batch sheet writes.");
+assert(appsScript.includes("restoreSheetValues_") && appsScript.indexOf('setProperty("ITEM_CATALOG_VERSION", nextVersion)') > appsScript.indexOf("replaceSheetObjects_"), "Seed must restore sheets on failure and switch version after batch writes.");
+const appsContext = {};
+vm.createContext(appsContext);
+vm.runInContext(`${appsScript}\nthis.prepareItemCatalogSeed = prepareItemCatalogSeed_;`, appsContext);
+const preparedSeed = appsContext.prepareItemCatalogSeed(seed);
+assert(preparedSeed.item_variants.length === 114 && preparedSeed.packaging_profiles.length === 7, "Apps Script must prepare the complete seed before writes.");
+const invalidSeed = JSON.parse(JSON.stringify(seed));
+invalidSeed.item_variants[1].item_id = invalidSeed.item_variants[0].item_id;
+let duplicateRejected = false;
+try { appsContext.prepareItemCatalogSeed(invalidSeed); } catch (error) { duplicateRejected = /unique/.test(error.message); }
+assert(duplicateRejected, "Apps Script seed validation must reject duplicate stable IDs before writes.");
 
 console.log(JSON.stringify({ status:"passed", variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));
