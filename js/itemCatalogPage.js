@@ -63,7 +63,7 @@
     const view = iconButton("view", "View", "eye", "text-teal-700");
     if (!state.isAdmin || state.readOnly) return view;
     const statusAction = variant.status === "Inactive" ? "reactivate" : "deactivate";
-    return `${view}${iconButton("edit", "Edit", "pencil")}${iconButton("duplicate", "Duplicate", "copy")}${iconButton(statusAction, statusAction === "deactivate" ? "Deactivate" : "Reactivate", statusAction === "deactivate" ? "circle-off" : "rotate-ccw", statusAction === "deactivate" ? "text-red-700" : "text-teal-700")}`;
+    return `${view}${iconButton(statusAction, statusAction === "deactivate" ? "Deactivate" : "Reactivate", statusAction === "deactivate" ? "circle-off" : "rotate-ccw", statusAction === "deactivate" ? "text-red-700" : "text-teal-700")}`;
   }
 
   function confidenceIcon(confidence) {

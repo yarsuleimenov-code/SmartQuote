@@ -17,6 +17,7 @@ assert(seed.item_variants.some((item) => item.status === "Draft" && item.confide
 assert(crosswalk.rules.length === 57 && crosswalk.rules.reduce((sum, rule) => sum + rule.shipment_count, 0) === 1066, "Shipment crosswalk must cover every source subcategory and row.");
 assert(crosswalk.rules.some((rule) => rule.resolution === "bundle_review") && crosswalk.rules.some((rule) => rule.resolution === "manual_decompose"), "Ambiguous source categories must not be silently normalized.");
 assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.includes('aria-label="${label}"'), "Catalog actions must use accessible icon buttons.");
+assert(!pageScript.includes('iconButton("edit", "Edit"') && !pageScript.includes('iconButton("duplicate", "Duplicate"'), "Catalog Actions must expose only View and the status toggle.");
 assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
 assert(pageScript.includes('control.type === "date" ? dateInputValue(value)') && pageScript.includes('date.getTimezoneOffset() * 60000'), "Catalog edit form must normalize ISO timestamps to local dates.");
 assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
