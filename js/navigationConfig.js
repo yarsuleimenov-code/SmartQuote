@@ -174,8 +174,9 @@
         items: [
           page("variables", "Variables", "variables.html", "beta", "beta", "engine", 10),
           page("references", "References", "references.html", "beta", "beta", "engine", 20),
-          page("zip-coverage", "ZIP Coverage", "coverage-zips.html", "beta", "beta", "engine", 30),
-          page("formulas", "Formulas", "formulas.html", "beta", "beta", "engine", 40),
+          page("item-catalog", "Item Catalog", "item-catalog.html", "active", "beta", "engine", 30),
+          page("zip-coverage", "ZIP Coverage", "coverage-zips.html", "beta", "beta", "engine", 40),
+          page("formulas", "Formulas", "formulas.html", "beta", "beta", "engine", 50),
           planned("pricing-rules", "Pricing Rules", "engine", 50),
           planned("configuration-versions", "Configuration Versions", "engine", 60),
           planned("automation-rules", "Automation Rules", "engine", 70),

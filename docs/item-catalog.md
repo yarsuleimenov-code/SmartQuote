@@ -1,0 +1,286 @@
+# SmartQuote Item Catalog
+
+Status: IMPLEMENTATION CONTRACT. Owner: Product / Engineering.
+
+## 1. Purpose and boundary
+
+Item Catalog is the corporate reference for normalized cargo characteristics. The master source is one Google Spreadsheet accessed only through the existing Pricing Admin Apps Script API.
+
+```text
+Google Spreadsheet
+-> Apps Script API
+-> Item Catalog Repository
+-> Item Catalog UI
+```
+
+The browser never reads the workbook directly. Item Catalog does not change Quick Quote, `js/itemCatalog.js`, Estimate, or pricing logic. Catalog Estimated Operational Volume is not pricing Effective Volume.
+
+## 2. Workbook schema
+
+The existing Pricing Admin workbook gains five sheets.
+
+### `item_categories`
+
+| Column | Rule |
+| --- | --- |
+| category_id | Stable `cat_*` ID; immutable |
+| name | Required, unique case-insensitively |
+| description | Optional |
+| sort_order | Non-negative integer |
+| status | `Active` or `Inactive` |
+| record_version | Positive integer |
+| created_at / updated_at | ISO timestamp |
+| updated_by | Server-resolved actor label |
+
+### `item_types`
+
+| Column | Rule |
+| --- | --- |
+| item_type_id | Stable `type_*` ID; immutable |
+| category_id | Existing Active/Inactive category |
+| name | Required; unique within category |
+| description | Optional |
+| aliases_json | JSON string array; search/classification only |
+| status | `Active` or `Inactive` |
+| record_version | Positive integer |
+| created_at / updated_at | ISO timestamp |
+| updated_by | Server-resolved actor label |
+
+### `item_variants`
+
+Contains stable identity/classification, physical inputs, transport inputs, data-quality metadata, and governance fields. Derived volume/weight values are not stored as editable source fields; the API calculates and returns them.
+
+Required columns:
+
+```text
+item_id, item_type_id, variant_code, size_variant, display_name,
+unpacked_length_in, unpacked_width_in, unpacked_height_in, unpacked_weight_lb,
+packaging_profile_id, packaging_factor_override, packaging_weight_lb_override,
+stowability_factor_override, stackable, irregular_shape, fragile,
+requires_packaging, disassembly_recommended, suggested_team_size,
+source_type, source_refs_json, sample_size, calculation_method, confidence,
+research_notes, last_reviewed_at, reviewed_by, status,
+record_version, created_at, updated_at, updated_by
+```
+
+`size_variant` is strictly `XS`, `S`, `M`, `L`, or `XL`. The primary uniqueness rule is `item_type_id + size_variant`. `variant_code` is required and globally unique; use it only when a constructively distinct business variant must be identified. A second constructively distinct variant with the same Item Type and Size requires a separately approved exception to the primary uniqueness rule and is not part of the initial seed.
+
+### `packaging_profiles`
+
+```text
+packaging_profile_id, name, description,
+default_packaging_factor, minimum_packaging_factor,
+default_stowability_factor, default_packaging_weight_lb,
+status, record_version, created_at, updated_at, updated_by
+```
+
+Packaging Profile is a reference, not an Item Catalog hierarchy level.
+
+### `item_catalog_audit`
+
+```text
+audit_id, timestamp, action, entity_type, entity_id,
+expected_version, resulting_version,
+previous_snapshot_json, new_snapshot_json,
+updated_by, source, request_id
+```
+
+## 3. Versioning and IDs
+
+- API responses include `schema_version` and `catalog_version`.
+- `schema_version` changes only for data-contract migrations.
+- `catalog_version` changes after every successful catalog mutation.
+- Every mutable record has `record_version` and `updated_at`.
+- IDs are server-validated stable slugs: `cat_*`, `type_*`, `item_*`, `pack_*`.
+- Display names never serve as identifiers.
+- IDs cannot be changed after creation.
+- Inactive records are retained; physical deletion is not supported.
+
+Current schema version: `1`.
+
+## 4. Status and transitions
+
+Variants:
+
+```text
+Draft -> Active
+Draft -> Inactive
+Active -> Inactive
+Inactive -> Active
+```
+
+Only Administration mode may mutate records. All users may read Active records. Administration reads Draft and Inactive records as well.
+
+Activation requires all validations to pass. Deactivate/Reactivate are explicit API actions and produce audit events. Categories, types, and packaging profiles support Active/Inactive.
+
+## 5. Calculation contract
+
+A single pure frontend calculation module and equivalent server validation use:
+
+```text
+Physical Volume, ft3 = Length x Width x Height / 1728
+Estimated Packed Weight, lb = Unpacked Weight + Packaging Weight
+Estimated Operational Volume, ft3 = Physical Volume x Packaging Factor x Stowability Factor
+```
+
+- Default Packaging Factor: `1.15`.
+- `No Packaging` may use `1.00`; every other profile has minimum `1.15`.
+- Default/minimum Stowability Factor: `1.00`.
+- Profile defaults apply unless an allowed variant override is present.
+- Calculations do not round intermediate values.
+- UI displays volume to one decimal and weight to whole pounds.
+- Suggested Team Size is advisory and has no pricing effect.
+- Oversize is derived centrally from approved thresholds, never manually entered.
+
+Initial oversize thresholds are conservative catalog-review thresholds, not vehicle-fit or pricing rules: any dimension greater than `96 in`, packed weight greater than `300 lb`, or physical volume greater than `150 ft3`. These values are versioned catalog configuration and require Product approval to change.
+
+## 6. API contract
+
+The existing Pricing Admin Apps Script endpoint is extended.
+
+### Read actions (`GET`)
+
+```text
+?action=get_item_catalog&include_inactive=false
+?action=get_item_catalog&include_inactive=true
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "schema_version": 1,
+  "catalog_version": "catalog-...",
+  "categories": [],
+  "item_types": [],
+  "item_variants": [],
+  "packaging_profiles": []
+}
+```
+
+`include_inactive=true` is honored only for a server-validated Administration request.
+
+### Write actions (`POST`)
+
+```text
+save_item_category
+save_item_type
+save_item_variant
+duplicate_item_variant
+set_item_catalog_status
+save_packaging_profile
+```
+
+Every write request contains:
+
+```json
+{
+  "action": "save_item_variant",
+  "admin_session": "opaque server-issued session reference",
+  "request_id": "client-generated idempotency id",
+  "expected_catalog_version": "catalog-...",
+  "payload": {
+    "expected_record_version": 3
+  }
+}
+```
+
+No shared secret or administrative token is embedded in frontend code. Deployment must validate an opaque server-side Administration session using Script Properties or the existing trusted proxy/session layer.
+
+## 7. Validation
+
+- Required: category, item type, size, display name, dimensions, unpacked weight, packaging profile, source type, calculation method, confidence, status.
+- Dimensions and unpacked weight must be greater than zero.
+- Packaging Factor is at least the profile minimum.
+- Stowability Factor is at least `1.00`.
+- Packaging weight and sample size cannot be negative.
+- Suggested Team Size is a positive integer.
+- Derived values and oversize are read-only.
+- Active `item_type_id + size_variant` must be unique.
+- `variant_code` must be globally unique.
+- Active Item Type aliases may not conflict case-insensitively.
+- Referenced category, type, and packaging profile must exist.
+- Draft may retain incomplete research metadata but cannot violate numeric or identity integrity.
+
+Apps Script repeats all write validation; frontend validation is usability only.
+
+## 8. Optimistic concurrency
+
+Every mutation runs under a script lock and checks both:
+
+1. `expected_catalog_version` against the current catalog version;
+2. `expected_record_version` against the stored record version for updates.
+
+On mismatch, the API returns `409` semantics in the JSON contract:
+
+```json
+{
+  "success": false,
+  "conflict": true,
+  "code": "VERSION_CONFLICT",
+  "current_catalog_version": "catalog-...",
+  "current_record": {}
+}
+```
+
+The server never applies silent last-write-wins. UI preserves unsaved form input, shows the conflict, and requires reload/review before retry.
+
+## 9. Cache and fallback
+
+- Cache key contains only the last successfully loaded API response.
+- Cache is updated only after a successful read or confirmed backend write followed by readback.
+- Pending edits are never written into the catalog cache.
+- If API is unavailable, cached data is shown read-only with an explicit `Cached data` warning and cached timestamp.
+- If no cache exists, UI shows an unavailable empty state.
+- Browser backup does not export or import the centralized catalog cache.
+
+## 10. Audit events
+
+Required events:
+
+```text
+category_created / category_updated / category_deactivated / category_reactivated
+item_type_created / item_type_updated / item_type_deactivated / item_type_reactivated
+item_variant_created / item_variant_updated / item_variant_duplicated
+item_variant_activated / item_variant_deactivated / item_variant_reactivated
+packaging_profile_created / packaging_profile_updated
+version_conflict_rejected / validation_rejected
+catalog_seed_applied / catalog_schema_migrated
+```
+
+Audit snapshots are server-generated and formula-injection-safe. Authentication/session secrets are never logged.
+
+## 11. Seed methodology
+
+The initial seed combines:
+
+- Kommo deals created from 2026-01-01;
+- official manufacturer specifications;
+- large furniture retailer specifications;
+- recognized transportation/handling references;
+- documented expert estimates only where evidence is insufficient.
+
+Kommo composite titles such as `2 items for transport` are excluded unless item composition is recoverable. Medians use cleaned single-item observations. Outliers, unit reconciliation, sample size, source register, and confidence assignment are documented. Draft/Low records remain available to administrators; only sufficiently supported records are Active.
+
+### Initial source register
+
+| ID | Scope | Source |
+| --- | --- | --- |
+| `SRC_KOMMO` | Internal observed titles, subcategories, dimensions, volume, weight | `kommo_export_leads_2026-07-14 (1).xlsx`; 2,163 records created in 2026, 564 with complete dimensions; composite/ambiguous records excluded |
+| `SRC_IKEA_SEATING` | Sofa/loveseat/sectional/ottoman dimensional families and packaged weights | IKEA KIVIK buying guide and current product specifications: https://www.ikea.com/us/en/files/pdf/36/e1/36e1172c/kivik_june_8_2021.pdf and https://www.ikea.com/us/en/p/kivik-sofa-gunnared-medium-gray-s99499707/ |
+| `SRC_IKEA_TABLES` | Dining tables/chairs and table size families | IKEA table buying guide and DANDERYD/SKOGSTA specifications: https://www.ikea.com/us/en/files/pdf/21/93/219398c6/tables_may_25_2021.pdf and https://www.ikea.com/us/en/p/danderyd-skogsta-table-and-6-chairs-s59545184/ |
+| `SRC_IKEA_STORAGE` | Cabinet, nightstand, bookcase and storage size families | IKEA HEMNES/BILLY guides and current product specifications: https://www.ikea.com/us/en/files/pdf/59/ab/59abec39/hemnes_lr_oct_2025.pdf and https://www.ikea.com/us/en/files/pdf/89/61/89611bdd/billy_jul_2024.pdf |
+| `SRC_IKEA_BEDS` | Bed frame size families and weights | IKEA IDANÄS and VIHALS specifications: https://www.ikea.com/us/en/p/idanaes-bed-frame-white-70458910/ and https://www.ikea.com/us/en/p/vihals-bed-frame-white-30602448/ |
+| `SRC_IKEA_OFFICE` | Desk and office furniture benchmarks | IKEA BEKANT specifications: https://www.ikea.com/us/en/p/bekant-desk-white-s19006323/ |
+| `SRC_IKEA_LIGHTING` | Floor/table lamp dimensional benchmark families | IKEA US product specifications and FY26 catalog: https://www.ikea.com/us/en/files/pdf/46/4b/464b0041/fy26-l1-refresh-with-july-news-and-hfa_final.pdf |
+| `SRC_IKEA_DECOR` | Mirrors and framed decor size families | IKEA US FY26 catalog: https://www.ikea.com/us/en/files/pdf/46/4b/464b0041/fy26-l1-refresh-with-july-news-and-hfa_final.pdf |
+| `SRC_IKEA_RUGS` | Common rug size families and transport form | IKEA US FY26 catalog: https://www.ikea.com/us/en/files/pdf/46/4b/464b0041/fy26-l1-refresh-with-july-news-and-hfa_final.pdf |
+| `SRC_GE_APPLIANCES` | Major appliance dimensional families | GE washer specification sheet and Home Depot GE catalog: https://www.homedepot.com/catalog/pdfImages/1b/1b17198d-e00d-4a89-b22a-3f4302c6d4fa.pdf |
+| `SRC_MANUFACTURER_FITNESS` | Fitness equipment dimensional families | Manufacturer family benchmarks; initial records remain Draft/Low until model-level source review |
+
+Source URLs are governance evidence and are intentionally not rendered in Item Catalog UI. The initial seed contains 114 variants: 98 Active/Medium and 16 Draft/Low. Appliance and fitness records remain Draft pending model-mix review.
+
+## 12. Future Estimate integration
+
+Out of scope. Future integration will store `item_id`, `catalog_version`, and a full catalog snapshot in Estimate. Historical Estimates must never recalculate from current catalog norms.

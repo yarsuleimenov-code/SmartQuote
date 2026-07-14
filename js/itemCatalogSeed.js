@@ -1,0 +1,88 @@
+(function () {
+  const categories = [
+    ["cat_seating", "Seating"], ["cat_tables", "Tables"], ["cat_storage", "Storage"],
+    ["cat_beds", "Beds"], ["cat_office", "Office Furniture"], ["cat_lighting", "Lighting"],
+    ["cat_mirrors", "Mirrors"], ["cat_artwork", "Artwork"], ["cat_rugs", "Rugs"],
+    ["cat_appliances", "Appliances"], ["cat_fitness", "Fitness Equipment"], ["cat_other", "Other"],
+  ].map(([category_id, name], index) => ({ category_id, name, description: "", sort_order: (index + 1) * 10, status: "Active", record_version: 1 }));
+
+  const profiles = [
+    ["pack_standard", "Standard Furniture", 1.15, 1, 5],
+    ["pack_fragile", "Fragile Furniture", 1.2, 1.1, 8],
+    ["pack_mirror_glass", "Mirror / Glass", 1.25, 1.2, 10],
+    ["pack_artwork", "Artwork", 1.2, 1.1, 5],
+    ["pack_upholstered", "Upholstered Furniture", 1.15, 1.05, 6],
+    ["pack_irregular", "Irregular / Non-stackable", 1.2, 1.25, 8],
+    ["pack_none", "No Packaging", 1, 1, 0],
+  ].map(([packaging_profile_id, name, default_packaging_factor, default_stowability_factor, default_packaging_weight_lb]) => ({
+    packaging_profile_id, name, description: "", default_packaging_factor,
+    minimum_packaging_factor: name === "No Packaging" ? 1 : 1.15,
+    default_stowability_factor, default_packaging_weight_lb, status: "Active", record_version: 1,
+  }));
+
+  const typeDefs = [
+    ["sofa", "cat_seating", "Sofa", ["couch", "standard sofa", "3 seater sofa"]],
+    ["loveseat", "cat_seating", "Loveseat", ["2 seater sofa"]], ["sectional", "cat_seating", "Sectional", ["sectional sofa"]],
+    ["armchair", "cat_seating", "Armchair", ["accent chair"]], ["dining_chair", "cat_seating", "Dining Chair", ["side chair"]],
+    ["office_chair", "cat_office", "Office Chair", ["desk chair"]], ["stool", "cat_seating", "Stool", ["bar stool"]],
+    ["dining_table", "cat_tables", "Dining Table", []], ["coffee_table", "cat_tables", "Coffee Table", []],
+    ["side_table", "cat_tables", "Side Table", ["end table"]], ["console_table", "cat_tables", "Console Table", []],
+    ["desk", "cat_office", "Desk", ["office desk"]], ["dresser", "cat_storage", "Dresser", ["chest of drawers"]],
+    ["nightstand", "cat_storage", "Nightstand", ["night stand", "bedside table"]], ["cabinet", "cat_storage", "Cabinet", []],
+    ["credenza", "cat_storage", "Credenza", []], ["sideboard", "cat_storage", "Sideboard", ["buffet"]],
+    ["bookcase", "cat_storage", "Bookcase", ["bookshelf"]], ["bench", "cat_seating", "Bench", []], ["ottoman", "cat_seating", "Ottoman", ["footstool"]],
+    ["bed_frame", "cat_beds", "Bed Frame", ["bed"]], ["mattress", "cat_beds", "Mattress", []], ["headboard", "cat_beds", "Headboard", []],
+    ["mirror", "cat_mirrors", "Mirror", ["wall mirror"]], ["rug", "cat_rugs", "Rug", ["area rug"]],
+    ["floor_lamp", "cat_lighting", "Floor Lamp", []], ["table_lamp", "cat_lighting", "Table Lamp", []], ["artwork", "cat_artwork", "Artwork", ["wall art", "painting"]],
+    ["refrigerator", "cat_appliances", "Refrigerator", ["fridge"]], ["washer", "cat_appliances", "Washer", ["washing machine"]],
+    ["dryer", "cat_appliances", "Dryer", []], ["range", "cat_appliances", "Range", ["stove"]], ["dishwasher", "cat_appliances", "Dishwasher", []],
+    ["treadmill", "cat_fitness", "Treadmill", []], ["exercise_bike", "cat_fitness", "Exercise Bike", ["stationary bike"]], ["elliptical", "cat_fitness", "Elliptical", []],
+  ];
+  const item_types = typeDefs.map(([slug, category_id, name, aliases]) => ({ item_type_id: `type_${slug}`, category_id, name, description: "", aliases, status: "Active", record_version: 1 }));
+
+  const specs = {
+    sofa:[["S",72,34,32,110],["M",82,36,33,140],["L",90,38,34,180],["XL",96,40,36,220]], loveseat:[["S",52,33,32,85],["M",60,35,34,110],["L",68,37,35,135]],
+    sectional:[["S",84,60,34,180],["M",100,72,35,240],["L",120,84,36,320],["XL",144,96,38,420]], armchair:[["S",28,30,32,45],["M",34,35,36,70],["L",40,40,40,100]],
+    dining_chair:[["S",17,19,32,12],["M",19,22,37,18]], office_chair:[["S",24,24,36,25],["M",27,27,44,40],["L",30,30,48,55]], stool:[["S",14,14,18,10],["M",18,18,26,16],["L",20,20,32,22]],
+    dining_table:[["S",42,30,30,65],["M",60,36,30,100],["L",72,40,30,140],["XL",92,42,30,200]], coffee_table:[["S",36,20,17,35],["M",48,24,18,55],["L",60,30,18,85]],
+    side_table:[["S",16,16,20,20],["M",22,22,24,35],["L",28,24,26,50]], console_table:[["S",36,14,30,35],["M",48,16,30,55],["L",60,18,32,80]], desk:[["S",40,20,30,45],["M",48,24,30,70],["L",60,30,30,100],["XL",72,36,30,140]],
+    dresser:[["S",32,18,34,75],["M",48,19,36,120],["L",60,20,38,160],["XL",72,22,40,220]], nightstand:[["S",16,16,20,25],["M",20,18,24,40],["L",24,20,28,55]],
+    cabinet:[["S",24,16,30,50],["M",36,18,48,90],["L",48,20,72,150],["XL",60,24,84,220]], credenza:[["S",48,18,30,100],["M",60,20,32,140],["L",72,22,34,190]], sideboard:[["S",48,18,32,100],["M",60,20,34,145],["L",72,22,36,195]], bookcase:[["S",24,12,48,45],["M",32,12,72,75],["L",36,15,80,110],["XL",48,16,84,160]],
+    bench:[["S",36,16,18,30],["M",48,18,20,50],["L",60,20,22,75]], ottoman:[["S",18,18,16,15],["M",28,22,17,28],["L",40,28,18,45]],
+    bed_frame:[["XS",75,39,40,65],["S",75,54,42,85],["M",80,60,44,105],["L",80,76,44,125],["XL",84,80,48,160]], mattress:[["XS",75,38,10,45],["S",75,54,11,65],["M",80,60,12,85],["L",80,76,12,110],["XL",84,72,14,130]], headboard:[["S",56,4,40,35],["M",62,5,48,50],["L",78,5,48,65],["XL",82,6,54,85]],
+    mirror:[["S",24,2,30,15],["M",36,2,48,30],["L",48,3,72,55],["XL",72,3,84,85]], rug:[["XS",36,5,5,8],["S",60,6,6,18],["M",96,8,8,35],["L",120,9,9,55],["XL",144,10,10,80]],
+    floor_lamp:[["S",12,12,56,12],["M",18,18,66,22]], table_lamp:[["S",10,10,18,7],["M",16,16,28,15]], artwork:[["XS",16,2,20,5],["S",24,2,30,8],["M",36,2,48,15],["L",48,3,60,28],["XL",60,4,72,45]],
+    refrigerator:[["S",30,30,66,200],["M",36,34,70,280],["L",42,36,72,360]], washer:[["S",24,25,34,145],["M",28,32,39,200]], dryer:[["S",24,26,34,120],["M",28,32,39,150]], range:[["S",24,28,36,120],["M",30,30,47,180]], dishwasher:[["M",24,25,35,95]],
+    treadmill:[["M",72,34,56,220],["L",84,38,60,320]], exercise_bike:[["S",42,22,48,75],["M",52,24,52,110]], elliptical:[["M",70,28,64,180],["L",82,32,70,250]],
+  };
+
+  const sourceByCategory = { cat_seating:["SRC_KOMMO","SRC_IKEA_SEATING"],cat_tables:["SRC_KOMMO","SRC_IKEA_TABLES"],cat_storage:["SRC_KOMMO","SRC_IKEA_STORAGE"],cat_beds:["SRC_KOMMO","SRC_IKEA_BEDS"],cat_office:["SRC_KOMMO","SRC_IKEA_OFFICE"],cat_lighting:["SRC_KOMMO","SRC_IKEA_LIGHTING"],cat_mirrors:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_artwork:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_rugs:["SRC_KOMMO","SRC_IKEA_RUGS"],cat_appliances:["SRC_KOMMO","SRC_GE_APPLIANCES"],cat_fitness:["SRC_KOMMO","SRC_MANUFACTURER_FITNESS"] };
+  const typeBySlug = new Map(item_types.map((type) => [type.item_type_id.replace("type_", ""), type]));
+  const item_variants = [];
+  Object.entries(specs).forEach(([slug, variants]) => variants.forEach(([size, length, width, height, weight]) => {
+    const type = typeBySlug.get(slug);
+    const fragile = ["mirror","artwork","table_lamp","floor_lamp"].includes(slug);
+    const irregular = ["sectional","rug","floor_lamp","treadmill","exercise_bike","elliptical"].includes(slug);
+    const heavy = weight >= 150;
+    const lowConfidence = ["refrigerator","washer","dryer","range","dishwasher","treadmill","exercise_bike","elliptical"].includes(slug);
+    const packaging_profile_id = fragile ? (slug === "artwork" ? "pack_artwork" : "pack_mirror_glass") : irregular ? "pack_irregular" : ["sofa","loveseat","sectional","armchair","ottoman"].includes(slug) ? "pack_upholstered" : "pack_standard";
+    item_variants.push({
+      item_id:`item_${slug}_${size.toLowerCase()}`, item_type_id:type.item_type_id, variant_code:`${slug}_${size.toLowerCase()}`,
+      size_variant:size, display_name:`${type.name} ${size}`, unpacked_length_in:length, unpacked_width_in:width,
+      unpacked_height_in:height, unpacked_weight_lb:weight, packaging_profile_id,
+      packaging_factor_override:null, packaging_weight_lb_override:null, stowability_factor_override:null,
+      stackable:["dining_chair","stool","rug"].includes(slug), irregular_shape:irregular, fragile,
+      requires_packaging:packaging_profile_id !== "pack_none", disassembly_recommended:["dining_table","desk","bed_frame","bookcase","treadmill"].includes(slug),
+      suggested_team_size:heavy ? 2 : 1, source_type:lowConfidence ? "Web Research" : "Kommo + Web Research",
+      source_refs:sourceByCategory[type.category_id] || ["SRC_KOMMO"], sample_size:0,
+      calculation_method:lowConfidence ? "Web Benchmark" : "Combined Benchmark", confidence:lowConfidence ? "Low" : "Medium",
+      research_notes:lowConfidence ? "Manufacturer family benchmark; confirm model mix before activation." : "Normalized benchmark; review source register and Kommo cleaning rules.",
+      last_reviewed_at:"2026-07-14", reviewed_by:"Initial research", status:lowConfidence ? "Draft" : "Active", record_version:1,
+    });
+  }));
+
+  window.ItemCatalogSeed = {
+    schema_version: 1, catalog_version: "catalog-seed-2026-07-14-v1", categories,
+    item_types, item_variants, packaging_profiles: profiles,
+  };
+})();

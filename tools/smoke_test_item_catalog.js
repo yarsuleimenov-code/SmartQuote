@@ -1,0 +1,48 @@
+const fs = require("fs");
+const vm = require("vm");
+
+function assert(condition, message) { if (!condition) throw new Error(message); }
+const context = { window: {} };
+vm.createContext(context);
+vm.runInContext(fs.readFileSync("js/itemCatalogCalculations.js", "utf8"), context);
+vm.runInContext(fs.readFileSync("js/itemCatalogSeed.js", "utf8"), context);
+
+const calculations = context.window.ItemCatalogCalculations;
+const seed = context.window.ItemCatalogSeed;
+assert(seed.schema_version === 1, "Expected schema version 1.");
+assert(seed.item_variants.length >= 100, "Expected at least 100 item variants.");
+assert(seed.item_variants.some((item) => item.status === "Draft" && item.confidence === "Low"), "Expected uncertain records to remain Draft/Low.");
+assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
+assert(new Set(seed.item_variants.map((item) => item.item_id)).size === seed.item_variants.length, "Item IDs must be unique.");
+assert(new Set(seed.item_variants.map((item) => item.variant_code)).size === seed.item_variants.length, "variant_code must be unique.");
+seed.item_variants.filter((item) => item.status === "Active").forEach((item) => {
+  assert(["XS","S","M","L","XL"].includes(item.size_variant), `Invalid size for ${item.item_id}.`);
+  assert(item.last_reviewed_at && item.reviewed_by, `Active item ${item.item_id} must include review metadata.`);
+});
+
+const standard = calculations.calculate({ unpacked_length_in:12, unpacked_width_in:12, unpacked_height_in:12, unpacked_weight_lb:10, defaultPackagingFactor:1.15, defaultStowabilityFactor:1, defaultPackagingWeightLb:5, packagingProfileName:"Standard Furniture" });
+assert(standard.physicalVolumeFt3 === 1, "Physical volume formula changed.");
+assert(standard.estimatedPackedWeightLb === 15, "Packed weight formula changed.");
+assert(Math.abs(standard.estimatedOperationalVolumeFt3 - 1.15) < 1e-12, "Operational volume formula changed.");
+assert(calculations.calculate({ unpacked_length_in:12, unpacked_width_in:12, unpacked_height_in:12, packagingProfileName:"No Packaging", packagingFactorOverride:1 }).minimumPackagingFactor === 1, "No Packaging minimum must be 1.00.");
+assert(!calculations.validate({ unpacked_length_in:12, unpacked_width_in:12, unpacked_height_in:12, unpacked_weight_lb:10, suggested_team_size:1, packagingProfileName:"Standard Furniture", packagingFactorOverride:1 }).valid, "Standard packaging factor below 1.15 must fail.");
+assert(calculations.calculate({ unpacked_length_in:97, unpacked_width_in:12, unpacked_height_in:12, unpacked_weight_lb:10 }).oversize, "Oversize dimension threshold must be centralized.");
+
+const legacy = fs.readFileSync("js/itemCatalog.js", "utf8");
+const quickQuote = fs.readFileSync("js/quickQuote.js", "utf8");
+const calculator = fs.readFileSync("js/calculator.js", "utf8");
+assert(legacy.includes("window.ReferenceItemCatalog"), "Legacy ReferenceItemCatalog contract changed.");
+assert(quickQuote.includes("ReferenceItemCatalog"), "Quick Quote legacy integration changed.");
+assert(!calculator.includes("ItemCatalogCalculations"), "Catalog calculations must not enter pricing engine.");
+
+const html = fs.readFileSync("item-catalog.html", "utf8");
+const repository = fs.readFileSync("js/itemCatalogRepository.js", "utf8");
+const proxy = fs.readFileSync("functions/api/item-catalog.js", "utf8");
+const appsScript = fs.readFileSync("google-pricing-admin-script.gs", "utf8");
+assert(html.includes("js/itemCatalogRepository.js") && html.includes("js/itemCatalogCalculations.js"), "Catalog page must use repository and pure calculations.");
+assert(repository.includes("/api/item-catalog") && !repository.includes("script.google.com"), "Frontend must not access Google Spreadsheet/Apps Script directly.");
+assert(proxy.includes("verifyAdminSession") && proxy.includes("ITEM_CATALOG_GATEWAY_TOKEN"), "Write proxy must validate admin session and keep gateway token server-side.");
+assert(appsScript.includes("LockService.getScriptLock") && appsScript.includes("VERSION_CONFLICT"), "Apps Script must enforce optimistic concurrency.");
+assert(appsScript.includes("item_catalog_audit") && appsScript.includes("verifyItemCatalogGateway_"), "Apps Script must audit and authorize catalog writes.");
+
+console.log(JSON.stringify({ status:"passed", variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));

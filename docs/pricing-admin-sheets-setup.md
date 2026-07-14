@@ -96,3 +96,39 @@ window.PRICING_ADMIN_SCRIPT_URL = "https://script.google.com/macros/s/.../exec";
 
 If `PRICING_ADMIN_SCRIPT_URL` is empty, `js/pricingAdminStorage.js` still saves locally and returns a skipped remote result instead of breaking the calculator.
 
+## Item Catalog extension
+
+Item Catalog extends the same Pricing Admin Apps Script and workbook. Do not deploy a second Apps Script project.
+
+Required server-side configuration:
+
+| Location | Setting |
+| --- | --- |
+| Cloudflare Pages environment | `PRICING_ADMIN_SCRIPT_URL` = deployed Pricing Admin Apps Script URL |
+| Cloudflare Pages secret | `ITEM_CATALOG_GATEWAY_TOKEN` = random high-entropy value |
+| Apps Script Script Properties | `ITEM_CATALOG_GATEWAY_TOKEN` = the same value |
+| Cloudflare Pages | Existing `ADMIN_AUTH_TOKEN` / `ADMIN_SESSION_SECRET` for Administration sessions |
+
+The browser calls `/api/item-catalog`. The Pages Function validates the HttpOnly Administration session for writes and forwards the gateway token server-to-server. The token must never be placed in `js/config.js` or any HTML/JavaScript frontend asset.
+
+Deploy `google-pricing-admin-script.gs` to the existing Apps Script project, then create/update the deployment. The script creates these logical sheets on first authorized request:
+
+```text
+item_categories
+item_types
+item_variants
+packaging_profiles
+item_catalog_audit
+```
+
+### Initial seed
+
+The reviewed seed is defined in `js/itemCatalogSeed.js` for build/audit purposes and is not loaded by Item Catalog UI. Generate the one-time payload locally:
+
+```text
+node tools/print_item_catalog_seed.js
+```
+
+Send that JSON as `payload` with action `seed_item_catalog` through an authenticated administrative setup request to `/api/item-catalog`. Seeding is rejected when `item_variants` already contains records. After success, verify the returned `catalog_version`, reload Item Catalog, and confirm 114 variants (98 Active, 16 Draft).
+
+Do not import the catalog through browser backup. Google Spreadsheet remains the master source.
