@@ -7,6 +7,7 @@
   }
 
   function mapBy(list, key) { return new Map((list || []).map((entry) => [entry[key], entry])); }
+  function dateInputValue(value) { return value ? String(value).slice(0, 10) : ""; }
   function profileFor(variant) { return mapBy(state.catalog?.packaging_profiles, "packaging_profile_id").get(variant.packaging_profile_id) || {}; }
   function typeFor(variant) { return mapBy(state.catalog?.item_types, "item_type_id").get(variant.item_type_id) || {}; }
   function categoryFor(variant) { return mapBy(state.catalog?.categories, "category_id").get(typeFor(variant).category_id) || {}; }
@@ -126,7 +127,7 @@
       const type = typeFor(variant);
       form.elements.category_id.value = type.category_id;
       populateTypes(variant.item_type_id);
-      Object.entries(variant).forEach(([key,value]) => { const control = form.elements[key]; if (!control) return; if (control.type === "checkbox") control.checked = Boolean(value); else control.value = value == null ? "" : value; });
+      Object.entries(variant).forEach(([key,value]) => { const control = form.elements[key]; if (!control) return; if (control.type === "checkbox") control.checked = Boolean(value); else control.value = control.type === "date" ? dateInputValue(value) : value == null ? "" : value; });
     } else { populateTypes(); form.elements.status.value = "Draft"; form.elements.suggested_team_size.value = 1; }
     if (mode === "duplicate") {
       state.editing = null;

@@ -15,6 +15,7 @@ assert(seed.item_variants.length >= 100, "Expected at least 100 item variants.")
 assert(seed.item_variants.some((item) => item.status === "Draft" && item.confidence === "Low"), "Expected uncertain records to remain Draft/Low.");
 assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.includes('aria-label="${label}"'), "Catalog actions must use accessible icon buttons.");
 assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
+assert(pageScript.includes('control.type === "date" ? dateInputValue(value)') && pageScript.includes('String(value).slice(0, 10)'), "Catalog edit form must normalize ISO dates for date inputs.");
 assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
 assert(new Set(seed.item_variants.map((item) => item.item_id)).size === seed.item_variants.length, "Item IDs must be unique.");
 assert(new Set(seed.item_variants.map((item) => item.variant_code)).size === seed.item_variants.length, "variant_code must be unique.");
