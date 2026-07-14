@@ -1,7 +1,7 @@
 import { verifyAdminSession } from "../_auth.js";
 
 const MAX_BODY_BYTES = 256 * 1024;
-const DOWNSTREAM_TIMEOUT_MS = 10000;
+const DOWNSTREAM_TIMEOUT_MS = 20000;
 
 export async function onRequestGet(context) {
   const configured = configuration(context.env);
