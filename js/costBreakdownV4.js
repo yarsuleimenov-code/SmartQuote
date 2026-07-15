@@ -13,7 +13,7 @@
 
   function kpi(label, value, tone = "slate") {
     const tones = { slate: "border-slate-200", green: "border-emerald-300", amber: "border-amber-300", red: "border-red-300", gray: "border-slate-200" };
-    return `<div class="min-h-[76px] rounded-lg border ${tones[tone] || tones.slate} bg-white p-3"><p class="text-xs font-semibold text-slate-500">${label}</p><p class="mt-2 text-lg font-bold text-slate-900">${value || "-"}</p></div>`;
+    return `<div class="rounded-lg border ${tones[tone] || tones.slate} bg-white"><p class="text-xs font-semibold text-slate-500">${label}</p><p class="font-bold text-slate-900">${value || "-"}</p></div>`;
   }
 
   function toneFor(value) {
@@ -76,7 +76,7 @@
       button.setAttribute("aria-selected", String(active));
       button.tabIndex = active ? 0 : -1;
     });
-    const panels = { overview: "cb4Overview", cost: "cb4Cost", route: "cb4Route", actual: "cb4Actual", audit: "cb4Audit" };
+    const panels = { overview: "cb4Overview", cost: "cb4Cost", route: "cb4Route", actual: "cb4Actual", audit: "cb4Audit", trace: "cb4Trace" };
     Object.entries(panels).forEach(([key, id]) => { byId(id).hidden = key !== name; });
   }
 
@@ -103,6 +103,11 @@
     if (routeDetails) byId("cb4Route").appendChild(routeDetails);
     moveSection("cb4Actual", "bdActualsStatusBanner");
     moveSection("cb4Audit", "bdPayload");
+    const notes = byId("bdCostBreakdownNotes");
+    if (notes) byId("cb4Audit").appendChild(notes);
+
+    byId("bdTraceExpandAll")?.addEventListener("click", () => window.FormulaTraceView?.setExpanded?.(true));
+    byId("bdTraceCollapseAll")?.addEventListener("click", () => window.FormulaTraceView?.setExpanded?.(false));
 
     const tabButtons = Array.from(document.querySelectorAll("[data-cb4-tab]"));
     tabButtons.forEach((button) => {
