@@ -68,6 +68,14 @@
 
   const sourceByCategory = { cat_seating:["SRC_KOMMO","SRC_IKEA_SEATING"],cat_tables:["SRC_KOMMO","SRC_IKEA_TABLES"],cat_storage:["SRC_KOMMO","SRC_IKEA_STORAGE"],cat_beds:["SRC_KOMMO","SRC_IKEA_BEDS"],cat_office:["SRC_KOMMO","SRC_IKEA_OFFICE"],cat_lighting:["SRC_KOMMO","SRC_IKEA_LIGHTING"],cat_mirrors:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_artwork:["SRC_KOMMO","SRC_IKEA_DECOR"],cat_rugs:["SRC_KOMMO","SRC_IKEA_RUGS"],cat_appliances:["SRC_KOMMO","SRC_GE_APPLIANCES"],cat_fitness:["SRC_KOMMO","SRC_MANUFACTURER_FITNESS"] };
   const taxonomyExtensionSlugs = ["sleeper_sofa","media_console","wardrobe","bunk_bed","ceiling_light","bar_cart","recliner","daybed","chaise_lounge","storage_trunk"];
+  const accessRiskByVariant = {
+    sofa_l:["Medium","Yes"], sofa_xl:["High","Yes"],
+    sectional_s:["Medium","Yes"], sectional_m:["High","Yes"], sectional_l:["High","Yes"], sectional_xl:["High","Yes"],
+    sleeper_sofa_m:["Medium","Yes"], sleeper_sofa_l:["High","Yes"],
+    bed_frame_l:["Medium","Yes"], bed_frame_xl:["High","Yes"],
+    bunk_bed_m:["Medium","Yes"], bunk_bed_l:["High","Yes"],
+    wardrobe_m:["Medium","Yes"], wardrobe_l:["High","Yes"], wardrobe_xl:["High","Yes"],
+  };
   const typeBySlug = new Map(item_types.map((type) => [type.item_type_id.replace("type_", ""), type]));
   const item_variants = [];
   Object.entries(specs).forEach(([slug, variants]) => variants.forEach(([size, length, width, height, weight]) => {
@@ -78,6 +86,7 @@
     const taxonomyExtension = taxonomyExtensionSlugs.includes(slug);
     const lowConfidence = taxonomyExtension || ["refrigerator","washer","dryer","range","dishwasher","treadmill","exercise_bike","elliptical"].includes(slug);
     const packaging_profile_id = fragile ? (slug === "artwork" ? "pack_artwork" : "pack_mirror_glass") : irregular ? "pack_irregular" : ["sofa","loveseat","sectional","armchair","ottoman"].includes(slug) ? "pack_upholstered" : "pack_standard";
+    const accessRisk = accessRiskByVariant[`${slug}_${size.toLowerCase()}`] || ["",""];
     item_variants.push({
       item_id:`item_${slug}_${size.toLowerCase()}`, item_type_id:type.item_type_id, variant_code:`${slug}_${size.toLowerCase()}`,
       size_variant:size, display_name:`${type.name} ${size}`, unpacked_length_in:length, unpacked_width_in:width,
@@ -90,11 +99,12 @@
       calculation_method:taxonomyExtension ? "Expert Estimate" : lowConfidence ? "Web Benchmark" : "Combined Benchmark", confidence:lowConfidence ? "Low" : "Medium",
       research_notes:taxonomyExtension ? "Shipment taxonomy is supported; physical benchmark is provisional and requires manufacturer/model evidence before activation." : lowConfidence ? "Manufacturer family benchmark; confirm model mix before activation." : "Normalized benchmark; review source register and Kommo cleaning rules.",
       last_reviewed_at:"2026-07-14", reviewed_by:"Initial research", status:lowConfidence ? "Draft" : "Active", record_version:1,
+      access_risk:accessRisk[0], access_check_required:accessRisk[1],
     });
   }));
 
   window.ItemCatalogSeed = {
-    schema_version: 1, catalog_version: "catalog-seed-2026-07-14-v1", categories,
+    schema_version: 2, catalog_version: "catalog-seed-2026-07-14-v2", categories,
     item_types, item_variants, packaging_profiles: profiles,
   };
 })();

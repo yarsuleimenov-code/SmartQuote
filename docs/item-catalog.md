@@ -60,7 +60,8 @@ stowability_factor_override, stackable, irregular_shape, fragile,
 requires_packaging, disassembly_recommended, suggested_team_size,
 source_type, source_refs_json, sample_size, calculation_method, confidence,
 research_notes, last_reviewed_at, reviewed_by, status,
-record_version, created_at, updated_at, updated_by
+record_version, created_at, updated_at, updated_by,
+access_risk, access_check_required
 ```
 
 `size_variant` is strictly `XS`, `S`, `M`, `L`, or `XL`. The primary uniqueness rule is `item_type_id + size_variant`. `variant_code` is required and globally unique; use it only when a constructively distinct business variant must be identified. A second constructively distinct variant with the same Item Type and Size requires a separately approved exception to the primary uniqueness rule and is not part of the initial seed.
@@ -96,7 +97,14 @@ updated_by, source, request_id
 - IDs cannot be changed after creation.
 - Inactive records are retained; physical deletion is not supported.
 
-Current schema version: `1`.
+Current schema version: `2`.
+
+Schema v2 adds nullable governed access fields to `item_variants`:
+
+- `access_risk`: empty, `Low`, `Medium`, or `High`;
+- `access_check_required`: empty, `Yes`, or `No`.
+
+They are manually maintained master data. No dimension, volume, weight, building, pricing, or runtime rule derives either value.
 
 ## 4. Status and transitions
 
@@ -150,7 +158,7 @@ Response:
 ```json
 {
   "success": true,
-  "schema_version": 1,
+  "schema_version": 2,
   "catalog_version": "catalog-...",
   "categories": [],
   "item_types": [],
@@ -171,6 +179,7 @@ duplicate_item_variant
 set_item_catalog_status
 save_packaging_profile
 extend_item_catalog
+migrate_item_catalog_access_risk
 ```
 
 Every write request contains:
@@ -203,6 +212,7 @@ No shared secret or administrative token is embedded in frontend code. Deploymen
 - Active Item Type aliases may not conflict case-insensitively.
 - Referenced category, type, and packaging profile must exist.
 - Draft may retain incomplete research metadata but cannot violate numeric or identity integrity.
+- Access Risk may be empty or `Low / Medium / High`; Access Check Required may be empty or `Yes / No`.
 
 Apps Script repeats all write validation; frontend validation is usability only.
 
@@ -293,6 +303,14 @@ The governed seed now also contains 10 Item Types and 27 provisional variants di
 `data/item-catalog-source-crosswalk.json` maps all 57 source subcategories and reconciles all 1,066 rows. Ambiguous sets, heterogeneous patio/decor groups, and dirty source classifications remain explicit review outcomes rather than being silently mapped.
 
 Existing non-empty catalogs use the Administration-only `extend_item_catalog` action instead of rerunning the initial seed. It checks the expected catalog version, rejects existing stable IDs, validates the complete merged catalog before writing, batch-replaces only `item_types` and `item_variants`, restores both sheet snapshots on failure, switches `catalog_version` only after successful writes, and records one `catalog_taxonomy_extended` audit event.
+
+### Access risk classification
+
+Schema v2 introduces a manual access-risk classification without changing pricing or catalog calculations. The table shows one compact `Risk` column and supports filtering by `Low / Medium / High`. The item view/edit card shows both Access Risk and Access Check Required. Public mode remains read-only.
+
+The initial governed assignments cover only 15 obvious large-access cases: large Sofa, Sectional, Sleeper Sofa, Bed Frame, Bunk / Loft Bed, and Wardrobe / Armoire variants. Every other variant remains explicitly unset until reviewed; `Low` is not inferred automatically.
+
+Existing workbooks use the Administration-only `migrate_item_catalog_access_risk` action. It appends the two sheet columns through the normal header migration, validates an explicit item-level assignment payload, snapshots and batch-rewrites `item_variants`, increments only assigned record versions, publishes schema version 2 after the successful write, restores the sheet and versions on failure, and records `catalog_schema_migrated`.
 
 ## 12. Future Estimate integration
 

@@ -72,6 +72,7 @@ const PRICING_ADMIN_HEADERS = {
     "stackable", "irregular_shape", "fragile", "requires_packaging", "disassembly_recommended", "suggested_team_size",
     "source_type", "source_refs_json", "sample_size", "calculation_method", "confidence", "research_notes",
     "last_reviewed_at", "reviewed_by", "status", "record_version", "created_at", "updated_at", "updated_by",
+    "access_risk", "access_check_required",
   ],
   packaging_profiles: [
     "packaging_profile_id", "name", "description", "default_packaging_factor", "minimum_packaging_factor",
@@ -142,7 +143,7 @@ function doPost(e) {
 }
 
 function isItemCatalogAction_(action) {
-  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog"].indexOf(action) >= 0;
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk"].indexOf(action) >= 0;
 }
 
 function verifyItemCatalogGateway_(provided) {
@@ -154,11 +155,15 @@ function itemCatalogVersion_() {
   return PropertiesService.getScriptProperties().getProperty("ITEM_CATALOG_VERSION") || "catalog-empty-v1";
 }
 
+function itemCatalogSchemaVersion_() {
+  return Number(PropertiesService.getScriptProperties().getProperty("ITEM_CATALOG_SCHEMA_VERSION") || 1);
+}
+
 function readItemCatalog_(includeInactive) {
   const filter = function (records) { return includeInactive ? records : records.filter(function (record) { return record.status === "Active"; }); };
   return {
     success: true,
-    schema_version: 1,
+    schema_version: itemCatalogSchemaVersion_(),
     catalog_version: itemCatalogVersion_(),
     categories: filter(readSheetObjects_("item_categories")),
     item_types: filter(readSheetObjects_("item_types")).map(parseCatalogJsonFields_),
@@ -200,6 +205,7 @@ function mutateItemCatalog_(action, payload, request) {
     }
     if (action === "seed_item_catalog") return seedItemCatalogPayload_(payload, request);
     if (action === "extend_item_catalog") return extendItemCatalogPayload_(payload, request);
+    if (action === "migrate_item_catalog_access_risk") return migrateItemCatalogAccessRisk_(payload, request);
     const config = catalogActionConfig_(action, payload);
     const records = readSheetObjects_(config.sheetName);
     const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
@@ -283,6 +289,8 @@ function validateCatalogRecord_(entityType, record, records, entityId) {
     if (Number(record.default_stowability_factor) < 1 || Number(record.default_packaging_weight_lb) < 0) throw new Error("Packaging Profile defaults are invalid.");
   }
   if (entityType !== "item_variant") return;
+  if (record.access_risk && ["Low", "Medium", "High"].indexOf(record.access_risk) < 0) throw new Error("access_risk is invalid.");
+  if (record.access_check_required && ["Yes", "No"].indexOf(record.access_check_required) < 0) throw new Error("access_check_required is invalid.");
   ["item_type_id", "variant_code", "size_variant", "display_name", "packaging_profile_id", "source_type", "calculation_method", "confidence"].forEach(function (field) { if (!record[field]) throw new Error(field + " is required."); });
   if (["XS", "S", "M", "L", "XL"].indexOf(record.size_variant) < 0) throw new Error("size_variant is invalid.");
   ["unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb"].forEach(function (field) { if (!(Number(record[field]) > 0)) throw new Error(field + " must be greater than zero."); });
@@ -331,9 +339,11 @@ function seedItemCatalogPayload_(payload, request) {
   const snapshots = {};
   sheetNames.forEach(function (sheetName) { snapshots[sheetName] = getOrCreateSheet_(sheetName).getDataRange().getValues(); });
   const nextVersion = payload.catalog_version || "catalog-seed-" + new Date().toISOString();
+  const previousSchemaVersion = itemCatalogSchemaVersion_();
   try {
     sheetNames.forEach(function (sheetName) { replaceSheetObjects_(sheetName, prepared[sheetName]); });
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", String(Number(payload.schema_version || 2)));
     appendItemCatalogAudit_("catalog_seed_applied", "catalog", "catalog", request.expected_catalog_version, nextVersion, {}, {
       categories: prepared.item_categories.length,
       item_types: prepared.item_types.length,
@@ -344,6 +354,7 @@ function seedItemCatalogPayload_(payload, request) {
   } catch (error) {
     sheetNames.forEach(function (sheetName) { restoreSheetValues_(sheetName, snapshots[sheetName]); });
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", String(previousSchemaVersion));
     throw error;
   }
 }
@@ -379,6 +390,55 @@ function extendItemCatalogPayload_(payload, request) {
   } catch (error) {
     sheetNames.forEach(function (sheetName) { restoreSheetValues_(sheetName, snapshots[sheetName]); });
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
+function migrateItemCatalogAccessRisk_(payload, request) {
+  if (itemCatalogSchemaVersion_() >= 2) throw new Error("Item Catalog access risk migration is already applied.");
+  if (!payload || !Array.isArray(payload.assignments) || !payload.assignments.length) throw new Error("Access risk migration assignments are required.");
+  const records = readSheetObjects_("item_variants");
+  const recordsById = {};
+  records.forEach(function (record) { recordsById[String(record.item_id)] = record; });
+  const assignments = {};
+  payload.assignments.forEach(function (assignment) {
+    const itemId = String(assignment && assignment.item_id || "");
+    if (!recordsById[itemId]) throw new Error("Access risk migration item does not exist: " + itemId);
+    if (assignments[itemId]) throw new Error("Access risk migration item_id must be unique.");
+    if (["Low", "Medium", "High"].indexOf(assignment.access_risk) < 0) throw new Error("Access risk migration level is invalid.");
+    if (["Yes", "No"].indexOf(assignment.access_check_required) < 0) throw new Error("Access risk migration check flag is invalid.");
+    assignments[itemId] = assignment;
+  });
+  const now = new Date().toISOString();
+  const migrated = records.map(function (record) {
+    const assignment = assignments[String(record.item_id)];
+    if (!assignment) return record;
+    return Object.assign({}, record, {
+      access_risk: assignment.access_risk,
+      access_check_required: assignment.access_check_required,
+      record_version: Number(record.record_version || 1) + 1,
+      updated_at: now,
+      updated_by: "Administration",
+    });
+  });
+  const sheet = getOrCreateSheet_("item_variants");
+  const snapshot = sheet.getDataRange().getValues();
+  const previousSchemaVersion = itemCatalogSchemaVersion_();
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    replaceSheetObjects_("item_variants", migrated);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", "2");
+    appendItemCatalogAudit_("catalog_schema_migrated", "catalog", "catalog", request.expected_catalog_version, nextVersion, { schema_version:previousSchemaVersion }, {
+      schema_version:2,
+      migration:"access_risk_v2",
+      assignments_applied:Object.keys(assignments).length,
+    }, request.request_id);
+    return { success:true, action:"migrate_item_catalog_access_risk", schema_version:2, catalog_version:nextVersion, assignments_applied:Object.keys(assignments).length };
+  } catch (error) {
+    restoreSheetValues_("item_variants", snapshot);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", String(previousSchemaVersion));
     throw error;
   }
 }
@@ -465,6 +525,8 @@ function validatePreparedItemCatalogSeed_(prepared) {
     ["unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb"].forEach(function (field) { if (!(Number(record[field]) > 0)) throw new Error("Seed " + field + " must be greater than zero."); });
     if (!(Number(record.suggested_team_size) > 0) || Number(record.suggested_team_size) % 1 !== 0 || Number(record.sample_size || 0) < 0) throw new Error("Seed team size or sample size is invalid.");
     if (["High", "Medium", "Low"].indexOf(record.confidence) < 0) throw new Error("Seed confidence is invalid.");
+    if (record.access_risk && ["Low", "Medium", "High"].indexOf(record.access_risk) < 0) throw new Error("Seed access_risk is invalid.");
+    if (record.access_check_required && ["Yes", "No"].indexOf(record.access_check_required) < 0) throw new Error("Seed access_check_required is invalid.");
     const profile = profilesById[String(record.packaging_profile_id)];
     const minimumPackagingFactor = String(profile.name).toLowerCase() === "no packaging" ? 1 : Math.max(1.15, Number(profile.minimum_packaging_factor || 1.15));
     const packagingFactor = record.packaging_factor_override === "" || record.packaging_factor_override === null || record.packaging_factor_override === undefined ? Number(profile.default_packaging_factor) : Number(record.packaging_factor_override);
