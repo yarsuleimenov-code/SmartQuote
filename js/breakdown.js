@@ -1057,6 +1057,7 @@
     setHtml("bdActualMetadataRows", sections.actualMetadataRows || `<p class="text-sm text-slate-400">No actual record metadata available.</p>`);
     byId("bdActualMetadataDetails").open = Boolean(sections.actualMetadataOpen);
     setText("bdPayload", sections.payload);
+    window.FormulaTraceView?.render?.(result?.calculationContract?.formulaTrace || null, sourceType === "estimate");
 
     byId("breakdownEstimateLink").onclick = () => {
       const snapshot = buildSnapshot(quote, result);

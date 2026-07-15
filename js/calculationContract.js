@@ -1202,6 +1202,7 @@
 
   function finalize(input, result) {
     const variablesSnapshot = window.PricingConfig?.snapshot?.() || null;
+    const calculatedAt = new Date().toISOString();
     const normalizedInputs = normalizedOrderInputs(input);
     const classification = routeClassification(input, result);
     const handling = itemHandlingFeasibility(input, result);
@@ -1213,7 +1214,7 @@
       calculationContract: {
         contractVersion,
         traceVersion,
-        calculatedAt: new Date().toISOString(),
+        calculatedAt,
         formulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
         variablesVersion: variablesSnapshot?.variablesVersion || window.CalculatorVariables?.variablesVersion || "unknown",
         referenceVersions: referenceVersions(variablesSnapshot),
@@ -1227,6 +1228,13 @@
         routeEconomics: clone(result?.routeEconomics || null),
         routeEconomicsAudit: clone(result?.routeEconomicsAudit || null),
         trace: traceRows(input, result, normalizedInputs, classification, handling, capacityFit, protection),
+        formulaTrace: window.FormulaTrace?.build?.({
+          input,
+          result,
+          variablesSnapshot,
+          formulaVersion: window.CalculatorVariables?.formulaVersion || "unknown",
+          calculatedAt,
+        }) || null,
       },
     };
   }
