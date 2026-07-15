@@ -31,22 +31,23 @@
         <div id="catalogNotice" class="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800" role="status">Item Catalog is loading. Please wait.</div>
 
         <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div class="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-8">
+          <div class="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-9">
             <label class="lg:col-span-2"><span class="sr-only">Search</span><input id="catalogSearch" class="catalog-control" placeholder="Search items or aliases" /></label>
             <label><span class="sr-only">Category</span><select id="categoryFilter" class="catalog-control"><option value="">All categories</option></select></label>
             <label><span class="sr-only">Size</span><select id="sizeFilter" class="catalog-control"><option value="">All sizes</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></label>
             <label><span class="sr-only">Packaging</span><select id="packagingFilter" class="catalog-control"><option value="">All packaging</option></select></label>
             <label><span class="sr-only">Confidence</span><select id="confidenceFilter" class="catalog-control"><option value="">All confidence</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+            <label><span class="sr-only">Access Risk</span><select id="riskFilter" class="catalog-control"><option value="">All risk</option><option>Low</option><option>Medium</option><option>High</option></select></label>
             <label><span class="sr-only">Status</span><select id="statusFilter" class="catalog-control"><option value="Active">Active</option><option value="">All statuses</option><option>Draft</option><option>Inactive</option></select></label>
             <label><span class="sr-only">Sort</span><select id="sortCatalog" class="catalog-control"><option value="item">Sort: Item</option><option value="category">Sort: Category</option><option value="volume_desc">Sort: Volume ↓</option><option value="weight_desc">Sort: Weight ↓</option></select></label>
           </div>
           <div class="overflow-x-auto">
-            <table class="min-w-[1320px] w-full text-left text-sm">
+            <table class="min-w-[1380px] w-full text-left text-sm">
               <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
                 <th class="px-4 py-3">Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Size</th>
                 <th class="px-4 py-3">Dimensions, in</th><th class="px-4 py-3">Physical, ft³</th><th class="px-4 py-3">Packaging</th>
                 <th class="px-4 py-3">Stowability</th><th class="px-4 py-3">Operational, ft³</th><th class="px-4 py-3">Packed, lb</th>
-                <th class="px-4 py-3">Team</th><th class="px-4 py-3 text-center">Confidence</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
+                <th class="px-4 py-3">Team</th><th class="px-4 py-3 text-center">Confidence</th><th class="px-4 py-3">Risk</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
               </tr></thead>
               <tbody id="catalogRows" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -89,6 +90,9 @@
         <fieldset class="space-y-3"><legend class="mb-2 font-semibold">Data quality</legend>
           <div class="grid grid-cols-2 gap-3"><label>Source Type<select name="source_type" class="catalog-control"><option>Kommo + Web Research</option><option>Kommo</option><option>Web Research</option><option>Expert Estimate</option></select></label><label>Sample Size<input name="sample_size" type="number" min="0" step="1" value="0" class="catalog-control" /></label><label>Method<select name="calculation_method" class="catalog-control"><option>Combined Benchmark</option><option>Median</option><option>Web Benchmark</option><option>Expert Estimate</option></select></label><label>Confidence<select name="confidence" class="catalog-control"><option>High</option><option selected>Medium</option><option>Low</option></select></label><label>Last Reviewed<input name="last_reviewed_at" type="date" class="catalog-control" /></label><label>Reviewed By<input name="reviewed_by" class="catalog-control" /></label></div>
           <label class="block">Research notes<textarea name="research_notes" rows="3" class="catalog-control"></textarea></label>
+        </fieldset>
+        <fieldset class="space-y-3"><legend class="mb-2 font-semibold">Access Risk</legend>
+          <div class="grid grid-cols-2 gap-3"><label>Access Risk<select name="access_risk" class="catalog-control"><option value="">Not set</option><option>Low</option><option>Medium</option><option>High</option></select></label><label>Access Check Required<select name="access_check_required" class="catalog-control"><option value="">Not set</option><option>Yes</option><option>No</option></select></label></div>
         </fieldset>
         <section class="lg:col-span-2 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-4"><div><span class="text-xs text-slate-500">Physical Volume</span><strong id="previewPhysical" class="block text-lg">0.0 ft³</strong></div><div><span class="text-xs text-slate-500">Packed Weight</span><strong id="previewWeight" class="block text-lg">0 lb</strong></div><div><span class="text-xs text-slate-500">Operational Volume</span><strong id="previewOperational" class="block text-lg">0.0 ft³</strong></div><div><span class="text-xs text-slate-500">Oversize</span><strong id="previewOversize" class="block text-lg">No</strong></div></section>
       </div>

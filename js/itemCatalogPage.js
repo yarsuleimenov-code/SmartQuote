@@ -43,12 +43,13 @@
     const size = byId("sizeFilter").value;
     const packaging = byId("packagingFilter").value;
     const confidence = byId("confidenceFilter").value;
+    const risk = byId("riskFilter").value;
     const status = byId("statusFilter").value;
     return (state.catalog?.item_variants || []).filter((variant) => {
       const type = typeFor(variant);
       const haystack = [variant.display_name, variant.variant_code, type.name, ...(type.aliases || [])].join(" ").toLowerCase();
       return (!search || haystack.includes(search)) && (!category || type.category_id === category) && (!size || variant.size_variant === size) && (!packaging || variant.packaging_profile_id === packaging)
-        && (!confidence || variant.confidence === confidence) && (!status || variant.status === status);
+        && (!confidence || variant.confidence === confidence) && (!risk || variant.access_risk === risk) && (!status || variant.status === status);
     }).sort((a,b) => {
       const sort = byId("sortCatalog").value;
       if (sort === "category") return String(categoryFor(a).name).localeCompare(String(categoryFor(b).name)) || String(a.display_name).localeCompare(String(b.display_name));
@@ -76,11 +77,17 @@
     return `<span class="inline-flex items-center justify-center ${config[1]}" role="img" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><i data-lucide="${config[0]}" class="h-5 w-5" aria-hidden="true"></i><span class="sr-only">${escapeHtml(label)}</span></span>`;
   }
 
+  function accessRiskBadge(risk) {
+    if (!risk) return '<span class="text-slate-400" aria-label="Access risk not set">—</span>';
+    const color = { Low:"bg-emerald-50 text-emerald-700", Medium:"bg-amber-50 text-amber-700", High:"bg-red-50 text-red-700" }[risk] || "bg-slate-50 text-slate-600";
+    return `<span class="inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${color}">${escapeHtml(risk)}</span>`;
+  }
+
   function render() {
     const variants = filteredVariants();
     byId("catalogRows").innerHTML = variants.map((variant) => {
       const type = typeFor(variant), category = categoryFor(variant), profile = profileFor(variant), metrics = metricsFor(variant);
-      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(variant.display_name)}</strong><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3 font-semibold">${escapeHtml(variant.size_variant)}</td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
+      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(variant.display_name)}</strong><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3 font-semibold">${escapeHtml(variant.size_variant)}</td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${accessRiskBadge(variant.access_risk)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
     }).join("");
     window.lucide?.createIcons();
     byId("catalogEmpty").classList.toggle("hidden", variants.length > 0);
@@ -191,7 +198,7 @@
     } catch (error) { notice(`Item Catalog is unavailable: ${error.message}`, "error"); byId("catalogEmpty").classList.remove("hidden"); }
   }
 
-  ["catalogSearch","categoryFilter","sizeFilter","packagingFilter","confidenceFilter","statusFilter","sortCatalog"].forEach((id) => byId(id).addEventListener(id === "catalogSearch" ? "input" : "change", render));
+  ["catalogSearch","categoryFilter","sizeFilter","packagingFilter","confidenceFilter","riskFilter","statusFilter","sortCatalog"].forEach((id) => byId(id).addEventListener(id === "catalogSearch" ? "input" : "change", render));
   byId("addItemButton").addEventListener("click", () => openForm(null));
   byId("closeDialog").addEventListener("click", () => byId("itemDialog").close()); byId("cancelDialog").addEventListener("click", () => byId("itemDialog").close());
   byId("itemForm").addEventListener("input", updatePreview); byId("itemForm").addEventListener("change", (event) => { if (event.target.name === "category_id") populateTypes(); updatePreview(); }); byId("itemForm").addEventListener("submit", save);
