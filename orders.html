@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="assets/prototype-baseline.css">
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css">
   <link rel="stylesheet" href="assets/orders.css">
+  <link rel="stylesheet" href="assets/orders-demo.css">
+  <link rel="stylesheet" href="assets/orders-table-fix.css">
   <script src="assets/vendor/lucide-0.468.0.js"></script>
 </head>
 <body data-snapshot-view="orders">
@@ -15,30 +17,30 @@
   <main class="orders-shell">
     <header class="orders-header">
       <div><h1>Orders</h1><p>Operational orders and their dispatch points</p></div>
-      <div class="header-actions"><span class="sync"><i data-lucide="check-circle-2"></i> CSV synced 09:41</span><a class="btn primary" href="route-planning.html"><i data-lucide="route"></i> Open Route Planning</a></div>
+      <div class="header-actions"><span class="sync"><i data-lucide="check-circle-2"></i> Mock dataset · synced 09:41</span><button class="btn primary" id="openPlanning"><i data-lucide="route"></i> Send selected to Route Planning <b id="selectedCount">0</b></button></div>
     </header>
     <section class="orders-context">
-      <label><small>Service date</small><button><i data-lucide="calendar-days"></i> Jul 15, 2026</button></label>
-      <label><small>Region / Branch</small><select id="regionFilter"><option value="all">All regions</option><option>NYC</option><option>NY South</option><option>NY North</option></select></label>
-      <label><small>Responsible</small><select><option>Kamila G.</option></select></label>
-      <div class="orders-counts"><span><b>143</b> dispatch points</span><span><b>72</b> pickups</span><span><b>71</b> deliveries</span><span><b>6</b> sample rows</span></div>
+      <label><small>Service date</small><select id="dateFilter"><option value="all">All dates</option></select></label>
+      <label><small>Region / Branch</small><select id="regionFilter"><option value="all">All regions</option></select></label>
+      <label><small>Responsible</small><select id="responsibleFilter"><option value="all">All responsible</option></select></label>
+      <div class="orders-counts"><span><b id="visibleCount">0</b> dispatch points</span><span><b id="pickupCount">0</b> pickups</span><span><b id="deliveryCount">0</b> deliveries</span><span><b id="issueCount">0</b> require attention</span></div>
     </section>
     <section class="orders-workspace">
       <aside class="filters">
         <h2>Filters</h2>
-        <button class="filter active" data-type="all"><span>All dispatch points</span><b>143</b></button>
-        <button class="filter" data-type="pickup"><span><i class="type pu">PU</i> Pickup</span><b>72</b></button>
-        <button class="filter" data-type="delivery"><span><i class="type dl">DL</i> Delivery</span><b>71</b></button>
-        <div class="filter-group"><small>Operational status</small><label><input type="checkbox" checked> Ready for dispatch</label><label><input type="checkbox" checked> Awaiting data</label><label><input type="checkbox" checked> Submitted</label></div>
+        <button class="filter active" data-type="all"><span>All dispatch points</span><b id="allTypeCount">0</b></button>
+        <button class="filter" data-type="pickup"><span><i class="type pu">PU</i> Pickup</span><b id="pickupTypeCount">0</b></button>
+        <button class="filter" data-type="delivery"><span><i class="type dl">DL</i> Delivery</span><b id="deliveryTypeCount">0</b></button>
+        <div class="filter-group" id="statusFilters"><small>Operational status</small></div>
         <div class="definition"><b>Order</b><p>The complete operational order.</p><b>Dispatch point</b><p>An independent pickup or delivery sent to routing.</p></div>
       </aside>
       <section class="orders-list-panel">
-        <div class="list-toolbar"><div class="search"><i data-lucide="search"></i><input id="orderSearch" placeholder="Order ID, address, customer or zone"></div><button class="btn"><i data-lucide="sliders-horizontal"></i> Columns</button><button class="btn"><i data-lucide="download"></i> Export</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Type</th><th>Order / Dispatch point</th><th>Address</th><th>Date & window</th><th>Region</th><th>Status</th><th>Weight / pieces</th><th>Responsible</th><th></th></tr></thead><tbody id="ordersBody"></tbody></table></div>
-        <footer><span>Showing 6 representative CSV rows</span><span><i class="source csv">CSV</i> source value &nbsp; <i class="source new">NEW</i> routing field</span></footer>
+        <div class="list-toolbar"><div class="search"><i data-lucide="search"></i><input id="orderSearch" placeholder="Order ID, dispatch point, address, name or zone"></div><button class="btn" id="selectVisible"><i data-lucide="check-square"></i> Select visible</button><button class="btn" id="clearFilters"><i data-lucide="rotate-ccw"></i> Reset</button></div>
+        <div class="table-wrap"><table><thead><tr><th class="check-col"><input type="checkbox" id="selectAll"></th><th>Type</th><th>Order / Dispatch point</th><th>Address</th><th>Date & window</th><th>Region</th><th>Status</th><th>Weight / pieces</th><th>Responsible</th><th></th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+        <footer><span id="resultSummary">Showing mock records</span><span><i class="source demo">DEMO</i> anonymized mock data &nbsp; <i class="source new">NEW</i> routing field</span></footer>
       </section>
     </section>
   </main>
   <div class="toast" id="toast"></div>
-  <script src="js/storage.js"></script><script src="js/snapshotViews.js"></script><script src="sidebar.js"></script><script src="js/orders.js"></script>
+  <script src="js/storage.js"></script><script src="sidebar.js"></script><script src="js/orders.js"></script>
 </body></html>
