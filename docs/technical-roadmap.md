@@ -321,6 +321,29 @@ Current status:
 Next deliverable:
 - Interactive Variables MVP with impact preview before save.
 
+## Item Catalog / Access Risk status
+
+Completed:
+
+- governed Google Sheets/API Item Catalog and public read-only catalog UI;
+- Item Catalog schema v2 with nullable `access_risk` and `access_check_required`;
+- 15 explicit access-risk assignments (6 Medium, 9 High); all other items remain `Not set` and are not treated as Low;
+- compact Risk column, filter, and item-card fields;
+- migration snapshots, optimistic concurrency, audit logging, and rollback;
+- production rollout checkpoint at merge commit `021a09c2d479c8c5769768d2c9de3909d96601f8`.
+
+Next product stage, without implementation commitment in this roadmap:
+
+- use governed Access Risk in Calculator warnings and access-condition verification.
+
+Separate future stages:
+
+- risk fee or surcharge policy and any pricing change;
+- Kommo checklist/tasks;
+- building, floor, elevator, stair, dry-run, and other access rules.
+
+These future stages are not implemented. They require separate business rules, approval, and scope; the completed schema v2 rollout has no pricing or Calculator behavior impact.
+
 ---
 
 # 10. Refactoring Window

@@ -106,6 +106,8 @@ Schema v2 adds nullable governed access fields to `item_variants`:
 
 They are manually maintained master data. No dimension, volume, weight, building, pricing, or runtime rule derives either value.
 
+In UI and business language, an empty value is displayed as `Not set`. It means no explicit classification has been approved and must not be interpreted, filtered, reported, or defaulted as `Low`.
+
 ## 4. Status and transitions
 
 Variants:
@@ -308,9 +310,13 @@ Existing non-empty catalogs use the Administration-only `extend_item_catalog` ac
 
 Schema v2 introduces a manual access-risk classification without changing pricing or catalog calculations. The table shows one compact `Risk` column and supports filtering by `Low / Medium / High`. The item view/edit card shows both Access Risk and Access Check Required. Public mode remains read-only.
 
-The initial governed assignments cover only 15 obvious large-access cases: large Sofa, Sectional, Sleeper Sofa, Bed Frame, Bunk / Loft Bed, and Wardrobe / Armoire variants. Every other variant remains explicitly unset until reviewed; `Low` is not inferred automatically.
+The initial governed assignments cover only 15 obvious large-access cases: large Sofa, Sectional, Sleeper Sofa, Bed Frame, Bunk / Loft Bed, and Wardrobe / Armoire variants. The governed distribution is 6 Medium and 9 High. Every other variant remains `Not set` until reviewed; `Not set` is absence of classification and `Low` is never inferred automatically.
 
 Existing workbooks use the Administration-only `migrate_item_catalog_access_risk` action. It appends the two sheet columns through the normal header migration, validates an explicit item-level assignment payload, snapshots and batch-rewrites `item_variants`, increments only assigned record versions, publishes schema version 2 after the successful write, restores the sheet and versions on failure, and records `catalog_schema_migrated`.
+
+### Production rollout checkpoint
+
+Schema v2 was deployed and migrated in production after merge commit `021a09c2d479c8c5769768d2c9de3909d96601f8`. The migration published catalog version `catalog-20260715053330779-67ba236c` and applied all 15 explicit assignments. This checkpoint documents rollout state; current live versions continue to be determined by the API and audit log after later governed mutations.
 
 ## 12. Future Estimate integration
 

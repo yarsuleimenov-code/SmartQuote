@@ -132,3 +132,11 @@ node tools/print_item_catalog_seed.js
 Send that JSON as `payload` with action `seed_item_catalog` through an authenticated administrative setup request to `/api/item-catalog`. Seeding is rejected when `item_variants` already contains records. After success, verify the returned `catalog_version`, reload Item Catalog, and confirm 114 variants (98 Active, 16 Draft).
 
 Do not import the catalog through browser backup. Google Spreadsheet remains the master source.
+
+### Post-seed governed migrations
+
+The shipment-taxonomy extension is applied to an existing catalog with the Administration-only `extend_item_catalog` action. The governed full catalog then contains 141 variants: 98 Active and 43 Draft.
+
+Access Risk rollout uses `migrate_item_catalog_access_risk`, not a seed rerun. The action adds schema v2 fields `access_risk` and `access_check_required`, snapshots the affected sheet, validates the expected catalog version and explicit assignment payload, writes under optimistic concurrency, and restores the previous sheet/schema/catalog versions on failure. The approved initial payload contains 15 explicit assignments: 6 Medium and 9 High. All other values remain `Not set`, which means unclassified and never implies `Low`.
+
+After migration, verify `schema_version: 2`, the resulting `catalog_version`, a `catalog_schema_migrated` audit event, Risk column/filter/card rendering, and public read-only behavior. Access Risk does not modify pricing or calculation modules.

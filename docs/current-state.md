@@ -59,7 +59,11 @@ Broker pages follow [Broker Compact UI Foundation](./broker-compact-ui-foundatio
 
 ## Engine / Item Catalog
 
-`item-catalog.html` is the corporate reference UI for normalized item variants. Its target master source is the existing Pricing Admin Google Spreadsheet through the extended Apps Script API and the authenticated same-origin `/api/item-catalog` proxy. Public users see Active records; Administration mode enables governed mutations. A confirmed local cache supports read-only fallback only. Catalog calculations and Operational Volume remain separate from pricing Effective Volume, Quick Quote, legacy `js/itemCatalog.js`, and Estimate.
+`item-catalog.html` is the corporate reference UI for normalized item variants. Its master source is the existing Pricing Admin Google Spreadsheet through the extended Apps Script API and the authenticated same-origin `/api/item-catalog` proxy. Public users see Active records read-only; Administration mode enables governed mutations. A confirmed local cache supports read-only fallback only.
+
+Item Catalog schema v2 adds nullable governed fields `access_risk` (`Low`, `Medium`, `High`, or `Not set`) and `access_check_required` (`Yes`, `No`, or `Not set`). `Not set` means that no explicit classification has been approved; it must never be interpreted as `Low`. The initial rollout contains 15 explicit assignments: 6 Medium and 9 High. The UI exposes a compact Risk column, a risk filter, and both values in the item card.
+
+Catalog writes remain protected by Administration authorization, optimistic concurrency, audit snapshots, and rollback-capable migrations. Catalog calculations, Access Risk, and Operational Volume remain separate from pricing Effective Volume, Quick Quote, legacy `js/itemCatalog.js`, Estimate, and all pricing/calculation modules.
 
 Source: [Item Catalog](./item-catalog.md).
 
