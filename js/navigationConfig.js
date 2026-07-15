@@ -60,8 +60,9 @@
         permissions: permissions(),
         items: [
           page("orders", "Orders", "orders.html", "beta", "prototype", "dispatching", 10),
-          planned("schedule-board", "Schedule Board", "dispatching", 20),
-          planned("pu-del-table", "PU/DEL Table", "dispatching", 30),
+          page("route-planning", "Route Planning", "route-planning.html", "beta", "prototype", "dispatching", 20),
+          planned("schedule-board", "Schedule Board", "dispatching", 30),
+          planned("pu-del-table", "PU/DEL Table", "dispatching", 40),
           planned("dispatch-alerts", "Dispatch Alerts", "dispatching", 50),
         ],
       },

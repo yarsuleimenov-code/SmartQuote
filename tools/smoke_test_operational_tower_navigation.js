@@ -53,10 +53,15 @@ for (const item of allItems) {
 const byModule = Object.fromEntries(registry.modules.map((module) => [module.id, module]));
 assert.deepStrictEqual(Array.from(byModule.dispatching.items, (item) => item.label), [
   "Orders",
+  "Route Planning",
   "Schedule Board",
   "PU/DEL Table",
   "Dispatch Alerts",
-], "Dispatching must expose one combined PU/DEL planning entry.");
+], "Dispatching must expose separate Orders and Route Planning entries.");
+const routePlanning = byModule.dispatching.items.find((item) => item.id === "route-planning");
+assert(routePlanning, "Route Planning must be registered in Dispatching.");
+assert.strictEqual(routePlanning.target.href, "route-planning.html");
+assert.strictEqual(routePlanning.navigationStatus, "beta");
 const broker = byModule["broker-calculator"];
 const estimateDocument = broker.items.find((item) => item.id === "estimate-document");
 assert(estimateDocument, "Estimate Document must be in Broker Calculator.");

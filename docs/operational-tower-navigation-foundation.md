@@ -75,6 +75,7 @@ Broker Calculator
 
 Dispatching
   Orders [Beta]
+  Route Planning [Beta, prototype]
   Schedule Board [Planned]
   PU/DEL Table [Planned]
   Dispatch Alerts [Planned]
@@ -248,5 +249,7 @@ Limitations remain: all Trip data is mock, persistence and real integrations are
 The full existing smoke suite remains the pricing/workflow regression gate.
 
 ## 16. Open Navigation Backlog
+
+`Orders` and `Route Planning` are separate Beta prototype routes. `Orders` lists operational orders and independent dispatch points; `Route Planning` handles planning, validation, version comparison, publication, and published-route monitoring.
 
 Real RBAC/authorization, the final business role matrix, Administration pages, Help destination, Invoice ownership, and planned module pages remain separate product decisions. Navigation changes must not silently activate planned business logic or integrations.
