@@ -46,6 +46,16 @@ assert(!referencesRenderer.includes("<details"), "Reference groups must render a
 assert(referencesRenderer.includes("text-blue-700"), "Operational variable cells must use blue read-only styling.");
 assert(!referencesRenderer.includes("Broker and Dispatcher Compensation"), "Compensation must be maintained in Variables, not duplicated in References.");
 assert(referencesRenderer.includes('table("Fuel Prices"'), "Fuel Prices must be shown in References, not Variables.");
+assert(!referencesRenderer.includes('table("Item Catalog"'), "References must not duplicate the dedicated corporate Item Catalog screen.");
+assert(!referencesRenderer.includes("itemCatalogRows"), "References must not load legacy Item Catalog rows.");
+assert(referencesRenderer.includes("Up to 125 lb") && referencesRenderer.includes("Over 250 lb"), "Approved 125 / 250 lb Crew Rules must remain unchanged.");
+assert(!referencesHtml.includes('<script src="js/itemCatalog.js"></script>'), "References must not load the Quick Quote legacy Item Catalog source.");
+assert(!referencesHtml.includes('<script src="js/referencesItemCatalog.js"></script>'), "References must not load the legacy Item Catalog renderer.");
+assert(!referencesHtml.includes("<!-- ITEM CATALOG -->"), "References must not contain the static Item Catalog section.");
+assert(!referencesHtml.includes('id="itemCatalogRows"'), "References must not contain legacy Item Catalog rows.");
+assert(!referencesHtml.includes("Add Item Template"), "References must not contain legacy Item Catalog controls.");
+assert(!referencesHtml.includes("<option>Item Catalog</option>"), "References filter must not offer the removed Item Catalog section.");
+assert(fs.existsSync(path.join(root, "item-catalog.html")), "Dedicated Item Catalog page must remain available.");
 const variablesRenderer = fs.readFileSync(path.join(root, "js", "variablesAdmin.js"), "utf8");
 assert(variablesRenderer.includes('id="pickupTimeCurveMatrix"'), "Variables must render a business Pickup Time Curve matrix.");
 assert(variablesRenderer.includes("Linear increment"), "Pickup Time Curve matrix must explain the post-threshold rule.");

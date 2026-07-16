@@ -94,7 +94,6 @@
               <option>All references</option>
               <option>Vehicles</option>
               <option>Packaging Types</option>
-              <option>Item Catalog</option>
               <option>Service Areas</option>
               <option>Insurance Types</option>
               <option>Access Rules</option>
@@ -248,158 +247,6 @@
                 </td>
               </tr>
 
-            </tbody>
-
-          </table>
-
-        </div>
-
-      </section>
-
-            <!-- ITEM CATALOG -->
-      <section class="bg-white rounded-xl border border-slate-200 p-5 mb-6">
-
-        <div class="flex items-center justify-between mb-4">
-
-          <div class="flex items-center gap-2">
-            <div>
-              <h3 class="font-bold text-slate-800">Item Catalog</h3>
-              <p class="text-xs text-slate-400 mt-1">
-                Common item templates with predefined dimensions and handling defaults.
-              </p>
-            </div>
-
-            <div class="relative group">
-              <i data-lucide="info" class="w-4 h-4 text-slate-400 cursor-pointer"></i>
-
-              <div class="absolute hidden group-hover:block z-50 w-96 p-4 bg-white border border-slate-200 rounded-xl shadow-xl text-xs text-slate-600 left-0 top-6">
-                <p><b>Purpose:</b> Item templates help brokers enter common shipment items faster.</p>
-
-                <p class="mt-2">
-                  Templates can provide default dimensions, weight, packaging, and handling flags. These are reference defaults, not exact SKU-specific measurements.
-                </p>
-
-                <p class="mt-2">
-                  Brokers should review and adjust item details before generating the final estimate.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <button class="px-3 py-2 rounded-lg bg-teal-500 text-white text-sm hover:bg-teal-600">
-            Add Item Template
-          </button>
-
-        </div>
-
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-
-          <table class="w-full text-sm min-w-[1100px]">
-
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="text-left px-4 py-3">Item Template</th>
-                <th class="text-left px-4 py-3">Category</th>
-                <th class="text-left px-4 py-3">Default Dimensions</th>
-                <th class="text-left px-4 py-3">Default Weight</th>
-                <th class="text-left px-4 py-3">Default Packaging</th>
-                <th class="text-left px-4 py-3">Default Flags</th>
-                <th class="text-center px-4 py-3">Active</th>
-              </tr>
-            </thead>
-
-            <tbody id="itemCatalogRows" class="divide-y divide-slate-200">
-              <!-- Demo seed dimensions; not SKU-specific measurements. -->
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Sofa</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">84 x 36 x 34 in</td>
-                <td class="px-4 py-3">180 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">Standard</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Loveseat</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">60 x 35 x 34 in</td>
-                <td class="px-4 py-3">120 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">Standard</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Dining Table</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">72 x 40 x 30 in</td>
-                <td class="px-4 py-3">220 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">May require 2 people</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Coffee Table</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">48 x 24 x 18 in</td>
-                <td class="px-4 py-3">70 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">Standard</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Dresser</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">58 x 20 x 36 in</td>
-                <td class="px-4 py-3">160 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">Heavy</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Nightstand</td>
-                <td class="px-4 py-3">Furniture</td>
-                <td class="px-4 py-3">24 x 18 x 28 in</td>
-                <td class="px-4 py-3">45 lb</td>
-                <td class="px-4 py-3 text-slate-500">Blanket Wrap</td>
-                <td class="px-4 py-3 text-slate-500">Standard</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Queen Mattress</td>
-                <td class="px-4 py-3">Bedding</td>
-                <td class="px-4 py-3">80 x 60 x 12 in</td>
-                <td class="px-4 py-3">100 lb</td>
-                <td class="px-4 py-3 text-slate-500">None</td>
-                <td class="px-4 py-3 text-slate-500">Bulky</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">King Mattress</td>
-                <td class="px-4 py-3">Bedding</td>
-                <td class="px-4 py-3">80 x 76 x 12 in</td>
-                <td class="px-4 py-3">130 lb</td>
-                <td class="px-4 py-3 text-slate-500">None</td>
-                <td class="px-4 py-3 text-slate-500">Bulky</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">TV / Monitor</td>
-                <td class="px-4 py-3">Electronics</td>
-                <td class="px-4 py-3">55 x 6 x 32 in</td>
-                <td class="px-4 py-3">45 lb</td>
-                <td class="px-4 py-3 text-slate-500">TV / Monitor Box</td>
-                <td class="px-4 py-3 text-slate-500">Fragile</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
-              <tr>
-                <td class="px-4 py-3 font-medium text-slate-800">Floor Lamp</td>
-                <td class="px-4 py-3">Decor</td>
-                <td class="px-4 py-3">16 x 16 x 60 in</td>
-                <td class="px-4 py-3">20 lb</td>
-                <td class="px-4 py-3 text-slate-500">Bubble Protection</td>
-                <td class="px-4 py-3 text-slate-500">Fragile</td>
-                <td class="px-4 py-3 text-center"><label class="inline-flex items-center gap-2"><input type="checkbox" checked class="accent-teal-500" /><span class="text-xs text-slate-500">Active</span></label></td>
-              </tr>
             </tbody>
 
           </table>
@@ -836,10 +683,8 @@
 <script src="js/pricingConfig.js"></script>
 <script src="js/config.js"></script>
 <script src="js/pricingAdminStorage.js"></script>
-<script src="js/itemCatalog.js"></script>
 <script src="js/operationalMasterdata.js"></script>
 <script src="js/referencesOperational.js"></script>
-<script src="js/referencesItemCatalog.js"></script>
 <script src="js/referencesVehicles.js"></script>
 <script src="js/referencesRouteEconomics.js"></script>
 <script src="sidebar.js"></script>

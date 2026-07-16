@@ -270,8 +270,10 @@ assert(quickQuoteJs.includes("Catalog transfer"), "Expected compact catalog tran
 assert(quickQuoteJs.includes('byId("quickAddItem").addEventListener("click", addQuickItem)'), "Expected top Quick Quote add button to use shared add handler.");
 assert(!quickQuoteHtml.includes('id="quickAddItemBottom"'), "Expected only one Quick Quote add-item action.");
 assert(itemCatalogJs.includes("Dining Table") && itemCatalogJs.includes("TV / Monitor"), "Expected Item Catalog source to include reference furniture/electronics templates.");
-assert(referencesHtml.includes("js/itemCatalog.js"), "Expected References to use the shared Item Catalog source.");
-assert(referencesHtml.includes("js/referencesItemCatalog.js"), "Expected References Item Catalog table to render from shared source.");
+assert(quickQuoteHtml.includes('<script src="js/itemCatalog.js"></script>'), "Expected Quick Quote to keep the legacy Item Catalog source.");
+assert(quickQuoteHtml.includes("Choose an item from Item Catalog or use Custom."), "Expected Quick Quote help text to use the current Item Catalog name.");
+assert(!referencesHtml.includes('<script src="js/itemCatalog.js"></script>'), "Expected References not to load the Quick Quote legacy Item Catalog source.");
+assert(!referencesHtml.includes('<script src="js/referencesItemCatalog.js"></script>'), "Expected References not to render a duplicate legacy Item Catalog table.");
 
 console.log(JSON.stringify({
   draftId: savedDraft.localId,

@@ -49,17 +49,6 @@
       </article>`;
   }
 
-  function itemCatalogRows() {
-    return (window.ReferenceItemCatalog?.active?.() || []).filter((item) => item.id !== "custom").map((item) => [
-      escapeHtml(item.name),
-      variableCell(`${item.length} x ${item.width} x ${item.height} in`),
-      variableCell(`${item.weight} lb`),
-      variableCell(item.packaging),
-      variableCell(item.flags || "Standard"),
-      status("Active"),
-    ]);
-  }
-
   function serviceAreas() {
     return [
       ["NYC", variableCell("East Coast"), variableCell("Both"), variableCell(money(45)), variableCell(money(25)), variableCell(money(40)), variableCell(money(60)), variableCell("Dense urban zone"), status("Active")],
@@ -122,7 +111,7 @@
       <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5"><div class="flex flex-wrap items-start justify-between gap-4"><div><div class="flex items-center gap-3"><h2 class="text-xl font-bold text-slate-800">Operational References</h2><span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">Read-only MVP</span></div><p class="mt-2 text-sm text-slate-500">Operational tables only. System registries and duplicate reference records are intentionally hidden.</p></div><div class="text-right text-sm text-slate-500"><p>Editing is limited to existing supported tables.</p><p>New tables are read-only until governance is approved.</p></div></div></section>
       ${group("Route and Coverage", "Route mileage and branch-level service data.", matrixTable(vars) + table("Service Areas", "Regional charges are captured for operations review and are not active in pricing.", ["Service Area", "Region", "Applies To", "Toll Fee", "Parking Fee", "Ticket Risk", "Zone Surcharge", "Notes", "Status"], serviceAreas(), ""))}
       ${group("Vehicles", "Fleet capacity, body dimensions, doors, and equipment.", '<div id="vehiclesReferenceRoot"></div>' + table("Capacity Economics", "Future capacity pricing inputs. No approved data is configured.", ["Route Type", "Capacity Rate", "Utilization Threshold", "Premium Multiplier", "Status"], []))}
-      ${group("Items and Handling", "Catalog defaults, handling thresholds, and access constraints.", table("Item Catalog", "Broker-facing item defaults used by Quick Quote and Full Quote.", ["Item", "Dimensions", "Weight", "Packaging", "Flags", "Status"], itemCatalogRows()) + table("Item Handling and Crew Rules", "Handling limits used for operational review. No new price impact is active.", ["Rule", "Weight Band", "Minimum Crew", "Helpers", "Status"], crewRules()) + table("Physical Access Rules", "Future dimensional and access feasibility controls.", ["Access Type", "Dimension Limit", "Doorway", "Review Rule", "Status"], []))}
+      ${group("Items and Handling", "Handling thresholds and access constraints. Corporate item master data is maintained in the dedicated Item Catalog screen.", table("Item Handling and Crew Rules", "Approved handling limits used for operational review. No new price impact is active.", ["Rule", "Weight Band", "Minimum Crew", "Helpers", "Status"], crewRules()) + table("Physical Access Rules", "Future dimensional and access feasibility controls.", ["Access Type", "Dimension Limit", "Doorway", "Review Rule", "Status"], []))}
       ${group("Services", "Fuel, packaging, protection, storage, and crate reference data.", table("Fuel Prices", "Runtime fuel reference used by fuel cost per mile. Values are maintained in Pricing Admin.", ["Fuel Type", "Current Avg.", "Fuel Surcharge", "Internal Fuel Price", "Status"], fuelRows(vars)) + table("Packaging Rates", "Current packaging rate plus captured packing time for future labor calculations.", ["Packaging", "Rate", "Packing Minutes", "Status"], packagingRows(vars)) + table("Protection Plans", "Protection configuration used by current RV/FVP selection.", ["Plan", "Rate", "Fixed Fee", "Basis", "Status"], protectionRows(vars)) + table("Storage Rates by Branch", "Current test-mode storage rates. Branch selection is not yet active in pricing.", ["Service Area", "Branch", "Rate", "Unit", "Status"], storageRows(vars)) + table("Crate Materials and Labor", "Test-mode inputs for future Custom Crate pricing. They do not affect quotes yet.", ["Material", "Material Cost / sq ft", "Labor Cost / sq ft", "Waste %", "Labor Min / sq ft", "Minimum Labor", "Hardware Cost", "Vendor", "Status"], [["Standard plywood crate", variableCell(money(2.5)), variableCell(money(4.5)), variableCell("15%"), variableCell("6"), variableCell("30 min"), variableCell(money(12)), "Local vendor", status("Test assumption")]]))}
       ${group("People and Operations", "Labor baseline used for operational review. Compensation values are maintained in Variables.", table("Labor Roles and Wage Rates", "Current baseline values; compensation plans remain outside active pricing.", ["Role", "Rate", "Unit", "Notes", "Status"], laborRows(vars)))}
       ${group("Warnings and Approval", "Operational thresholds used by quote readiness and review.", table("Warning Rules", "Current thresholds are shown for review. Approval enforcement remains disabled.", ["Rule", "Threshold", "Action", "Status"], warningRows(vars)))}`;
