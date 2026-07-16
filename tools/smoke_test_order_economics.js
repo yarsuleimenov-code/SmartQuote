@@ -11,6 +11,7 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 ["Customer Price", "Operational Cost", "Gross Profit", "Gross Margin", "Actual Data Status", "Reconciliation Status"].forEach((label) => assert(js.includes(label), `Missing Order Economics KPI: ${label}`));
 ["Overview", "Quoted vs Actual", "Calculation Trace", "Audit"].forEach((label) => assert(html.includes(label), `Missing Order Economics UI: ${label}`));
 assert(html.includes("js/formulaTraceView.js"), "Order Economics must reuse the Formula Trace renderer.");
+assert(html.includes("All stages open by default"), "Order Economics must explain the default expanded trace state.");
 assert(!html.includes("js/calculator.js") && !html.includes("js/formulaTrace.js"), "Order Economics must not recalculate frozen estimates.");
 assert(navigation.includes('page("order-economics", "Order Economics", "order-economics.html"'), "Order Economics must be an active navigation route.");
 assert(js.includes("Actual values are never backfilled") || html.includes("Actual values are never backfilled"), "Actual values must not be substituted from quoted values.");
