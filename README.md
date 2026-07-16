@@ -69,7 +69,7 @@ Current documentation source:
 Use this order when resolving conflicts:
 
 1. **Executable runtime** — `js/calculator.js`, `js/variables.js`, `js/pricingConfig.js`, and runtime reference helpers define the active MVP calculation behavior.
-2. **Runtime contracts** — `js/calculationContract.js`, `js/costBreakdownAnalysis.js`, and estimate snapshot fields expose audit-only TO-BE outputs around the active calculator.
+2. **Runtime contracts** — `js/calculationContract.js`, `js/formulaTrace.js`, and estimate snapshot fields expose audit-only TO-BE outputs around the active calculator.
 3. **Generated artifacts** — `js/formulaMasterData.js`, `js/operationalMasterdata.js`, `js/coverageZipData.js`, and `js/zoneZipMap.js` are derived files used by UI/reference screens.
 4. **Normalized formula sources** — `docs/formula-spec/normalized/*`, AS-IS/TO-BE formula CSVs, and generator scripts are the canonical planning source for Formula ID, variable, reference, and dependency mapping.
 5. **Approval workbooks** — `docs/formula-spec/*.xlsx` and `outputs/masterdata-normalization/*.xlsx` are CEO/CFO/business review artifacts.
