@@ -76,7 +76,7 @@
       button.setAttribute("aria-selected", String(active));
       button.tabIndex = active ? 0 : -1;
     });
-    const panels = { overview: "cb4Overview", cost: "cb4Cost", route: "cb4Route", actual: "cb4Actual", audit: "cb4Audit", trace: "cb4Trace" };
+    const panels = { overview: "cb4Overview", cost: "cb4Cost", route: "cb4Route", actual: "cb4Actual", audit: "cb4Audit" };
     Object.entries(panels).forEach(([key, id]) => { byId(id).hidden = key !== name; });
   }
 
@@ -106,8 +106,6 @@
     const notes = byId("bdCostBreakdownNotes");
     if (notes) byId("cb4Audit").appendChild(notes);
 
-    byId("bdTraceExpandAll")?.addEventListener("click", () => window.FormulaTraceView?.setExpanded?.(true));
-    byId("bdTraceCollapseAll")?.addEventListener("click", () => window.FormulaTraceView?.setExpanded?.(false));
 
     const tabButtons = Array.from(document.querySelectorAll("[data-cb4-tab]"));
     tabButtons.forEach((button) => {

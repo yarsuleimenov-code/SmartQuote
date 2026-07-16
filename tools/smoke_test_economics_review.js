@@ -379,7 +379,7 @@ assert(emptyBrokerSummary.warningsCount === 0, "Placeholder broker rows must sho
   "Order Economics Details",
   "Stage Economics Summary",
   "Route Economics Summary",
-  "Open Cost Breakdown",
+  "Open Order Economics",
   "handling-only",
 ].forEach((label) => includes(combined, label, `drill-down/details ${label}`));
 

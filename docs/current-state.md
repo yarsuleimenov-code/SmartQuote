@@ -53,6 +53,7 @@ Source: [Navigation Foundation](./operational-tower-navigation-foundation.md).
 | Estimates | `estimates.html` | Frozen estimate snapshots, Preview, Breakdown, Reopen Draft, Delete |
 | Estimate Document | `estimate-document.html` | Approved customer-facing screen/print document |
 | Cost Breakdown v4 | `breakdown.html` | Internal CEO/Finance single-order financial review |
+| Order Economics | `order-economics.html` | Read-only frozen single-order economics, quoted/actual comparison, Formula Trace, and audit |
 | My Bonus | `my-bonus.html` | Wireframe with fixed synthetic broker and deterministic mock periods |
 
 Broker pages follow [Broker Compact UI Foundation](./broker-compact-ui-foundation.md). Pricing, storage, snapshots, and financial contracts remain separate from UI presentation.
@@ -83,6 +84,10 @@ Source: [My Bonus](./cost-summary-discovery-and-plan.md).
 
 Cost Breakdown v4 is the current UI over unchanged Financial Output Contract v3. Its version applies to presentation only. It organizes Executive Summary, Risks / Exceptions, Cost Structure, Route Economics, Actual vs Quoted, and Audit without recalculating financial values.
 
+### Order Economics
+
+`order-economics.html` is the canonical read-only frozen single-order review. It shows Production KPIs, separate SHADOW comparisons, Quoted vs Actual without quoted fallbacks, the full frozen Formula Trace, and contract audit metadata. It uses only the existing Financial Output, Actual Financial, and Formula Trace contracts and creates no ledger, formulas, storage, or data source. Cost Breakdown retains its detailed operational presentation and links to Order Economics through a compact calculation audit summary.
+
 Approved invariants:
 
 - Financial Output Contract v3 remains canonical quoted financial output;
@@ -91,7 +96,7 @@ Approved invariants:
 - stage revenue allocation remains provisional and is not approved for payroll or branch accounting;
 - missing actual values remain unavailable, not zero.
 
-Sources: [Economics Review](./economics-review.md), [Cost Breakdown v4](./cost-breakdown-v4.md), and [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md).
+Sources: [Economics Review](./economics-review.md), [Order Economics](./order-economics.md), [Cost Breakdown v4](./cost-breakdown-v4.md), and [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md).
 
 ## Logistics / Actual Trip
 

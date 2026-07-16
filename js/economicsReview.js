@@ -1029,8 +1029,8 @@
           <td class="px-3 py-2">${warningList(warnings)}</td>
           <td class="min-w-[220px] whitespace-nowrap px-3 py-2 text-right">
             <div class="flex flex-nowrap justify-end gap-1.5">
+              <a href="order-economics.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="whitespace-nowrap rounded-md bg-teal-500 px-2.5 py-1.5 text-xs text-white hover:bg-teal-600">Order Economics</a>
               <a href="breakdown.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="whitespace-nowrap rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">Cost Breakdown</a>
-              <button type="button" data-view-details="${escapeHtml(order.id)}" class="whitespace-nowrap rounded-md bg-teal-500 px-2.5 py-1.5 text-xs text-white hover:bg-teal-600">Details</button>
             </div>
           </td>
         </tr>
@@ -1291,8 +1291,8 @@
         </div>
       </section>
 
-      <a href="breakdown.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">
-        Open Cost Breakdown
+      <a href="order-economics.html?estimateId=${encodeURIComponent(order.snapshotId || order.id)}" class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">
+        Open Order Economics
       </a>
     `;
     byId("erDetailsPanel").classList.remove("hidden");
@@ -1351,7 +1351,7 @@
         severity: warning.level === "critical" ? "Critical" : warning.level === "warning" ? "Warning" : "Info",
         type: label(warning.code || "Missing Data"),
         impact: warning.message || "Review financial output warning.",
-        action: "Open Cost Breakdown for one-order reconciliation.",
+        action: "Open Order Economics for one-order reconciliation.",
       })),
     };
   }

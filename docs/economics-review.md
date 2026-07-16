@@ -12,7 +12,7 @@ Economics Review is the internal period-level decision screen for comparing orde
 - Runtime: `js/economicsReview.js`.
 - Tabs: Overview, Orders, Routes, Brokers, Component Audit, Warnings.
 - Compact Period Economics Snapshot, source/period controls, decision KPIs, risks, Orders actions, CEO Preview, and collapsed methodology notes.
-- Orders expose compact `Cost Breakdown` and `Details` actions.
+- Orders expose `Order Economics` as the primary frozen single-order destination and retain `Cost Breakdown` as a secondary detailed view.
 - Read-only prototype data supports populated, empty, unavailable, source, and period states.
 
 ## Approved Decisions
@@ -21,7 +21,7 @@ Economics Review is the internal period-level decision screen for comparing orde
 - Decision KPIs and risks precede detailed tables.
 - Statuses use strict text/dot treatment rather than large pills.
 - Secondary methodology and detail remain collapsible.
-- Cost Breakdown v4 is the single-order financial drill-down.
+- Order Economics is the canonical frozen single-order financial review; Cost Breakdown v4 remains the detailed operational/financial presentation.
 
 ## Contracts and Invariants
 
@@ -30,7 +30,7 @@ Economics Review is the internal period-level decision screen for comparing orde
 - CEO Preview remains shadow/read-only.
 - Risk deduplication must not reintroduce repeated Below Floor warnings.
 - Do not restore the removed CEO Decision Summary, Scenario change listener, or large action blocks.
-- Orders business logic and `Cost Breakdown` / `Details` destinations remain unchanged.
+- Orders business logic remains unchanged; navigation passes the selected snapshot/order identifier to Order Economics.
 
 ## Known Limitations
 
