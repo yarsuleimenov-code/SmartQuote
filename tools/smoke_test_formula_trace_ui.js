@@ -20,6 +20,7 @@ const step = { label: "Long production stage", purpose: "Audit", formula: "A + B
   context.window.FormulaTraceView.render({ steps: [step], reconciliation: { status, calculated_total: 3, quoted_total: status === "MISMATCH" ? 4 : 3, delta: status === "MISMATCH" ? -1 : 0 } }, true);
   assert(elements.get("bdFormulaTraceStatus").textContent === status, `Expected ${status} status.`);
   assert(elements.get("bdFormulaTraceSteps").innerHTML.includes("pricing-version-with-a-very-long-id"), "Expected provenance in trace UI.");
+  assert(disclosures.every((details) => details.open), "Expected every trace stage to be open after render.");
   if (status === "MISMATCH") assert(elements.get("bdFormulaTraceReconciliation").innerHTML.includes("Diagnostic warning"), "Expected mismatch warning.");
 });
 context.window.FormulaTraceView.render(null, true);

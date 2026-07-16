@@ -14,6 +14,7 @@ Status: CURRENT UI contract. Owner: CEO / Finance / Product.
 - SHADOW / CEO Preview values are displayed separately and never replace Production.
 - Actual values come only from the Actual Financial Contract. Missing actual values remain unavailable and are never filled with quoted values.
 - Calculation Trace reuses `js/formulaTraceView.js` and reads the frozen Formula Trace Contract.
+- Calculation Trace opens all stages by default; users can still collapse or expand the complete trace.
 - Audit contains existing snapshot, contract, version, timestamp, and reconciliation metadata.
 
 ## Boundaries
