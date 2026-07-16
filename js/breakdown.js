@@ -970,6 +970,7 @@
         result,
         estimateId: snapshot.estimateId || snapshot.quote.estimateId,
         actualFinancialRecord: snapshot.actualFinancialRecord || snapshot.result.actualFinancialRecord || null,
+        calculatedAt: snapshot.calculationTimestamp || snapshot.createdAt || null,
       };
     }
 
@@ -985,7 +986,7 @@
     };
   }
 
-  function renderBreakdown({ source, sourceType, recordId, quote, result, estimateId, actualFinancialRecord }) {
+  function renderBreakdown({ source, sourceType, recordId, quote, result, estimateId, actualFinancialRecord, calculatedAt }) {
     const financialOutput = getFinancialOutput(result);
     const sections = renderFinancialSections(financialOutput, actualFinancialRecord);
 
@@ -999,6 +1000,20 @@
     setText("breakdownRoute", `${result.pickupZone || "-"} -> ${result.deliveryZone || "-"}`);
     setText("breakdownFormulaVersion", financialOutput?.formulaVersion || "-");
     setText("breakdownCalculationMode", financialOutput?.routePair?.shadowComparison?.activationMode || financialOutput?.routePair?.activationMode || "Production");
+    const trace = result?.calculationContract?.formulaTrace || null;
+    const auditTimestamp = trace?.generated_at || calculatedAt || null;
+    setText("bdCompactFormulaVersion", financialOutput?.formulaVersion || trace?.calculation_version || "Unavailable");
+    setText("bdCompactCalculatedAt", auditTimestamp ? new Date(auditTimestamp).toLocaleString() : "Unavailable");
+    setText("bdCompactReconciliationStatus", trace?.reconciliation?.status || "Unavailable");
+    const economicsLink = byId("bdOpenOrderEconomics");
+    if (economicsLink) {
+      const frozen = sourceType === "estimate" && recordId;
+      economicsLink.href = frozen ? `order-economics.html?estimateId=${encodeURIComponent(recordId)}` : "order-economics.html";
+      economicsLink.textContent = frozen ? "Open Order Economics" : "Frozen estimate required";
+      economicsLink.setAttribute("aria-disabled", frozen ? "false" : "true");
+      economicsLink.classList.toggle("pointer-events-none", !frozen);
+      economicsLink.classList.toggle("opacity-50", !frozen);
+    }
 
     byId("bdUnavailable").classList.toggle("hidden", !sections.unavailable);
     byId("bdFinancialView").classList.toggle("hidden", Boolean(sections.unavailable));
@@ -1057,8 +1072,6 @@
     setHtml("bdActualMetadataRows", sections.actualMetadataRows || `<p class="text-sm text-slate-400">No actual record metadata available.</p>`);
     byId("bdActualMetadataDetails").open = Boolean(sections.actualMetadataOpen);
     setText("bdPayload", sections.payload);
-    window.FormulaTraceView?.render?.(result?.calculationContract?.formulaTrace || null, sourceType === "estimate");
-
     byId("breakdownEstimateLink").onclick = () => {
       const snapshot = buildSnapshot(quote, result);
       if (actualFinancialRecord) snapshot.actualFinancialRecord = cloneData(actualFinancialRecord);

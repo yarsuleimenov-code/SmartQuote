@@ -137,7 +137,7 @@
         items: [
           planned("executive-overview", "Executive Overview", "ceo", 10),
           page("economics-review", "Economics Review", "economics.html", "beta", "beta", "ceo", 20),
-          planned("order-economics", "Order Economics", "ceo", 30),
+          page("order-economics", "Order Economics", "order-economics.html", "beta", "beta", "ceo", 30),
           planned("trip-economics", "Trip Economics", "ceo", 40),
           planned("profitability", "Profitability", "ceo", 50),
           planned("risks-exceptions", "Risks & Exceptions", "ceo", 60),

@@ -285,15 +285,12 @@ const breakdownJs = fs.readFileSync("js/breakdown.js", "utf8");
   "Actual vs Quoted",
   "Financial Output Contract Payload",
 ].forEach((label) => assert(html.includes(label), `Expected Cost Breakdown v4 UI to include ${label}.`));
-assert(html.includes('data-cb4-tab="overview"') && html.includes('data-cb4-tab="audit"') && html.includes('data-cb4-tab="trace"'), "Expected six Cost Breakdown v4 tabs.");
-assert(html.includes('aria-controls="cb4Trace"') && html.includes('aria-labelledby="cb4TabTrace"'), "Expected linked Formula Trace tab and tabpanel ARIA contracts.");
-assert(html.indexOf('id="bdFormulaTraceSection"') > html.indexOf('id="cb4Trace"') && html.indexOf('id="cb4Trace"') > html.indexOf('id="cb4Audit"'), "Formula Trace section must live in its own top-level panel after Audit.");
-assert(html.includes('id="bdTraceExpandAll"') && html.includes('id="bdTraceCollapseAll"'), "Expected Formula Trace expand/collapse controls.");
+assert(html.includes('data-cb4-tab="overview"') && html.includes('data-cb4-tab="audit"') && !html.includes('data-cb4-tab="trace"'), "Expected five Cost Breakdown v4 tabs without Formula Trace.");
+assert(html.includes('id="bdOpenOrderEconomics"') && html.includes('id="bdCompactFormulaVersion"') && html.includes('id="bdCompactCalculatedAt"') && html.includes('id="bdCompactReconciliationStatus"'), "Expected compact calculation audit and Order Economics link.");
 assert(html.includes("js/costBreakdownV4.js"), "Expected Cost Breakdown v4 UI orchestrator.");
 const v4Ui = fs.readFileSync("js/costBreakdownV4.js", "utf8");
 assert(v4Ui.includes('activateTab("overview")'), "Expected Overview as the default Cost Breakdown v4 tab.");
-assert(v4Ui.includes('trace: "cb4Trace"'), "Expected Formula Trace in tab activation map.");
-assert(v4Ui.includes("FormulaTraceView?.setExpanded?.(true)") && v4Ui.includes("FormulaTraceView?.setExpanded?.(false)"), "Expected Formula Trace expand/collapse behavior.");
+assert(!v4Ui.includes('trace: "cb4Trace"'), "Cost Breakdown must not retain the Formula Trace tab.");
 assert(v4Ui.includes('window.addEventListener("beforeprint"'), "Expected print mode to reveal Cost Breakdown v4 sections.");
 assert(v4Ui.includes("bdShowAllMargin"), "Expected Component Margin Treatment Needs Review filter control.");
 assert(v4Ui.includes('"ArrowLeft", "ArrowRight", "Home", "End"'), "Expected keyboard navigation for Cost Breakdown v4 tabs.");

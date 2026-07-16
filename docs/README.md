@@ -23,6 +23,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [My Bonus](./cost-summary-discovery-and-plan.md) | Broker bonus prototype | Implemented wireframe boundary, synthetic rules, open decisions | CURRENT |
 | [Broker Product Pipeline](./broker-product-pipeline.md) | Product priorities | Broker workflow roadmap and sequencing | REFERENCE |
 | [Economics Review](./economics-review.md) | CEO period economics UI | Current read-only review scope, invariants, tests | CURRENT |
+| [Order Economics](./order-economics.md) | Frozen single-order economics | Read-only KPI, Actual, Formula Trace, and audit contract | CURRENT |
 | [Cost Breakdown v4](./cost-breakdown-v4.md) | Single-order financial review UI | CEO-oriented tabs over Financial Output Contract v3 | CURRENT |
 | [Financial Output Contract v3](./calculator-pricing-sprint-2026-07-06/financial-output-contract-v3.md) | Financial field meaning or contract changes | Canonical quoted financial output | CURRENT |
 | [Actual Financial Contract](./calculator-pricing-sprint-2026-07-06/actual-financial-contract-v1.md) | Actual vs Quoted data work | Actual overlay, statuses, reconciliation | CURRENT |

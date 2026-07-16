@@ -24,9 +24,9 @@ The header exposes the estimate, customer, route, and active Production/Shadow m
 - **Cost Structure** — Operational Cost, additional/order components, profitability, Stage Economics, Component Margin Treatment.
 - **Route Economics** — Production/shadow comparisons, CEO Preview, manager fee, utilization, direction balancing.
 - **Actual vs Quoted** — existing Actual Financial Review, including unavailable/partial/complete and invalid audit states.
-- **Audit** — broker fee, full financial tables, reconciliation, validation, labor, formula/source/mode metadata, and raw Financial Output Contract v3 payload.
+- **Audit** — compact formula version, timestamp, reconciliation status, link to Order Economics, broker fee, financial tables, validation, labor, metadata, and raw Financial Output Contract v3 payload.
 
-No financial section is deleted. Tabs change disclosure and placement only, without page reload. Overview is the default tab. Print mode exposes every tab and opens disclosure details.
+The full Formula Trace is owned by Order Economics and reuses the existing renderer there. Cost Breakdown does not duplicate the Formula Trace tab. Other financial sections remain unchanged. Overview is the default tab. Print mode exposes every retained tab and opens disclosure details.
 
 ## Executive Summary and Risks
 
