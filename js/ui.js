@@ -641,7 +641,9 @@
         target.scrollIntoView({ behavior: "smooth", block: "center" });
         window.setTimeout(() => target.focus(), 250);
       });
-      byId("addItem").addEventListener("click", addItem);
+      document.querySelectorAll("[data-add-item]").forEach((button) => {
+        button.addEventListener("click", addItem);
+      });
       byId("saveDraft").addEventListener("click", () => {
         readQuote();
         storage.save(quote);

@@ -220,7 +220,8 @@ const warningPresentationJs = fs.readFileSync("js/warningPresentation.js", "utf8
 assert(quoteDraftHtml.includes("Direct Pickup"), "Expected Direct Pickup capture in Quote Draft.");
 assert(quoteDraftHtml.includes("Direct Delivery"), "Expected Direct Delivery capture in Quote Draft.");
 assert(quoteDraftHtml.includes("Elevator available"), "Expected elevatorAvailable capture in Quote Draft.");
-assert(!quoteDraftHtml.includes('id="addItemBottom"'), "Expected one Quote Draft add-item action.");
+assert(quoteDraftHtml.includes('id="addItemBottom"'), "Expected a bottom Quote Draft add-item action.");
+assert(quoteDraftUi.includes('document.querySelectorAll("[data-add-item]")'), "Expected Quote Draft add buttons to share one handler.");
 assert(quoteDraftHtml.includes("Quote Readiness"), "Expected Quote Readiness panel in Quote Draft.");
 assert(quoteDraftHtml.includes("warningCenter"), "Expected normalized Warning Center in Quote Draft.");
 assert(quoteDraftHtml.includes("js/warningPresentation.js"), "Expected Warning Presentation adapter to load before Quote Draft UI.");
@@ -267,8 +268,8 @@ assert(quickQuoteJs.includes("pickupDirect: false"), "Expected Quick Quote trans
 assert(quickQuoteJs.includes("deliveryDirect: false"), "Expected Quick Quote transfer to default Direct Delivery off.");
 assert(quickQuoteJs.includes("elevatorAvailable: true"), "Expected Quick Quote transfer to default elevator availability on.");
 assert(quickQuoteJs.includes("Catalog transfer"), "Expected compact catalog transfer item comment.");
-assert(quickQuoteJs.includes('byId("quickAddItem").addEventListener("click", addQuickItem)'), "Expected top Quick Quote add button to use shared add handler.");
-assert(!quickQuoteHtml.includes('id="quickAddItemBottom"'), "Expected only one Quick Quote add-item action.");
+assert(quickQuoteHtml.includes('id="quickAddItemBottom"'), "Expected a bottom Quick Quote add-item action.");
+assert(quickQuoteJs.includes('document.querySelectorAll("[data-quick-add-item]")'), "Expected Quick Quote add buttons to share one handler.");
 assert(itemCatalogJs.includes("Dining Table") && itemCatalogJs.includes("TV / Monitor"), "Expected Item Catalog source to include reference furniture/electronics templates.");
 assert(quickQuoteHtml.includes('<script src="js/itemCatalog.js"></script>'), "Expected Quick Quote to keep the legacy Item Catalog source.");
 assert(quickQuoteHtml.includes("Choose an item from Item Catalog or use Custom."), "Expected Quick Quote help text to use the current Item Catalog name.");

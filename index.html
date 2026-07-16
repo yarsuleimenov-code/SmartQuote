@@ -174,13 +174,16 @@
             <section class="bq-surface p-4">
               <div class="flex items-center justify-between mb-3">
                 <h2 class="text-sm font-bold text-slate-900">Items</h2>
-                <button id="addItem" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
+                <button id="addItem" data-add-item type="button" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
               </div>
 
               <div class="overflow-x-auto border-y border-slate-200">
                 <table class="w-full text-sm min-w-[980px]">
                   <tbody id="itemsBody"></tbody>
                 </table>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <button id="addItemBottom" data-add-item type="button" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
               </div>
             </section>
 

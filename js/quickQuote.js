@@ -408,7 +408,9 @@
       renderItems();
       updateSummary();
     };
-    byId("quickAddItem").addEventListener("click", addQuickItem);
+    document.querySelectorAll("[data-quick-add-item]").forEach((button) => {
+      button.addEventListener("click", addQuickItem);
+    });
     byId("quickSaveDraft").addEventListener("click", saveFullDraft);
     [byId("quickFullQuoteBottom")].filter(Boolean).forEach((link) => {
       link.addEventListener("click", saveFullDraft);
