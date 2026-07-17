@@ -33,7 +33,7 @@
 
   function notice(message, kind = "info") {
     const node = byId("catalogNotice");
-    node.className = `mb-4 rounded-lg border px-4 py-3 text-sm ${kind === "error" ? "border-red-300 bg-red-50 text-red-800" : kind === "cached" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-sky-200 bg-sky-50 text-sky-800"}`;
+    node.className = `min-w-0 flex-1 rounded-lg border px-4 py-3 text-sm ${kind === "error" ? "border-red-300 bg-red-50 text-red-800" : kind === "cached" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-sky-200 bg-sky-50 text-sky-800"}`;
     node.textContent = message;
   }
 
@@ -186,20 +186,31 @@
     } catch (error) { notice(error.conflict ? "Catalog changed before this action. Reload and review the latest data." : error.message, "error"); }
   }
 
-  async function initialize() {
+  async function loadCatalog() {
     notice("Item Catalog is loading. Please wait.");
-    try { const response=await fetch("/api/admin/session"); state.isAdmin=response.ok && (await response.json()).isAdmin === true; } catch { state.isAdmin=false; }
+    byId("retryCatalog").classList.add("hidden");
     try {
       const loaded = await window.ItemCatalogRepository.load(); Object.assign(state, loaded); state.readOnly = loaded.source === "cache" || !state.isAdmin;
-      if (loaded.source === "cache") notice(`API unavailable. Showing cached data from ${new Date(loaded.cachedAt).toLocaleString()}; editing is disabled.`, "cached");
+      if (loaded.source === "cache") { notice(`API unavailable. Showing cached data from ${new Date(loaded.cachedAt).toLocaleString()}; editing is disabled.`, "cached"); byId("retryCatalog").classList.remove("hidden"); }
       else if (!state.isAdmin) notice("Viewing Active catalog items. Administration mode is required to edit.");
       else notice("Connected to the corporate Item Catalog.");
       byId("addItemButton").classList.toggle("hidden", !state.isAdmin || state.readOnly); populateFilters(); render();
-    } catch (error) { notice(`Item Catalog is unavailable: ${error.message}`, "error"); byId("catalogEmpty").classList.remove("hidden"); }
+    } catch (error) {
+      state.catalog = null; state.readOnly = true;
+      notice(`Item Catalog is unavailable: ${error.message}`, "error");
+      byId("addItemButton").classList.add("hidden"); byId("catalogRows").innerHTML = ""; byId("catalogCount").textContent = "0 items"; byId("catalogVersion").textContent = "Catalog unavailable";
+      byId("catalogEmpty").classList.remove("hidden"); byId("retryCatalog").classList.remove("hidden");
+    }
+  }
+
+  async function initialize() {
+    try { const response=await fetch("/api/admin/session"); state.isAdmin=response.ok && (await response.json()).isAdmin === true; } catch { state.isAdmin=false; }
+    await loadCatalog();
   }
 
   ["catalogSearch","categoryFilter","sizeFilter","packagingFilter","confidenceFilter","riskFilter","statusFilter","sortCatalog"].forEach((id) => byId(id).addEventListener(id === "catalogSearch" ? "input" : "change", render));
   byId("addItemButton").addEventListener("click", () => openForm(null));
+  byId("retryCatalog").addEventListener("click", loadCatalog);
   byId("closeDialog").addEventListener("click", () => byId("itemDialog").close()); byId("cancelDialog").addEventListener("click", () => byId("itemDialog").close());
   byId("itemForm").addEventListener("input", updatePreview); byId("itemForm").addEventListener("change", (event) => { if (event.target.name === "category_id") populateTypes(); updatePreview(); }); byId("itemForm").addEventListener("submit", save);
   byId("catalogRows").addEventListener("click", (event) => { const button=event.target.closest("[data-action]"); if(!button)return; const variant=(state.catalog.item_variants||[]).find((entry)=>entry.item_id===button.dataset.id); if(!variant)return; if(button.dataset.action==="view")openForm(variant,"view"); if(button.dataset.action==="edit")openForm(variant); if(button.dataset.action==="duplicate")openForm(variant,"duplicate"); if(button.dataset.action==="deactivate")setStatus(variant,"Inactive"); if(button.dataset.action==="reactivate")setStatus(variant,"Active"); });

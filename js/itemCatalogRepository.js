@@ -1,11 +1,24 @@
 (function () {
   const endpoint = "/api/item-catalog";
   const cacheKey = "zaberman-item-catalog-confirmed-cache-v1";
+  const maxSupportedSchemaVersion = 2;
+
+  function isSupportedCatalog(catalog) {
+    const schemaVersion = Number(catalog?.schema_version);
+    return Number.isInteger(schemaVersion) && schemaVersion >= 1 && schemaVersion <= maxSupportedSchemaVersion
+      && typeof catalog.catalog_version === "string"
+      && ["categories", "item_types", "item_variants", "packaging_profiles"].every((key) => Array.isArray(catalog[key]));
+  }
+
+  function requireSupportedCatalog(catalog) {
+    if (!isSupportedCatalog(catalog)) throw Object.assign(new Error("Item Catalog API returned an unsupported catalog schema."), { code: "UNSUPPORTED_SCHEMA" });
+    return catalog;
+  }
 
   function readCache() {
     try {
       const value = JSON.parse(window.localStorage.getItem(cacheKey) || "null");
-      return value?.catalog?.schema_version === 1 ? value : null;
+      return value?.cached_at && isSupportedCatalog(value.catalog) ? value : null;
     } catch { return null; }
   }
 
@@ -30,7 +43,7 @@
 
   async function load() {
     try {
-      const catalog = await parseResponse(await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" }));
+      const catalog = requireSupportedCatalog(await parseResponse(await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" })));
       writeCache(catalog);
       return { catalog, source: "remote", readOnly: false, cachedAt: null };
     } catch (error) {
@@ -52,7 +65,7 @@
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
     }));
-    const refreshed = await parseResponse(await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" }));
+    const refreshed = requireSupportedCatalog(await parseResponse(await fetch(endpoint, { headers: { Accept: "application/json" }, cache: "no-store" })));
     writeCache(refreshed);
     return { result, catalog: refreshed };
   }

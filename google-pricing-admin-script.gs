@@ -88,7 +88,6 @@ function doGet(e) {
   if (e && e.parameter && e.parameter.action === "get_item_catalog") {
     try {
       verifyItemCatalogGateway_(e.parameter.gateway_token);
-      ensurePricingAdminWorkbook_();
       return pricingAdminJson_(readItemCatalog_(e.parameter.include_inactive === "true" && e.parameter.admin_mode === "true"));
     } catch (error) {
       return pricingAdminJson_({ success: false, code: "ITEM_CATALOG_READ_FAILED", error: error.message || String(error) });

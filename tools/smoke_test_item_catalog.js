@@ -55,8 +55,12 @@ assert(html.includes("js/itemCatalogRepository.js") && html.includes("js/itemCat
 assert(html.includes('id="riskFilter"') && html.includes('name="access_risk"') && html.includes('name="access_check_required"'), "Catalog UI must expose the risk filter and access-risk card fields.");
 assert(pageScript.includes("accessRiskBadge(variant.access_risk)") && pageScript.includes("variant.access_risk === risk"), "Catalog table and filter must read the stored access-risk field.");
 assert(html.includes("Item Catalog is loading. Please wait.") && html.includes("Loading catalog…") && pageScript.includes('notice("Item Catalog is loading. Please wait.")'), "Catalog loading state must not appear unavailable before the API responds.");
+assert(html.includes('id="retryCatalog"') && pageScript.includes('byId("retryCatalog").addEventListener("click", loadCatalog)'), "Unavailable catalog state must expose a working Retry action.");
 assert(repository.includes("/api/item-catalog") && !repository.includes("script.google.com"), "Frontend must not access Google Spreadsheet/Apps Script directly.");
+assert(repository.includes("maxSupportedSchemaVersion = 2") && repository.includes("isSupportedCatalog(value.catalog)"), "Confirmed cache fallback must accept validated Item Catalog schema v2 data.");
 assert(proxy.includes("verifyAdminSession") && proxy.includes("ITEM_CATALOG_GATEWAY_TOKEN"), "Write proxy must validate admin session and keep gateway token server-side.");
+const catalogGetHandler = appsScript.slice(appsScript.indexOf("function doGet"), appsScript.indexOf("function doPost"));
+assert(!catalogGetHandler.includes("ensurePricingAdminWorkbook_"), "Item Catalog GET must remain read-only and skip workbook migration checks.");
 assert(appsScript.includes("LockService.getScriptLock") && appsScript.includes("VERSION_CONFLICT"), "Apps Script must enforce optimistic concurrency.");
 assert(appsScript.includes("item_catalog_audit") && appsScript.includes("verifyItemCatalogGateway_"), "Apps Script must audit and authorize catalog writes.");
 assert(appsScript.includes("prepareItemCatalogSeed_(payload)") && appsScript.includes("validatePreparedItemCatalogSeed_(prepared)"), "Seed must be fully prepared and validated before writes.");
@@ -94,3 +98,16 @@ try { appsContext.prepareItemCatalogSeed(invalidSeed); } catch (error) { duplica
 assert(duplicateRejected, "Apps Script seed validation must reject duplicate stable IDs before writes.");
 
 console.log(JSON.stringify({ status:"passed", types:seed.item_types.length, variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, extensionVariants:preparedExtension.item_variants.length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));
+
+const confirmedCache = JSON.stringify({ cached_at:"2026-07-17T00:00:00.000Z", catalog:seed });
+const repositoryContext = {
+  window:{ localStorage:{ getItem:() => confirmedCache, setItem:() => {} } },
+  fetch:async () => ({ ok:false, status:504, text:async () => JSON.stringify({ success:false, code:"DOWNSTREAM_TIMEOUT", error:"Item Catalog API timed out." }) }),
+};
+vm.createContext(repositoryContext);
+vm.runInContext(repository, repositoryContext);
+repositoryContext.window.ItemCatalogRepository.load().then((loaded) => {
+  assert(loaded.source === "cache" && loaded.readOnly === true, "Schema v2 cache must provide read-only fallback after an API timeout.");
+  assert(loaded.catalog.catalog_version === seed.catalog_version, "Cache fallback must preserve the confirmed catalog version.");
+  console.log("Item Catalog schema v2 timeout fallback passed.");
+}).catch((error) => { throw error; });
