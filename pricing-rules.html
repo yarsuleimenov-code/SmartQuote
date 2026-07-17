@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaberman LLC SmartQuote | Pricing Rules</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
+  <link rel="stylesheet" href="assets/prototype-baseline.css" />
+  <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
+  <script src="assets/vendor/lucide-0.468.0.js"></script>
+  <style>
+    .pricing-rules-filter-grid { display: grid; grid-template-columns: minmax(260px, 1.4fr) repeat(3, minmax(160px, .7fr)) auto; gap: 12px; align-items: end; }
+    .pricing-rules-table { min-width: 1180px; }
+    .pricing-rules-table-shell { display: block; }
+    .pricing-rules-card-shell { display: none; }
+    .formula-label-short { display: none; }
+    .pricing-rules-table tbody tr { transition: background-color 120ms ease; }
+    .pricing-rules-drawer { animation: pricing-rules-slide-in 160ms ease-out; }
+    @keyframes pricing-rules-slide-in { from { transform: translateX(18px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+    @media (max-width: 1180px) { .pricing-rules-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 767px) {
+      .pricing-rules-filter-grid { grid-template-columns: minmax(0, 1fr); }
+      .pricing-rules-table-shell { display: none !important; }
+      .pricing-rules-card-shell:not(.hidden) { display: block; }
+      .formula-label-full { display: none; }
+      .formula-label-short { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pricing-rules-drawer { animation: none; } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-700">
+  <div class="min-h-screen flex">
+    <div id="sidebar"></div>
+    <main class="ml-64 w-full min-w-0">
+      <header class="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+        <div class="min-w-0"><p class="text-xs text-slate-400">Zaberman LLC / Engine</p><h1 class="truncate text-lg font-semibold text-slate-900">Pricing Rules</h1></div>
+        <a href="formulas.html" class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"><i data-lucide="sigma" class="h-4 w-4"></i><span class="formula-label-full">Formula Catalog</span><span class="formula-label-short">Formulas</span></a>
+      </header>
+
+      <div class="space-y-4 p-4 sm:p-6">
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-5">
+            <div class="max-w-3xl"><div class="flex items-center gap-2"><div class="rounded-lg bg-teal-50 p-2 text-teal-700"><i data-lucide="list-checks" class="h-5 w-5"></i></div><div><h2 class="text-base font-bold text-slate-900">Pricing policy registry</h2><p class="mt-0.5 text-sm text-slate-500">Conditions, outcomes and authoritative owners. Metadata only — no pricing execution or editing.</p></div></div></div>
+            <dl class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <div><dt class="text-xs text-slate-400">Catalog</dt><dd id="ruleTotal" class="font-bold text-slate-900">0</dd></div>
+              <div><dt class="text-xs text-slate-400">Visible</dt><dd id="ruleVisible" class="font-bold text-teal-700">0</dd></div>
+              <div><dt class="text-xs text-slate-400">Production</dt><dd id="ruleProduction" class="font-bold text-emerald-700">0</dd></div>
+              <div><dt class="text-xs text-slate-400">Shadow</dt><dd id="ruleShadow" class="font-bold text-violet-700">0</dd></div>
+            </dl>
+          </div>
+
+          <div class="border-b border-slate-200 bg-slate-50/60 p-4 sm:px-5">
+          <div class="pricing-rules-filter-grid">
+            <label><span class="mb-1 block text-xs font-medium text-slate-500">Search rules</span><div class="relative"><i data-lucide="search" class="absolute left-3 top-3 h-4 w-4 text-slate-400"></i><input id="ruleSearch" type="search" placeholder="Rule, condition, source..." class="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-teal-500" /></div></label>
+            <label><span class="mb-1 block text-xs font-medium text-slate-500">Domain</span><select id="ruleDomain" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-500"></select></label>
+            <label><span class="mb-1 block text-xs font-medium text-slate-500">Mode</span><select id="ruleMode" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-500"><option value="active">Production + Shadow</option><option value="PRODUCTION">Production</option><option value="SHADOW">Shadow</option><option value="TO_BE">TO-BE</option><option value="all">All modes</option></select></label>
+            <label><span class="mb-1 block text-xs font-medium text-slate-500">Implementation status</span><select id="ruleStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-500"><option value="all">All statuses</option><option value="IMPLEMENTED">Implemented</option><option value="PARTIAL">Partial</option><option value="DOCUMENTATION_ONLY">Documentation only</option><option value="NOT_IMPLEMENTED">Not implemented</option></select></label>
+            <button id="clearRuleFilters" type="button" class="inline-flex justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:border-slate-400 hover:bg-slate-50">Clear</button>
+          </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 px-4 py-3 text-xs sm:px-5"><span class="font-semibold text-slate-500">Pricing mode</span><span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Production affects accepted pricing</span><span class="inline-flex items-center gap-1.5 text-violet-700"><span class="h-2 w-2 rounded-full bg-violet-500"></span>SHADOW is audit-only</span><span class="inline-flex items-center gap-1.5 text-slate-500"><span class="h-2 w-2 rounded-full bg-slate-400"></span>TO-BE hidden by default</span></div>
+
+          <div id="ruleTable" class="pricing-rules-table-shell overflow-x-auto">
+            <table class="pricing-rules-table w-full table-fixed text-left"><colgroup><col style="width: 190px" /><col style="width: 245px" /><col style="width: 270px" /><col style="width: 125px" /><col style="width: 100px" /><col style="width: 120px" /><col style="width: 110px" /><col style="width: 60px" /></colgroup><thead class="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Rule</th><th class="px-4 py-3">Condition</th><th class="px-4 py-3">Outcome</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3">Mode</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Sources</th><th class="px-4 py-3">Actions</th></tr></thead><tbody id="ruleRows"></tbody></table>
+          </div>
+          <div id="ruleCards" class="pricing-rules-card-shell divide-y divide-slate-200"></div>
+          <div id="ruleEmpty" class="hidden px-6 py-16 text-center"><i data-lucide="search-x" class="mx-auto h-8 w-8 text-slate-300"></i><h2 class="mt-3 font-semibold text-slate-700">No pricing rules found</h2><p class="mt-1 text-sm text-slate-400">Change or clear the current filters.</p></div>
+        </section>
+
+        <section class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-900"><i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0"></i><p><strong>Governance boundary.</strong> Variables, references, executable calculator logic, frozen contracts and Formula Trace remain authoritative in their existing owners.</p></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="ruleDetailBackdrop" class="fixed inset-0 z-40 hidden bg-slate-950/40"></div>
+  <aside id="ruleDetail" class="pricing-rules-drawer fixed inset-y-0 right-0 z-50 hidden w-full max-w-2xl overflow-hidden border-l border-slate-200 bg-white shadow-2xl" aria-label="Pricing rule details"><div id="ruleDetailContent" class="flex h-full flex-col"></div></aside>
+
+  <script src="sidebar.js"></script>
+  <script src="js/pricingRulesCatalog.js"></script>
+  <script src="js/pricingRulesPage.js"></script>
+</body>
+</html>
