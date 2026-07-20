@@ -19,7 +19,7 @@
   function typeFor(variant) { return mapBy(state.catalog?.item_types, "item_type_id").get(variant.item_type_id) || {}; }
   function categoryFor(variant) { return mapBy(state.catalog?.categories, "category_id").get(typeFor(variant).category_id) || {}; }
   const controlledMarketSizes = {
-    type_bed_frame:["Twin","Twin XL","Full","Queen","King","California King","Oversized King · 84 × 80 in"],
+    type_bed_frame:["Twin","Twin XL","Full","Queen","King","California King","Oversized King"],
     type_mattress:["Twin","Twin XL","Full","Queen","King","California King"],
     type_headboard:["Twin","Twin XL","Full","Queen","King","California King","Oversized King"],
     type_bunk_bed:["Twin","Twin XL","Full","Queen"],

@@ -81,7 +81,7 @@
     sofa:{ S:"3-Seat · 72 in", M:"3-Seat · 82 in", L:"4-Seat · 90 in", XL:"4-Seat · 96 in" },
     loveseat:{ S:"2-Seat · 52 in", M:"2-Seat · 60 in", L:"2-Seat · 68 in" },
     sectional:{ S:"2-Section", M:"3-Section", L:"4-Section", XL:"5-Section" },
-    bed_frame:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"Oversized King · 84 × 80 in" },
+    bed_frame:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"Oversized King" },
     mattress:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"California King" },
     headboard:{ S:"Full", M:"Queen", L:"King", XL:"Oversized King" },
     sleeper_sofa:{ M:"Queen Sleeper · 80 in", L:"King Sleeper · 90 in" },

@@ -335,7 +335,7 @@ function brokerFacingDisplayName_(itemType, marketSizeLabel) {
 
 function controlledMarketSizesForType_(itemTypeId) {
   return {
-    type_bed_frame:["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King · 84 × 80 in"],
+    type_bed_frame:["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King"],
     type_mattress:["Twin", "Twin XL", "Full", "Queen", "King", "California King"],
     type_headboard:["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King"],
     type_bunk_bed:["Twin", "Twin XL", "Full", "Queen"],
