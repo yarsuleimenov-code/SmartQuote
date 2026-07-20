@@ -1,7 +1,7 @@
 (function () {
   const endpoint = "/api/item-catalog";
-  const cacheKey = "zaberman-item-catalog-confirmed-cache-v1";
-  const maxSupportedSchemaVersion = 2;
+  const cacheKey = "zaberman-item-catalog-confirmed-cache-v2";
+  const maxSupportedSchemaVersion = 3;
 
   function isSupportedCatalog(catalog) {
     const schemaVersion = Number(catalog?.schema_version);

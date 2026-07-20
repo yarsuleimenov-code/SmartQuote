@@ -53,7 +53,7 @@ Contains stable identity/classification, physical inputs, transport inputs, data
 Required columns:
 
 ```text
-item_id, item_type_id, variant_code, size_variant, display_name,
+item_id, item_type_id, variant_code, size_variant, market_size_label, display_name,
 unpacked_length_in, unpacked_width_in, unpacked_height_in, unpacked_weight_lb,
 packaging_profile_id, packaging_factor_override, packaging_weight_lb_override,
 stowability_factor_override, stackable, irregular_shape, fragile,
@@ -64,7 +64,9 @@ record_version, created_at, updated_at, updated_by,
 access_risk, access_check_required
 ```
 
-`size_variant` is strictly `XS`, `S`, `M`, `L`, or `XL`. The primary uniqueness rule is `item_type_id + size_variant`. `variant_code` is required and globally unique; use it only when a constructively distinct business variant must be identified. A second constructively distinct variant with the same Item Type and Size requires a separately approved exception to the primary uniqueness rule and is not part of the initial seed.
+`size_variant` is strictly `XS`, `S`, `M`, `L`, or `XL` and remains an internal normalization class. `market_size_label` is a separate broker-facing market, capacity, section-count, or physical-size label. Active variants require it; Draft variants may leave it empty while evidence is reviewed. `display_name` is derived consistently from Item Type and Market Size and is never an identifier.
+
+Active uniqueness is enforced for both `item_type_id + size_variant` and `item_type_id + market_size_label`. `variant_code` is required and globally unique; use it only when a constructively distinct business variant must be identified. Stable `item_id` values do not change when labels change.
 
 ### `packaging_profiles`
 
@@ -97,9 +99,9 @@ updated_by, source, request_id
 - IDs cannot be changed after creation.
 - Inactive records are retained; physical deletion is not supported.
 
-Current schema version: `2`.
+Current schema version: `3`.
 
-Schema v2 adds nullable governed access fields to `item_variants`:
+Schema v2 added nullable governed access fields to `item_variants`:
 
 - `access_risk`: empty, `Low`, `Medium`, or `High`;
 - `access_check_required`: empty, `Yes`, or `No`.
@@ -107,6 +109,10 @@ Schema v2 adds nullable governed access fields to `item_variants`:
 They are manually maintained master data. No dimension, volume, weight, building, pricing, or runtime rule derives either value.
 
 In UI and business language, an empty value is displayed as `Not set`. It means no explicit classification has been approved and must not be interpreted, filtered, reported, or defaulted as `Low`.
+
+Schema v3 adds `market_size_label`. Its controlled interpretation priority is: recognized US market standard; seats; modular sections; dominant physical dimension; branded retail standard; exact neutral dimensions. It does not replace `size_variant`, alter physical inputs, or affect calculations. The UI derives broker-facing names such as `Queen Mattress`, `Sectional — 3-Section`, and `Credenza — 6 ft`, while keeping dimensions and the internal class visible separately.
+
+The schema-v3 rollout includes a governed one-time recovery action for the known case where Google Sheets appended `market_size_label` to the physical header row while migrated records were written in canonical column order. `repair_item_catalog_market_label_header` changes only the header order, accepts the current `catalog_version` for optimistic concurrency, validates approved record/classification counts and required fields, writes `catalog_schema_repaired` to the audit log, and advances `catalog_version`. Any layout or count mismatch restores the previous header and version. Normal batch writes now preserve canonical headers, while single-record writes reject a non-canonical layout.
 
 ## 4. Status and transitions
 
@@ -160,7 +166,7 @@ Response:
 ```json
 {
   "success": true,
-  "schema_version": 2,
+  "schema_version": 3,
   "catalog_version": "catalog-...",
   "categories": [],
   "item_types": [],
@@ -182,6 +188,7 @@ set_item_catalog_status
 save_packaging_profile
 extend_item_catalog
 migrate_item_catalog_access_risk
+migrate_item_catalog_market_labels
 ```
 
 Every write request contains:
@@ -202,7 +209,7 @@ No shared secret or administrative token is embedded in frontend code. Deploymen
 
 ## 7. Validation
 
-- Required: category, item type, size, display name, dimensions, unpacked weight, packaging profile, source type, calculation method, confidence, status.
+- Required: category, item type, internal size, display name, dimensions, unpacked weight, packaging profile, source type, calculation method, confidence, status. Active variants also require Market Size Label.
 - Dimensions and unpacked weight must be greater than zero.
 - Packaging Factor is at least the profile minimum.
 - Stowability Factor is at least `1.00`.
@@ -210,6 +217,7 @@ No shared secret or administrative token is embedded in frontend code. Deploymen
 - Suggested Team Size is a positive integer.
 - Derived values and oversize are read-only.
 - Active `item_type_id + size_variant` must be unique.
+- Active `item_type_id + market_size_label` must be unique case-insensitively.
 - `variant_code` must be globally unique.
 - Active Item Type aliases may not conflict case-insensitively.
 - Referenced category, type, and packaging profile must exist.
@@ -295,6 +303,8 @@ Kommo composite titles such as `2 items for transport` are excluded unless item 
 | `SRC_GE_APPLIANCES` | Major appliance dimensional families | GE washer specification sheet and Home Depot GE catalog: https://www.homedepot.com/catalog/pdfImages/1b/1b17198d-e00d-4a89-b22a-3f4302c6d4fa.pdf |
 | `SRC_MANUFACTURER_FITNESS` | Fitness equipment dimensional families | Manufacturer family benchmarks; initial records remain Draft/Low until model-level source review |
 | `SRC_DELISAUR_SHIPMENTS_20260714` | Shipment taxonomy frequency and missing Item Type discovery | `National_Delivery_Lanes_Delisaur_Shipments_2026-07-14T0601.csv`; 1,066 rows, 57 source subcategories; contains no physical dimensions or weights |
+| `SRC_CASPER_US_BED_SIZES` | US Twin, Twin XL, Full, Queen, King and California King naming/dimensions | Casper official size guide: https://casper.com/pages/size-guide |
+| `SRC_UHAUL_BOX_SIZES` | Moving-box and wardrobe-box retail names, assembled dimensions and capacity | U-Haul official moving-box guide and product specifications: https://www.uhaul.com/Tips/Packing/Buying-Boxes-for-Moving-A-Complete-Guide-26929/ and https://www.uhaul.com/Tips/Packing/Wardrobe-Boxes-Your-Complete-Guide-25141/ |
 
 Source URLs are governance evidence and are intentionally not rendered in Item Catalog UI. The production baseline was initially seeded with 114 variants: 98 Active/Medium and 16 Draft/Low. Appliance and fitness records remain Draft pending model-mix review.
 
@@ -313,6 +323,14 @@ Schema v2 introduces a manual access-risk classification without changing pricin
 The initial governed assignments cover only 15 obvious large-access cases: large Sofa, Sectional, Sleeper Sofa, Bed Frame, Bunk / Loft Bed, and Wardrobe / Armoire variants. The governed distribution is 6 Medium and 9 High. Every other variant remains `Not set` until reviewed; `Not set` is absence of classification and `Low` is never inferred automatically.
 
 Existing workbooks use the Administration-only `migrate_item_catalog_access_risk` action. It appends the two sheet columns through the normal header migration, validates an explicit item-level assignment payload, snapshots and batch-rewrites `item_variants`, increments only assigned record versions, publishes schema version 2 after the successful write, restores the sheet and versions on failure, and records `catalog_schema_migrated`.
+
+### Broker-facing market-size migration
+
+Schema v3 replaces broker-visible abstract suffixes with governed market labels while retaining XS–XL internally. The Administration-only `migrate_item_catalog_market_labels` action requires an explicit assignment for every Active record, rejects missing Active labels and duplicate Active Item Type + Market Size combinations, derives `display_name` server-side, snapshots and batch-rewrites `item_variants`, increments assigned record versions, and publishes schema/catalog versions only after a successful write. Unknown Inactive records, including historical QA artifacts, are preserved without fabricated labels and reported as `unclassified_inactive`. Failure restores the sheet snapshot and both previous versions. The frontend uses a new confirmed-cache namespace for schema v3 rollout; the migration also changes `catalog_version`, and the next successful authoritative read replaces cached catalog data.
+
+The governed 141-variant migration changes labels and display names only. It does not change dimensions, weight, Operational Volume, Access Risk, status, confidence, pricing, Quick Quote, Estimate, or legacy `js/itemCatalog.js`.
+
+Common standards still absent from the current taxonomy are branded moving boxes (Home Depot, Lowe's, U-Haul standard and wardrobe families), Twin XL bed-frame/headboard variants, Box Spring, and California King bed-frame/headboard variants. They require separately sourced variants and stable IDs; schema v3 does not fabricate them from unrelated XS–XL records.
 
 ### Production rollout checkpoint
 

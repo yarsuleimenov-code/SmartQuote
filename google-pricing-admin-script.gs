@@ -66,7 +66,7 @@ const PRICING_ADMIN_HEADERS = {
   item_categories: ["category_id", "name", "description", "sort_order", "status", "record_version", "created_at", "updated_at", "updated_by"],
   item_types: ["item_type_id", "category_id", "name", "description", "aliases_json", "status", "record_version", "created_at", "updated_at", "updated_by"],
   item_variants: [
-    "item_id", "item_type_id", "variant_code", "size_variant", "display_name",
+    "item_id", "item_type_id", "variant_code", "size_variant", "market_size_label", "display_name",
     "unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb",
     "packaging_profile_id", "packaging_factor_override", "packaging_weight_lb_override", "stowability_factor_override",
     "stackable", "irregular_shape", "fragile", "requires_packaging", "disassembly_recommended", "suggested_team_size",
@@ -142,7 +142,7 @@ function doPost(e) {
 }
 
 function isItemCatalogAction_(action) {
-  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk"].indexOf(action) >= 0;
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels", "repair_item_catalog_market_label_header", "repair_item_catalog_market_label_values"].indexOf(action) >= 0;
 }
 
 function verifyItemCatalogGateway_(provided) {
@@ -205,6 +205,9 @@ function mutateItemCatalog_(action, payload, request) {
     if (action === "seed_item_catalog") return seedItemCatalogPayload_(payload, request);
     if (action === "extend_item_catalog") return extendItemCatalogPayload_(payload, request);
     if (action === "migrate_item_catalog_access_risk") return migrateItemCatalogAccessRisk_(payload, request);
+    if (action === "migrate_item_catalog_market_labels") return migrateItemCatalogMarketLabels_(payload, request);
+    if (action === "repair_item_catalog_market_label_header") return repairItemCatalogMarketLabelHeader_(payload, request);
+    if (action === "repair_item_catalog_market_label_values") return repairItemCatalogMarketLabelValues_(payload, request);
     const config = catalogActionConfig_(action, payload);
     const records = readSheetObjects_(config.sheetName);
     const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
@@ -291,6 +294,7 @@ function validateCatalogRecord_(entityType, record, records, entityId) {
   if (record.access_risk && ["Low", "Medium", "High"].indexOf(record.access_risk) < 0) throw new Error("access_risk is invalid.");
   if (record.access_check_required && ["Yes", "No"].indexOf(record.access_check_required) < 0) throw new Error("access_check_required is invalid.");
   ["item_type_id", "variant_code", "size_variant", "display_name", "packaging_profile_id", "source_type", "calculation_method", "confidence"].forEach(function (field) { if (!record[field]) throw new Error(field + " is required."); });
+  if (itemCatalogSchemaVersion_() >= 3 && record.status === "Active" && !String(record.market_size_label || "").trim()) throw new Error("market_size_label is required for Active variants.");
   if (["XS", "S", "M", "L", "XL"].indexOf(record.size_variant) < 0) throw new Error("size_variant is invalid.");
   ["unpacked_length_in", "unpacked_width_in", "unpacked_height_in", "unpacked_weight_lb"].forEach(function (field) { if (!(Number(record[field]) > 0)) throw new Error(field + " must be greater than zero."); });
   if (!(Number(record.suggested_team_size) > 0) || Number(record.suggested_team_size) % 1 !== 0) throw new Error("suggested_team_size must be a positive integer.");
@@ -299,6 +303,8 @@ function validateCatalogRecord_(entityType, record, records, entityId) {
   const profile = readSheetObjects_("packaging_profiles").find(function (entry) { return String(entry.packaging_profile_id) === String(record.packaging_profile_id); });
   if (!itemType) throw new Error("Referenced Item Type does not exist.");
   if (!profile) throw new Error("Referenced Packaging Profile does not exist.");
+  const controlledMarketSizes = controlledMarketSizesForType_(record.item_type_id);
+  if (record.market_size_label && controlledMarketSizes.length && controlledMarketSizes.indexOf(String(record.market_size_label)) < 0) throw new Error("market_size_label is not allowed for this Item Type.");
   const minimumPackagingFactor = String(profile.name).toLowerCase() === "no packaging" ? 1 : Math.max(1.15, Number(profile.minimum_packaging_factor || 1.15));
   const packagingFactor = record.packaging_factor_override === "" || record.packaging_factor_override === null || record.packaging_factor_override === undefined ? Number(profile.default_packaging_factor) : Number(record.packaging_factor_override);
   const stowabilityFactor = record.stowability_factor_override === "" || record.stowability_factor_override === null || record.stowability_factor_override === undefined ? Number(profile.default_stowability_factor) : Number(record.stowability_factor_override);
@@ -307,18 +313,43 @@ function validateCatalogRecord_(entityType, record, records, entityId) {
   if (!(stowabilityFactor >= 1)) throw new Error("Stowability Factor must be at least 1.00.");
   if (!(packagingWeight >= 0)) throw new Error("Packaging Weight cannot be negative.");
   if (record.status === "Active" && (!record.last_reviewed_at || !record.reviewed_by)) throw new Error("Active variants require review date and reviewer.");
+  if (record.market_size_label) record.display_name = brokerFacingDisplayName_(itemType, record.market_size_label);
   const duplicate = records.find(function (candidate) {
     return String(candidate.item_id) !== String(entityId) && candidate.status === "Active" && record.status === "Active"
       && String(candidate.item_type_id) === String(record.item_type_id) && String(candidate.size_variant) === String(record.size_variant);
   });
   if (duplicate) throw new Error("Active Item Type + Size Variant must be unique.");
+  const duplicateMarketSize = records.find(function (candidate) {
+    return String(candidate.item_id) !== String(entityId) && candidate.status === "Active" && record.status === "Active"
+      && String(candidate.item_type_id) === String(record.item_type_id)
+      && String(candidate.market_size_label || "").trim().toLowerCase() === String(record.market_size_label || "").trim().toLowerCase();
+  });
+  if (record.market_size_label && duplicateMarketSize) throw new Error("Active Item Type + Market Size must be unique.");
   if (records.some(function (candidate) { return String(candidate.item_id) !== String(entityId) && String(candidate.variant_code).toLowerCase() === String(record.variant_code).toLowerCase(); })) throw new Error("variant_code must be unique.");
+}
+
+function brokerFacingDisplayName_(itemType, marketSizeLabel) {
+  const label = String(marketSizeLabel || "").trim();
+  const typeName = String(itemType && itemType.name || "Item").trim();
+  if (["type_bed_frame", "type_mattress", "type_headboard"].indexOf(String(itemType && itemType.item_type_id)) >= 0 && label.indexOf("·") < 0) return label + " " + typeName;
+  return typeName + " — " + label;
+}
+
+function controlledMarketSizesForType_(itemTypeId) {
+  return {
+    type_bed_frame:["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King"],
+    type_mattress:["Twin", "Twin XL", "Full", "Queen", "King", "California King"],
+    type_headboard:["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King"],
+    type_bunk_bed:["Twin", "Twin XL", "Full", "Queen"],
+    type_daybed:["Twin", "Twin XL", "Full", "Oversized Twin XL"],
+  }[String(itemTypeId)] || [];
 }
 
 function upsertSheetObject_(sheetName, idField, record) {
   const sheet = getOrCreateSheet_(sheetName);
   const headers = PRICING_ADMIN_HEADERS[sheetName];
   const values = sheet.getDataRange().getValues();
+  assertCanonicalSheetHeaders_(sheetName, values.length ? values[0] : []);
   const idIndex = headers.indexOf(idField);
   let rowIndex = -1;
   for (let row = 1; row < values.length; row += 1) if (String(values[row][idIndex]) === String(record[idField])) { rowIndex = row + 1; break; }
@@ -442,6 +473,213 @@ function migrateItemCatalogAccessRisk_(payload, request) {
   }
 }
 
+function assertCanonicalSheetHeaders_(sheetName, actualHeaders) {
+  const expectedHeaders = PRICING_ADMIN_HEADERS[sheetName];
+  const normalized = (actualHeaders || []).slice(0, expectedHeaders.length).map(String);
+  if (normalized.length !== expectedHeaders.length || normalized.some(function (header, index) { return header !== expectedHeaders[index]; })) {
+    throw new Error(sheetName + " header order does not match the current schema. Run the governed schema repair before writing.");
+  }
+}
+
+function migrateItemCatalogMarketLabels_(payload, request) {
+  if (itemCatalogSchemaVersion_() >= 3) throw new Error("Item Catalog market label migration is already applied.");
+  if (!payload || !Array.isArray(payload.assignments) || !payload.assignments.length) throw new Error("Market label migration assignments are required.");
+  const records = readSheetObjects_("item_variants");
+  const types = readSheetObjects_("item_types");
+  const recordsById = {}, typesById = {};
+  records.forEach(function (record) { recordsById[String(record.item_id)] = record; });
+  types.forEach(function (record) { typesById[String(record.item_type_id)] = record; });
+  const assignments = {};
+  payload.assignments.forEach(function (assignment) {
+    const itemId = String(assignment && assignment.item_id || "");
+    const marketSizeLabel = String(assignment && assignment.market_size_label || "").trim();
+    if (!recordsById[itemId]) throw new Error("Market label migration item does not exist: " + itemId);
+    if (assignments[itemId]) throw new Error("Market label migration item_id must be unique.");
+    if (recordsById[itemId].status === "Active" && !marketSizeLabel) throw new Error("Active migration item requires market_size_label: " + itemId);
+    const allowedMarketSizes = controlledMarketSizesForType_(recordsById[itemId].item_type_id);
+    if (marketSizeLabel && allowedMarketSizes.length && allowedMarketSizes.indexOf(marketSizeLabel) < 0) throw new Error("Market label migration value is not allowed for " + itemId);
+    assignments[itemId] = { market_size_label:marketSizeLabel };
+  });
+  records.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
+    if (!assignments[String(record.item_id)]) throw new Error("Market label migration must explicitly classify every Active variant: " + record.item_id);
+  });
+  const now = new Date().toISOString();
+  const migrated = records.map(function (record) {
+    const assignment = assignments[String(record.item_id)];
+    if (!assignment) return record;
+    const itemType = typesById[String(record.item_type_id)];
+    if (!itemType) throw new Error("Market label migration Item Type does not exist: " + record.item_type_id);
+    return Object.assign({}, record, {
+      market_size_label:assignment.market_size_label,
+      display_name:assignment.market_size_label ? brokerFacingDisplayName_(itemType, assignment.market_size_label) : record.display_name,
+      record_version:Number(record.record_version || 1) + 1,
+      updated_at:now,
+      updated_by:"Administration",
+    });
+  });
+  const marketKeys = {};
+  migrated.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
+    const key = String(record.item_type_id) + "|" + String(record.market_size_label || "").trim().toLowerCase();
+    if (marketKeys[key]) throw new Error("Active Item Type + Market Size must be unique.");
+    marketKeys[key] = true;
+  });
+  const sheet = getOrCreateSheet_("item_variants");
+  const snapshot = sheet.getDataRange().getValues();
+  const previousSchemaVersion = itemCatalogSchemaVersion_();
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    replaceSheetObjects_("item_variants", migrated);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", "3");
+    appendItemCatalogAudit_("catalog_schema_migrated", "catalog", "catalog", request.expected_catalog_version, nextVersion, { schema_version:previousSchemaVersion }, {
+      schema_version:3,
+      migration:"market_size_label_v3",
+      assignments_applied:Object.keys(assignments).length,
+      unclassified_inactive:records.filter(function (record) { return record.status === "Inactive" && !assignments[String(record.item_id)]; }).length,
+    }, request.request_id);
+    return {
+      success:true,
+      action:"migrate_item_catalog_market_labels",
+      schema_version:3,
+      catalog_version:nextVersion,
+      assignments_applied:Object.keys(assignments).length,
+      unclassified_inactive:records.filter(function (record) { return record.status === "Inactive" && !assignments[String(record.item_id)]; }).length,
+    };
+  } catch (error) {
+    restoreSheetValues_("item_variants", snapshot);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", String(previousSchemaVersion));
+    throw error;
+  }
+}
+
+function repairItemCatalogMarketLabelHeader_(payload, request) {
+  if (itemCatalogSchemaVersion_() !== 3) throw new Error("Market label header repair requires Item Catalog schema v3.");
+  const sheetName = "item_variants";
+  const sheet = getOrCreateSheet_(sheetName);
+  const expectedHeaders = PRICING_ADMIN_HEADERS[sheetName];
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) throw new Error("Item Variants sheet is empty.");
+  const currentHeaders = values[0].slice(0, expectedHeaders.length).map(String);
+  const alreadyCanonical = currentHeaders.every(function (header, index) { return header === expectedHeaders[index]; });
+  if (alreadyCanonical) throw new Error("Item Variants header is already canonical; no repair was applied.");
+  const sameHeaderSet = currentHeaders.length === expectedHeaders.length && expectedHeaders.every(function (header) {
+    return currentHeaders.filter(function (candidate) { return candidate === header; }).length === 1;
+  });
+  const knownV3AppendLayout = sameHeaderSet
+    && currentHeaders[4] === "display_name"
+    && currentHeaders[currentHeaders.length - 1] === "market_size_label";
+  if (!knownV3AppendLayout) throw new Error("Item Variants header does not match the known schema v3 append-order defect. Repair stopped.");
+
+  const expectedRecords = Number(payload && payload.expected_records);
+  const expectedClassified = Number(payload && payload.expected_classified);
+  const expectedUnclassifiedInactive = Number(payload && payload.expected_unclassified_inactive);
+  if (![expectedRecords, expectedClassified, expectedUnclassifiedInactive].every(function (value) { return Number.isInteger(value) && value >= 0; })) {
+    throw new Error("Header repair requires non-negative expected record, classified, and unclassified inactive counts.");
+  }
+
+  const previousHeaders = values[0].slice(0, expectedHeaders.length);
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
+    const repaired = readSheetObjects_(sheetName);
+    const classified = repaired.filter(function (record) { return String(record.market_size_label || "").trim(); }).length;
+    const unclassifiedInactive = repaired.filter(function (record) { return record.status === "Inactive" && !String(record.market_size_label || "").trim(); }).length;
+    const invalid = repaired.filter(function (record) {
+      return !record.item_id || !record.item_type_id || !record.variant_code || !record.size_variant || !record.display_name
+        || ["Draft", "Active", "Inactive"].indexOf(String(record.status)) < 0
+        || Number(record.length_in) <= 0 || Number(record.width_in) <= 0 || Number(record.height_in) <= 0
+        || (record.status === "Active" && !String(record.market_size_label || "").trim());
+    });
+    if (repaired.length !== expectedRecords || classified !== expectedClassified || unclassifiedInactive !== expectedUnclassifiedInactive || invalid.length) {
+      throw new Error("Repaired Item Variants validation did not match the approved counts or required fields.");
+    }
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_schema_repaired", "catalog", "catalog", request.expected_catalog_version, nextVersion, {
+      schema_version:3,
+      header_order:currentHeaders,
+    }, {
+      schema_version:3,
+      header_order:expectedHeaders,
+      records:repaired.length,
+      classified:classified,
+      unclassified_inactive:unclassifiedInactive,
+    }, request.request_id);
+    return { success:true, action:"repair_item_catalog_market_label_header", schema_version:3, catalog_version:nextVersion, variants:repaired.length, classified:classified, unclassified_inactive:unclassifiedInactive };
+  } catch (error) {
+    sheet.getRange(1, 1, 1, previousHeaders.length).setValues([previousHeaders]);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
+function repairItemCatalogMarketLabelValues_(payload, request) {
+  if (itemCatalogSchemaVersion_() !== 3) throw new Error("Market label value repair requires Item Catalog schema v3.");
+  if (!payload || !Array.isArray(payload.assignments) || !payload.assignments.length) throw new Error("Market label repair assignments are required.");
+  const expectedReplacements = Number(payload.expected_replacements);
+  if (!Number.isInteger(expectedReplacements) || expectedReplacements < 1) throw new Error("A positive expected_replacements count is required.");
+  const records = readSheetObjects_("item_variants");
+  const types = readSheetObjects_("item_types");
+  const recordsById = {}, typesById = {}, assignments = {};
+  records.forEach(function (record) { recordsById[String(record.item_id)] = record; });
+  types.forEach(function (record) { typesById[String(record.item_type_id)] = record; });
+  payload.assignments.forEach(function (assignment) {
+    const itemId = String(assignment && assignment.item_id || "");
+    const label = String(assignment && assignment.market_size_label || "").trim();
+    if (!recordsById[itemId]) throw new Error("Market label repair item does not exist: " + itemId);
+    if (assignments[itemId]) throw new Error("Market label repair item_id must be unique.");
+    if (!label || label.indexOf("??") >= 0 || label.indexOf("�") >= 0) throw new Error("Market label repair value is invalid: " + itemId);
+    assignments[itemId] = label;
+  });
+  records.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
+    if (!assignments[String(record.item_id)]) throw new Error("Market label repair must classify every Active variant: " + record.item_id);
+  });
+  const changed = records.filter(function (record) {
+    const nextLabel = assignments[String(record.item_id)];
+    return nextLabel && nextLabel !== String(record.market_size_label || "");
+  });
+  if (changed.length !== expectedReplacements) throw new Error("Market label repair replacement count does not match expected_replacements.");
+  changed.forEach(function (record) {
+    const existingLabel = String(record.market_size_label || "");
+    if (existingLabel.indexOf("??") < 0 && existingLabel.indexOf("�") < 0) throw new Error("Market label repair found an unexpected existing value: " + record.item_id);
+  });
+  const now = new Date().toISOString();
+  const repaired = records.map(function (record) {
+    const nextLabel = assignments[String(record.item_id)];
+    if (!nextLabel || nextLabel === String(record.market_size_label || "")) return record;
+    const itemType = typesById[String(record.item_type_id)];
+    if (!itemType) throw new Error("Market label repair Item Type does not exist: " + record.item_type_id);
+    return Object.assign({}, record, {
+      market_size_label:nextLabel,
+      display_name:brokerFacingDisplayName_(itemType, nextLabel),
+      record_version:Number(record.record_version || 1) + 1,
+      updated_at:now,
+      updated_by:"Administration",
+    });
+  });
+  if (repaired.some(function (record) {
+    const label = String(record.market_size_label || "");
+    return label.indexOf("??") >= 0 || label.indexOf("�") >= 0;
+  })) throw new Error("Market label repair left corrupted values.");
+  const sheet = getOrCreateSheet_("item_variants");
+  const snapshot = sheet.getDataRange().getValues();
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    replaceSheetObjects_("item_variants", repaired);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_values_repaired", "catalog", "catalog", request.expected_catalog_version, nextVersion, {}, {
+      schema_version:3,
+      repair:"market_label_encoding_v3",
+      replacements:changed.length,
+    }, request.request_id);
+    return { success:true, action:"repair_item_catalog_market_label_values", schema_version:3, catalog_version:nextVersion, replacements:changed.length };
+  } catch (error) {
+    restoreSheetValues_("item_variants", snapshot);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
 function prepareItemCatalogExtension_(payload, existing) {
   if (!payload || !Array.isArray(payload.item_types) || !payload.item_types.length || !Array.isArray(payload.item_variants) || !payload.item_variants.length) throw new Error("Item Catalog extension requires item_types and item_variants.");
   const existingTypeIds = seedIdMap_(existing.item_types, "item_type_id");
@@ -497,7 +735,7 @@ function validatePreparedItemCatalogSeed_(prepared) {
   const typeIds = seedIdMap_(prepared.item_types, "item_type_id");
   const profileIds = seedIdMap_(prepared.packaging_profiles, "packaging_profile_id");
   const profilesById = {};
-  const categoryNames = {}, profileNames = {}, activeTypeTerms = {}, variantCodes = {}, activeTypeSizes = {};
+  const categoryNames = {}, profileNames = {}, activeTypeTerms = {}, variantCodes = {}, activeTypeSizes = {}, activeTypeMarketSizes = {};
 
   prepared.item_categories.forEach(function (record) {
     if (!record.name || ["Active", "Inactive"].indexOf(record.status) < 0) throw new Error("Seed category is invalid.");
@@ -535,7 +773,9 @@ function validatePreparedItemCatalogSeed_(prepared) {
     seedUniqueValue_(variantCodes, record.variant_code, "variant_code");
     if (record.status === "Active") {
       if (!record.last_reviewed_at || !record.reviewed_by) throw new Error("Active seed variants require review metadata.");
+      if (!String(record.market_size_label || "").trim()) throw new Error("Active seed variants require market_size_label.");
       seedUniqueValue_(activeTypeSizes, record.item_type_id + "|" + record.size_variant, "Active Item Type + Size Variant");
+      seedUniqueValue_(activeTypeMarketSizes, record.item_type_id + "|" + record.market_size_label, "Active Item Type + Market Size");
     }
   });
 }
@@ -560,6 +800,7 @@ function replaceSheetObjects_(sheetName, records) {
     return headers.map(function (header) { return pricingAdminSheetSafeValue_(record[header] === undefined || record[header] === null ? "" : record[header]); });
   });
   const clearRows = Math.max(sheet.getLastRow() - 1, rows.length);
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   if (clearRows > 0) sheet.getRange(2, 1, clearRows, headers.length).clearContent();
   if (rows.length) sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
 }

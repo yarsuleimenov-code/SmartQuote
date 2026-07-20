@@ -11,7 +11,7 @@ const calculations = context.window.ItemCatalogCalculations;
 const seed = context.window.ItemCatalogSeed;
 const pageScript = fs.readFileSync("js/itemCatalogPage.js", "utf8");
 const crosswalk = JSON.parse(fs.readFileSync("data/item-catalog-source-crosswalk.json", "utf8"));
-assert(seed.schema_version === 2, "Expected Item Catalog schema version 2.");
+assert(seed.schema_version === 3, "Expected Item Catalog schema version 3.");
 assert(seed.item_variants.length >= 100, "Expected at least 100 item variants.");
 assert(seed.item_variants.some((item) => item.status === "Draft" && item.confidence === "Low"), "Expected uncertain records to remain Draft/Low.");
 const accessRiskAssignments = seed.item_variants.filter((item) => item.access_risk || item.access_check_required);
@@ -24,13 +24,20 @@ assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.inc
 assert(!pageScript.includes('iconButton("edit", "Edit"') && !pageScript.includes('iconButton("duplicate", "Duplicate"'), "Catalog Actions must expose only View and the status toggle.");
 assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
 assert(pageScript.includes('control.type === "date" ? dateInputValue(value)') && pageScript.includes('date.getTimezoneOffset() * 60000'), "Catalog edit form must normalize ISO timestamps to local dates.");
+assert(pageScript.includes('Object.prototype.hasOwnProperty.call(data, field)') && pageScript.includes('"View Item"'), "Public View must preserve disabled-field values for derived metrics and use a read-only title.");
 assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
 assert(new Set(seed.item_variants.map((item) => item.item_id)).size === seed.item_variants.length, "Item IDs must be unique.");
 assert(new Set(seed.item_variants.map((item) => item.variant_code)).size === seed.item_variants.length, "variant_code must be unique.");
 seed.item_variants.filter((item) => item.status === "Active").forEach((item) => {
   assert(["XS","S","M","L","XL"].includes(item.size_variant), `Invalid size for ${item.item_id}.`);
+  assert(item.market_size_label, `Active item ${item.item_id} must include a broker-facing market size.`);
+  assert(!new RegExp(` ${item.size_variant}$`).test(item.display_name), `Active item ${item.item_id} must not expose XS–XL as its broker-facing name.`);
   assert(item.last_reviewed_at && item.reviewed_by, `Active item ${item.item_id} must include review metadata.`);
 });
+assert(seed.item_variants.find((item) => item.item_id === "item_mattress_m").market_size_label === "Queen", "Queen mattress must use the governed US market size.");
+assert(seed.item_variants.find((item) => item.item_id === "item_sectional_m").market_size_label === "3-Section", "Sectional furniture must use section count.");
+assert(seed.item_variants.find((item) => item.item_id === "item_credenza_l").market_size_label === "6 ft", "Credenza must expose physical length.");
+assert(seed.item_variants.every((item) => !/[·×�]/.test(item.market_size_label || "")), "Broker-facing labels must remain ASCII-safe through Windows PowerShell transport.");
 
 const standard = calculations.calculate({ unpacked_length_in:12, unpacked_width_in:12, unpacked_height_in:12, unpacked_weight_lb:10, defaultPackagingFactor:1.15, defaultStowabilityFactor:1, defaultPackagingWeightLb:5, packagingProfileName:"Standard Furniture" });
 assert(standard.physicalVolumeFt3 === 1, "Physical volume formula changed.");
@@ -51,13 +58,16 @@ const html = fs.readFileSync("item-catalog.html", "utf8");
 const repository = fs.readFileSync("js/itemCatalogRepository.js", "utf8");
 const proxy = fs.readFileSync("functions/api/item-catalog.js", "utf8");
 const appsScript = fs.readFileSync("google-pricing-admin-script.gs", "utf8");
+const migrationScript = fs.readFileSync("tools/print_item_catalog_market_label_migration.js", "utf8");
 assert(html.includes("js/itemCatalogRepository.js") && html.includes("js/itemCatalogCalculations.js"), "Catalog page must use repository and pure calculations.");
 assert(html.includes('id="riskFilter"') && html.includes('name="access_risk"') && html.includes('name="access_check_required"'), "Catalog UI must expose the risk filter and access-risk card fields.");
+assert(html.includes('name="market_size_label"') && html.includes("Internal Size Class") && html.includes("Display name preview"), "Catalog UI must separate broker-facing Market Size from the internal class.");
 assert(pageScript.includes("accessRiskBadge(variant.access_risk)") && pageScript.includes("variant.access_risk === risk"), "Catalog table and filter must read the stored access-risk field.");
+assert(pageScript.includes("variant.market_size_label") && pageScript.includes("displayNameFor(type") && pageScript.includes("controlledMarketSizes"), "Catalog search, rows and form must use governed broker-facing labels.");
 assert(html.includes("Item Catalog is loading. Please wait.") && html.includes("Loading catalog…") && pageScript.includes('notice("Item Catalog is loading. Please wait.")'), "Catalog loading state must not appear unavailable before the API responds.");
 assert(html.includes('id="retryCatalog"') && pageScript.includes('byId("retryCatalog").addEventListener("click", loadCatalog)'), "Unavailable catalog state must expose a working Retry action.");
 assert(repository.includes("/api/item-catalog") && !repository.includes("script.google.com"), "Frontend must not access Google Spreadsheet/Apps Script directly.");
-assert(repository.includes("maxSupportedSchemaVersion = 2") && repository.includes("isSupportedCatalog(value.catalog)"), "Confirmed cache fallback must accept validated Item Catalog schema v2 data.");
+assert(repository.includes("maxSupportedSchemaVersion = 3") && repository.includes("isSupportedCatalog(value.catalog)"), "Confirmed cache fallback must accept validated Item Catalog schema v3 data.");
 assert(proxy.includes("verifyAdminSession") && proxy.includes("ITEM_CATALOG_GATEWAY_TOKEN"), "Write proxy must validate admin session and keep gateway token server-side.");
 const catalogGetHandler = appsScript.slice(appsScript.indexOf("function doGet"), appsScript.indexOf("function doPost"));
 assert(!catalogGetHandler.includes("ensurePricingAdminWorkbook_"), "Item Catalog GET must remain read-only and skip workbook migration checks.");
@@ -71,6 +81,16 @@ assert(appsScript.includes('appendItemCatalogAudit_("catalog_taxonomy_extended"'
 assert(appsScript.includes('"access_risk", "access_check_required"') && appsScript.includes("itemCatalogSchemaVersion_()"), "Apps Script must persist access-risk fields under the versioned schema.");
 assert(appsScript.includes('action === "migrate_item_catalog_access_risk"') && appsScript.includes('appendItemCatalogAudit_("catalog_schema_migrated"'), "Access-risk schema migration must be authorized and audited.");
 assert(appsScript.includes('restoreSheetValues_("item_variants", snapshot)') && appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "2")'), "Access-risk migration must rollback the sheet and publish schema v2 only after a successful write.");
+assert(appsScript.includes('action === "migrate_item_catalog_market_labels"') && appsScript.includes('migration:"market_size_label_v3"'), "Market-label schema migration must be authorized and audited.");
+assert(appsScript.includes('action === "repair_item_catalog_market_label_header"') && appsScript.includes('"catalog_schema_repaired"'), "Known schema-v3 header-order defect must have an authorized and audited repair action.");
+assert(appsScript.includes("knownV3AppendLayout") && appsScript.includes("previousHeaders") && appsScript.includes("setValues([previousHeaders])"), "Header repair must be restricted to the known defect and restore the header on validation failure.");
+assert(appsScript.includes('action === "repair_item_catalog_market_label_values"') && appsScript.includes('repair:"market_label_encoding_v3"'), "Schema-v3 market-label encoding repair must be authorized and audited.");
+assert(migrationScript.includes("Escape non-ASCII characters") && migrationScript.includes("charCodeAt"), "Migration output must remain safe through Windows PowerShell 5 native-output decoding.");
+assert(appsScript.includes("assertCanonicalSheetHeaders_(sheetName") && appsScript.includes("setValues([headers])"), "Catalog writes must guard and preserve canonical sheet header order.");
+assert(appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "3")') && appsScript.includes("Market label migration must explicitly classify every Active variant:"), "Market-label migration must publish schema v3 only after every Active record is classified.");
+assert(appsScript.includes("if (!assignment) return record;") && appsScript.includes("unclassified_inactive"), "Market-label migration must preserve unknown Inactive QA records without fabricating labels.");
+assert(appsScript.includes("Active Item Type + Market Size must be unique."), "Server validation must reject duplicate active broker-facing variants.");
+assert(appsScript.includes("controlledMarketSizesForType_") && appsScript.includes("market_size_label is not allowed for this Item Type."), "Server validation must enforce controlled bed-market labels.");
 const appsContext = {};
 vm.createContext(appsContext);
 vm.runInContext(`${appsScript}\nthis.prepareItemCatalogSeed = prepareItemCatalogSeed_; this.prepareItemCatalogExtension = prepareItemCatalogExtension_;`, appsContext);
@@ -99,7 +119,7 @@ assert(duplicateRejected, "Apps Script seed validation must reject duplicate sta
 
 console.log(JSON.stringify({ status:"passed", types:seed.item_types.length, variants:seed.item_variants.length, active:seed.item_variants.filter((item)=>item.status==="Active").length, draft:seed.item_variants.filter((item)=>item.status==="Draft").length, extensionVariants:preparedExtension.item_variants.length, physicalVolume:standard.physicalVolumeFt3, operationalVolume:standard.estimatedOperationalVolumeFt3 }, null, 2));
 
-const confirmedCache = JSON.stringify({ cached_at:"2026-07-17T00:00:00.000Z", catalog:seed });
+const confirmedCache = JSON.stringify({ cached_at:"2026-07-20T00:00:00.000Z", catalog:seed });
 const repositoryContext = {
   window:{ localStorage:{ getItem:() => confirmedCache, setItem:() => {} } },
   fetch:async () => ({ ok:false, status:504, text:async () => JSON.stringify({ success:false, code:"DOWNSTREAM_TIMEOUT", error:"Item Catalog API timed out." }) }),
@@ -107,7 +127,7 @@ const repositoryContext = {
 vm.createContext(repositoryContext);
 vm.runInContext(repository, repositoryContext);
 repositoryContext.window.ItemCatalogRepository.load().then((loaded) => {
-  assert(loaded.source === "cache" && loaded.readOnly === true, "Schema v2 cache must provide read-only fallback after an API timeout.");
+  assert(loaded.source === "cache" && loaded.readOnly === true, "Schema v3 cache must provide read-only fallback after an API timeout.");
   assert(loaded.catalog.catalog_version === seed.catalog_version, "Cache fallback must preserve the confirmed catalog version.");
-  console.log("Item Catalog schema v2 timeout fallback passed.");
+  console.log("Item Catalog schema v3 timeout fallback passed.");
 }).catch((error) => { throw error; });
