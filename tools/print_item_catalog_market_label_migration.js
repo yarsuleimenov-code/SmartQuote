@@ -10,4 +10,8 @@ const assignments = context.window.ItemCatalogSeed.item_variants.map((variant) =
   market_size_label: variant.market_size_label,
 }));
 
-process.stdout.write(JSON.stringify({ assignments }));
+// Windows PowerShell 5 decodes native stdout with the active legacy code page.
+// Escape non-ASCII characters so broker labels survive the JSON pipeline intact.
+process.stdout.write(JSON.stringify({ assignments }).replace(/[^\x20-\x7E]/g, (character) =>
+  `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`
+));

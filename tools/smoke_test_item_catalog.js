@@ -56,6 +56,7 @@ const html = fs.readFileSync("item-catalog.html", "utf8");
 const repository = fs.readFileSync("js/itemCatalogRepository.js", "utf8");
 const proxy = fs.readFileSync("functions/api/item-catalog.js", "utf8");
 const appsScript = fs.readFileSync("google-pricing-admin-script.gs", "utf8");
+const migrationScript = fs.readFileSync("tools/print_item_catalog_market_label_migration.js", "utf8");
 assert(html.includes("js/itemCatalogRepository.js") && html.includes("js/itemCatalogCalculations.js"), "Catalog page must use repository and pure calculations.");
 assert(html.includes('id="riskFilter"') && html.includes('name="access_risk"') && html.includes('name="access_check_required"'), "Catalog UI must expose the risk filter and access-risk card fields.");
 assert(html.includes('name="market_size_label"') && html.includes("Internal Size Class") && html.includes("Display name preview"), "Catalog UI must separate broker-facing Market Size from the internal class.");
@@ -81,6 +82,8 @@ assert(appsScript.includes('restoreSheetValues_("item_variants", snapshot)') && 
 assert(appsScript.includes('action === "migrate_item_catalog_market_labels"') && appsScript.includes('migration:"market_size_label_v3"'), "Market-label schema migration must be authorized and audited.");
 assert(appsScript.includes('action === "repair_item_catalog_market_label_header"') && appsScript.includes('"catalog_schema_repaired"'), "Known schema-v3 header-order defect must have an authorized and audited repair action.");
 assert(appsScript.includes("knownV3AppendLayout") && appsScript.includes("previousHeaders") && appsScript.includes("setValues([previousHeaders])"), "Header repair must be restricted to the known defect and restore the header on validation failure.");
+assert(appsScript.includes('action === "repair_item_catalog_market_label_values"') && appsScript.includes('repair:"market_label_encoding_v3"'), "Schema-v3 market-label encoding repair must be authorized and audited.");
+assert(migrationScript.includes("Escape non-ASCII characters") && migrationScript.includes("charCodeAt"), "Migration output must remain safe through Windows PowerShell 5 native-output decoding.");
 assert(appsScript.includes("assertCanonicalSheetHeaders_(sheetName") && appsScript.includes("setValues([headers])"), "Catalog writes must guard and preserve canonical sheet header order.");
 assert(appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "3")') && appsScript.includes("Market label migration must explicitly classify every Active variant:"), "Market-label migration must publish schema v3 only after every Active record is classified.");
 assert(appsScript.includes("if (!assignment) return record;") && appsScript.includes("unclassified_inactive"), "Market-label migration must preserve unknown Inactive QA records without fabricating labels.");

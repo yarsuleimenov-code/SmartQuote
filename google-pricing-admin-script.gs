@@ -142,7 +142,7 @@ function doPost(e) {
 }
 
 function isItemCatalogAction_(action) {
-  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels", "repair_item_catalog_market_label_header"].indexOf(action) >= 0;
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels", "repair_item_catalog_market_label_header", "repair_item_catalog_market_label_values"].indexOf(action) >= 0;
 }
 
 function verifyItemCatalogGateway_(provided) {
@@ -207,6 +207,7 @@ function mutateItemCatalog_(action, payload, request) {
     if (action === "migrate_item_catalog_access_risk") return migrateItemCatalogAccessRisk_(payload, request);
     if (action === "migrate_item_catalog_market_labels") return migrateItemCatalogMarketLabels_(payload, request);
     if (action === "repair_item_catalog_market_label_header") return repairItemCatalogMarketLabelHeader_(payload, request);
+    if (action === "repair_item_catalog_market_label_values") return repairItemCatalogMarketLabelValues_(payload, request);
     const config = catalogActionConfig_(action, payload);
     const records = readSheetObjects_(config.sheetName);
     const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
@@ -607,6 +608,69 @@ function repairItemCatalogMarketLabelHeader_(payload, request) {
     return { success:true, action:"repair_item_catalog_market_label_header", schema_version:3, catalog_version:nextVersion, variants:repaired.length, classified:classified, unclassified_inactive:unclassifiedInactive };
   } catch (error) {
     sheet.getRange(1, 1, 1, previousHeaders.length).setValues([previousHeaders]);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
+    throw error;
+  }
+}
+
+function repairItemCatalogMarketLabelValues_(payload, request) {
+  if (itemCatalogSchemaVersion_() !== 3) throw new Error("Market label value repair requires Item Catalog schema v3.");
+  if (!payload || !Array.isArray(payload.assignments) || !payload.assignments.length) throw new Error("Market label repair assignments are required.");
+  const expectedReplacements = Number(payload.expected_replacements);
+  if (!Number.isInteger(expectedReplacements) || expectedReplacements < 1) throw new Error("A positive expected_replacements count is required.");
+  const records = readSheetObjects_("item_variants");
+  const types = readSheetObjects_("item_types");
+  const recordsById = {}, typesById = {}, assignments = {};
+  records.forEach(function (record) { recordsById[String(record.item_id)] = record; });
+  types.forEach(function (record) { typesById[String(record.item_type_id)] = record; });
+  payload.assignments.forEach(function (assignment) {
+    const itemId = String(assignment && assignment.item_id || "");
+    const label = String(assignment && assignment.market_size_label || "").trim();
+    if (!recordsById[itemId]) throw new Error("Market label repair item does not exist: " + itemId);
+    if (assignments[itemId]) throw new Error("Market label repair item_id must be unique.");
+    if (!label || label.indexOf("??") >= 0) throw new Error("Market label repair value is invalid: " + itemId);
+    assignments[itemId] = label;
+  });
+  records.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
+    if (!assignments[String(record.item_id)]) throw new Error("Market label repair must classify every Active variant: " + record.item_id);
+  });
+  const changed = records.filter(function (record) {
+    const nextLabel = assignments[String(record.item_id)];
+    return nextLabel && nextLabel !== String(record.market_size_label || "");
+  });
+  if (changed.length !== expectedReplacements) throw new Error("Market label repair replacement count does not match expected_replacements.");
+  changed.forEach(function (record) {
+    if (String(record.market_size_label || "").indexOf("??") < 0) throw new Error("Market label repair found an unexpected existing value: " + record.item_id);
+  });
+  const now = new Date().toISOString();
+  const repaired = records.map(function (record) {
+    const nextLabel = assignments[String(record.item_id)];
+    if (!nextLabel || nextLabel === String(record.market_size_label || "")) return record;
+    const itemType = typesById[String(record.item_type_id)];
+    if (!itemType) throw new Error("Market label repair Item Type does not exist: " + record.item_type_id);
+    return Object.assign({}, record, {
+      market_size_label:nextLabel,
+      display_name:brokerFacingDisplayName_(itemType, nextLabel),
+      record_version:Number(record.record_version || 1) + 1,
+      updated_at:now,
+      updated_by:"Administration",
+    });
+  });
+  if (repaired.some(function (record) { return String(record.market_size_label || "").indexOf("??") >= 0; })) throw new Error("Market label repair left corrupted values.");
+  const sheet = getOrCreateSheet_("item_variants");
+  const snapshot = sheet.getDataRange().getValues();
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    replaceSheetObjects_("item_variants", repaired);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_values_repaired", "catalog", "catalog", request.expected_catalog_version, nextVersion, {}, {
+      schema_version:3,
+      repair:"market_label_encoding_v3",
+      replacements:changed.length,
+    }, request.request_id);
+    return { success:true, action:"repair_item_catalog_market_label_values", schema_version:3, catalog_version:nextVersion, replacements:changed.length };
+  } catch (error) {
+    restoreSheetValues_("item_variants", snapshot);
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
     throw error;
   }
