@@ -19,7 +19,7 @@
   <div class="min-h-screen md:flex">
     <div id="sidebar"></div>
     <main class="min-w-0 flex-1 p-4 md:p-6 lg:p-8">
-      <div class="mx-auto max-w-[1600px]">
+      <div class="mx-auto min-w-0 w-full max-w-[1600px]">
         <header class="topbar mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Item Catalog</h1>
@@ -33,7 +33,7 @@
           <button id="retryCatalog" type="button" class="hidden shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Retry</button>
         </div>
 
-        <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <section class="min-w-0 max-w-full rounded-xl border border-slate-200 bg-white shadow-sm">
           <div class="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-9">
             <label class="lg:col-span-2"><span class="sr-only">Search</span><input id="catalogSearch" class="catalog-control" placeholder="Search items or aliases" /></label>
             <label><span class="sr-only">Category</span><select id="categoryFilter" class="catalog-control"><option value="">All categories</option></select></label>
@@ -44,10 +44,10 @@
             <label><span class="sr-only">Status</span><select id="statusFilter" class="catalog-control"><option value="Active">Active</option><option value="">All statuses</option><option>Draft</option><option>Inactive</option></select></label>
             <label><span class="sr-only">Sort</span><select id="sortCatalog" class="catalog-control"><option value="item">Sort: Item</option><option value="category">Sort: Category</option><option value="volume_desc">Sort: Volume ↓</option><option value="weight_desc">Sort: Weight ↓</option></select></label>
           </div>
-          <div class="overflow-x-auto">
+          <div class="relative max-w-full overflow-x-auto">
             <table class="min-w-[1380px] w-full text-left text-sm">
               <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
-                <th class="px-4 py-3">Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Size</th>
+                <th class="px-4 py-3">Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Internal class</th>
                 <th class="px-4 py-3">Dimensions, in</th><th class="px-4 py-3">Physical, ft³</th><th class="px-4 py-3">Packaging</th>
                 <th class="px-4 py-3">Stowability</th><th class="px-4 py-3">Operational, ft³</th><th class="px-4 py-3">Packed, lb</th>
                 <th class="px-4 py-3">Team</th><th class="px-4 py-3 text-center">Confidence</th><th class="px-4 py-3">Risk</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
@@ -71,10 +71,12 @@
           <div class="grid grid-cols-2 gap-3">
             <label>Category<select name="category_id" class="catalog-control"></select><span class="field-error" data-error="category_id"></span></label>
             <label>Item Type<select name="item_type_id" class="catalog-control"></select><span class="field-error" data-error="item_type_id"></span></label>
-            <label>Size<select name="size_variant" class="catalog-control"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option></select><span class="field-error" data-error="size_variant"></span></label>
+            <label>Internal Size Class<select name="size_variant" class="catalog-control"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option></select><span class="field-error" data-error="size_variant"></span></label>
             <label>Variant code<input name="variant_code" class="catalog-control" /><span class="field-error" data-error="variant_code"></span></label>
           </div>
-          <label class="block">Display name<input name="display_name" class="catalog-control" /><span class="field-error" data-error="display_name"></span></label>
+          <label class="block">Market Size Label<input name="market_size_label" list="marketSizeOptions" class="catalog-control" placeholder="Queen, 3-Seat, 6 ft…" /><span class="field-error" data-error="market_size_label"></span></label>
+          <datalist id="marketSizeOptions"></datalist>
+          <label class="block">Display name preview<input name="display_name" class="catalog-control bg-slate-50 text-slate-600" readonly /><span class="field-error" data-error="display_name"></span></label>
           <label class="block">Status<select name="status" class="catalog-control"><option>Draft</option><option>Active</option><option>Inactive</option></select></label>
         </fieldset>
         <fieldset class="space-y-3"><legend class="mb-2 font-semibold">Physical characteristics</legend>

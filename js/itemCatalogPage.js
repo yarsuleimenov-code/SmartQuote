@@ -18,6 +18,22 @@
   function profileFor(variant) { return mapBy(state.catalog?.packaging_profiles, "packaging_profile_id").get(variant.packaging_profile_id) || {}; }
   function typeFor(variant) { return mapBy(state.catalog?.item_types, "item_type_id").get(variant.item_type_id) || {}; }
   function categoryFor(variant) { return mapBy(state.catalog?.categories, "category_id").get(typeFor(variant).category_id) || {}; }
+  const controlledMarketSizes = {
+    type_bed_frame:["Twin","Twin XL","Full","Queen","King","California King","Oversized King · 84 × 80 in"],
+    type_mattress:["Twin","Twin XL","Full","Queen","King","California King"],
+    type_headboard:["Twin","Twin XL","Full","Queen","King","California King","Oversized King"],
+    type_bunk_bed:["Twin","Twin XL","Full","Queen"],
+    type_daybed:["Twin","Twin XL","Full","Oversized Twin XL"],
+  };
+
+  function displayNameFor(type, marketSizeLabel) {
+    const label = String(marketSizeLabel || "").trim();
+    if (!label) return type?.name || "";
+    if (["type_bed_frame","type_mattress","type_headboard"].includes(type?.item_type_id) && !label.includes("·")) return `${label} ${type.name}`;
+    return `${type?.name || "Item"} — ${label}`;
+  }
+
+  function marketLabelFor(variant) { return String(variant.market_size_label || "").trim(); }
 
   function metricsFor(variant) {
     const profile = profileFor(variant);
@@ -47,7 +63,11 @@
     const status = byId("statusFilter").value;
     return (state.catalog?.item_variants || []).filter((variant) => {
       const type = typeFor(variant);
-      const haystack = [variant.display_name, variant.variant_code, type.name, ...(type.aliases || [])].join(" ").toLowerCase();
+      const synonyms = /credenza|sideboard/i.test(type.name || "") ? ["credenza","sideboard","buffet"] : [];
+      if (variant.market_size_label === "Full" && /bed|mattress|headboard/i.test(type.name || "")) synonyms.push("full size", "double bed");
+      if (variant.market_size_label === "California King") synonyms.push("cal king");
+      if (/sectional/i.test(type.name || "")) synonyms.push("modular sofa");
+      const haystack = [variant.display_name, variant.market_size_label, variant.variant_code, type.name, ...(type.aliases || []), ...synonyms].join(" ").toLowerCase();
       return (!search || haystack.includes(search)) && (!category || type.category_id === category) && (!size || variant.size_variant === size) && (!packaging || variant.packaging_profile_id === packaging)
         && (!confidence || variant.confidence === confidence) && (!risk || variant.access_risk === risk) && (!status || variant.status === status);
     }).sort((a,b) => {
@@ -87,7 +107,8 @@
     const variants = filteredVariants();
     byId("catalogRows").innerHTML = variants.map((variant) => {
       const type = typeFor(variant), category = categoryFor(variant), profile = profileFor(variant), metrics = metricsFor(variant);
-      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(variant.display_name)}</strong><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3 font-semibold">${escapeHtml(variant.size_variant)}</td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${accessRiskBadge(variant.access_risk)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
+      const brokerName = marketLabelFor(variant) && ["type_bed_frame","type_mattress","type_headboard"].includes(type.item_type_id) ? displayNameFor(type, marketLabelFor(variant)) : (type.name || variant.display_name);
+      return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(brokerName)}</strong><span class="block text-xs font-medium text-teal-700">${escapeHtml(marketLabelFor(variant) || "Market size not set")}</span><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3"><span class="font-semibold">${escapeHtml(variant.size_variant)}</span><span class="block text-[11px] text-slate-400">Technical</span></td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${accessRiskBadge(variant.access_risk)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
     }).join("");
     window.lucide?.createIcons();
     byId("catalogEmpty").classList.toggle("hidden", variants.length > 0);
@@ -109,6 +130,13 @@
     const categoryId = form.elements.category_id.value;
     const types = (state.catalog?.item_types || []).filter((entry) => entry.status === "Active" && (!categoryId || entry.category_id === categoryId));
     form.elements.item_type_id.innerHTML = types.map((entry) => `<option value="${escapeHtml(entry.item_type_id)}"${entry.item_type_id === selected ? " selected" : ""}>${escapeHtml(entry.name)}</option>`).join("");
+    populateMarketSizeOptions();
+  }
+
+  function populateMarketSizeOptions() {
+    const form = byId("itemForm");
+    const options = controlledMarketSizes[form.elements.item_type_id.value] || [];
+    byId("marketSizeOptions").innerHTML = options.map((value) => `<option value="${escapeHtml(value)}"></option>`).join("");
   }
 
   function currentFormRecord() {
@@ -124,6 +152,9 @@
   }
 
   function updatePreview() {
+    const form = byId("itemForm");
+    const type = mapBy(state.catalog?.item_types, "item_type_id").get(form.elements.item_type_id.value) || {};
+    form.elements.display_name.value = displayNameFor(type, form.elements.market_size_label.value);
     const metrics = window.ItemCatalogCalculations.calculate(formCalculationInput(currentFormRecord()));
     byId("previewPhysical").textContent = `${metrics.physicalVolumeFt3.toFixed(1)} ft³`;
     byId("previewWeight").textContent = `${Math.round(metrics.estimatedPackedWeightLb)} lb`;
@@ -146,7 +177,6 @@
     if (mode === "duplicate") {
       state.editing = null;
       form.elements.variant_code.value = `${variant.variant_code}_copy`;
-      form.elements.display_name.value = `${variant.display_name} Copy`;
       form.elements.status.value = "Draft";
     }
     form.querySelectorAll("input,select,textarea").forEach((control) => { control.disabled = !state.isAdmin || state.readOnly; });
@@ -166,6 +196,9 @@
     const validation = window.ItemCatalogCalculations.validate(formCalculationInput(record));
     const errors = { ...validation.errors };
     ["item_type_id","variant_code","display_name","size_variant"].forEach((field) => { if (!record[field]) errors[field] = "Required."; });
+    if (record.status === "Active" && !record.market_size_label) errors.market_size_label = "Required for Active items.";
+    const allowedMarketSizes = controlledMarketSizes[record.item_type_id];
+    if (record.market_size_label && allowedMarketSizes && !allowedMarketSizes.includes(record.market_size_label)) errors.market_size_label = "Select a standard market size for this Item Type.";
     showErrors(errors); if (Object.keys(errors).length) return;
     byId("saveItemButton").disabled = true;
     try {
@@ -212,7 +245,7 @@
   byId("addItemButton").addEventListener("click", () => openForm(null));
   byId("retryCatalog").addEventListener("click", loadCatalog);
   byId("closeDialog").addEventListener("click", () => byId("itemDialog").close()); byId("cancelDialog").addEventListener("click", () => byId("itemDialog").close());
-  byId("itemForm").addEventListener("input", updatePreview); byId("itemForm").addEventListener("change", (event) => { if (event.target.name === "category_id") populateTypes(); updatePreview(); }); byId("itemForm").addEventListener("submit", save);
+  byId("itemForm").addEventListener("input", updatePreview); byId("itemForm").addEventListener("change", (event) => { if (event.target.name === "category_id") populateTypes(); if (event.target.name === "item_type_id") populateMarketSizeOptions(); updatePreview(); }); byId("itemForm").addEventListener("submit", save);
   byId("catalogRows").addEventListener("click", (event) => { const button=event.target.closest("[data-action]"); if(!button)return; const variant=(state.catalog.item_variants||[]).find((entry)=>entry.item_id===button.dataset.id); if(!variant)return; if(button.dataset.action==="view")openForm(variant,"view"); if(button.dataset.action==="edit")openForm(variant); if(button.dataset.action==="duplicate")openForm(variant,"duplicate"); if(button.dataset.action==="deactivate")setStatus(variant,"Inactive"); if(button.dataset.action==="reactivate")setStatus(variant,"Active"); });
   document.addEventListener("DOMContentLoaded", initialize);
 })();

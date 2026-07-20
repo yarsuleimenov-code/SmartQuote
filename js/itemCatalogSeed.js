@@ -77,6 +77,34 @@
     wardrobe_m:["Medium","Yes"], wardrobe_l:["High","Yes"], wardrobe_xl:["High","Yes"],
   };
   const typeBySlug = new Map(item_types.map((type) => [type.item_type_id.replace("type_", ""), type]));
+  const marketLabelsBySlug = {
+    sofa:{ S:"3-Seat · 72 in", M:"3-Seat · 82 in", L:"4-Seat · 90 in", XL:"4-Seat · 96 in" },
+    loveseat:{ S:"2-Seat · 52 in", M:"2-Seat · 60 in", L:"2-Seat · 68 in" },
+    sectional:{ S:"2-Section", M:"3-Section", L:"4-Section", XL:"5-Section" },
+    bed_frame:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"Oversized King · 84 × 80 in" },
+    mattress:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"California King" },
+    headboard:{ S:"Full", M:"Queen", L:"King", XL:"Oversized King" },
+    sleeper_sofa:{ M:"Queen Sleeper · 80 in", L:"King Sleeper · 90 in" },
+    bunk_bed:{ M:"Twin", L:"Queen" },
+    daybed:{ S:"Twin", M:"Twin XL", L:"Oversized Twin XL" },
+    rug:{ XS:"3 ft Rolled", S:"5 ft Rolled", M:"8 ft Rolled", L:"10 ft Rolled", XL:"12 ft Rolled" },
+  };
+
+  function physicalMarketLabel(slug, length, width, height) {
+    if (["armchair","dining_chair","office_chair","stool","recliner"].includes(slug)) return `${length} in Wide`;
+    if (["dining_table","coffee_table","side_table","console_table","desk","dresser","nightstand","cabinet","credenza","sideboard","bookcase","bench","ottoman","media_console","wardrobe","bar_cart","chaise_lounge","storage_trunk"].includes(slug)) return length % 12 === 0 ? `${length / 12} ft` : `${length} in`;
+    if (["mirror","artwork"].includes(slug)) return `${length} × ${height} in`;
+    if (["floor_lamp","table_lamp","ceiling_light"].includes(slug)) return `${height} in`;
+    if (["refrigerator","washer","dryer","range","dishwasher"].includes(slug)) return `${length} in Wide`;
+    if (["treadmill","exercise_bike","elliptical"].includes(slug)) return `${length} in Long`;
+    return `${length} × ${width} × ${height} in`;
+  }
+
+  function brokerDisplayName(typeName, slug, marketSizeLabel) {
+    if (["bed_frame","mattress","headboard"].includes(slug) && !marketSizeLabel.includes("·")) return `${marketSizeLabel} ${typeName}`;
+    return `${typeName} — ${marketSizeLabel}`;
+  }
+
   const item_variants = [];
   Object.entries(specs).forEach(([slug, variants]) => variants.forEach(([size, length, width, height, weight]) => {
     const type = typeBySlug.get(slug);
@@ -87,15 +115,18 @@
     const lowConfidence = taxonomyExtension || ["refrigerator","washer","dryer","range","dishwasher","treadmill","exercise_bike","elliptical"].includes(slug);
     const packaging_profile_id = fragile ? (slug === "artwork" ? "pack_artwork" : "pack_mirror_glass") : irregular ? "pack_irregular" : ["sofa","loveseat","sectional","armchair","ottoman"].includes(slug) ? "pack_upholstered" : "pack_standard";
     const accessRisk = accessRiskByVariant[`${slug}_${size.toLowerCase()}`] || ["",""];
+    const market_size_label = marketLabelsBySlug[slug]?.[size] || physicalMarketLabel(slug, length, width, height);
+    const source_refs = taxonomyExtension ? ["SRC_DELISAUR_SHIPMENTS_20260714"] : [...(sourceByCategory[type.category_id] || ["SRC_KOMMO"])];
+    if (["bed_frame","mattress","headboard"].includes(slug)) source_refs.push("SRC_CASPER_US_BED_SIZES");
     item_variants.push({
       item_id:`item_${slug}_${size.toLowerCase()}`, item_type_id:type.item_type_id, variant_code:`${slug}_${size.toLowerCase()}`,
-      size_variant:size, display_name:`${type.name} ${size}`, unpacked_length_in:length, unpacked_width_in:width,
+      size_variant:size, market_size_label, display_name:brokerDisplayName(type.name, slug, market_size_label), unpacked_length_in:length, unpacked_width_in:width,
       unpacked_height_in:height, unpacked_weight_lb:weight, packaging_profile_id,
       packaging_factor_override:null, packaging_weight_lb_override:null, stowability_factor_override:null,
       stackable:["dining_chair","stool","rug"].includes(slug), irregular_shape:irregular, fragile,
       requires_packaging:packaging_profile_id !== "pack_none", disassembly_recommended:["dining_table","desk","bed_frame","bookcase","treadmill"].includes(slug),
       suggested_team_size:heavy ? 2 : 1, source_type:taxonomyExtension ? "Expert Estimate" : lowConfidence ? "Web Research" : "Kommo + Web Research",
-      source_refs:taxonomyExtension ? ["SRC_DELISAUR_SHIPMENTS_20260714"] : sourceByCategory[type.category_id] || ["SRC_KOMMO"], sample_size:0,
+      source_refs, sample_size:0,
       calculation_method:taxonomyExtension ? "Expert Estimate" : lowConfidence ? "Web Benchmark" : "Combined Benchmark", confidence:lowConfidence ? "Low" : "Medium",
       research_notes:taxonomyExtension ? "Shipment taxonomy is supported; physical benchmark is provisional and requires manufacturer/model evidence before activation." : lowConfidence ? "Manufacturer family benchmark; confirm model mix before activation." : "Normalized benchmark; review source register and Kommo cleaning rules.",
       last_reviewed_at:"2026-07-14", reviewed_by:"Initial research", status:lowConfidence ? "Draft" : "Active", record_version:1,
@@ -104,7 +135,7 @@
   }));
 
   window.ItemCatalogSeed = {
-    schema_version: 2, catalog_version: "catalog-seed-2026-07-14-v2", categories,
+    schema_version: 3, catalog_version: "catalog-seed-2026-07-20-v3", categories,
     item_types, item_variants, packaging_profiles: profiles,
   };
 })();
