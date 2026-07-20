@@ -112,6 +112,8 @@ In UI and business language, an empty value is displayed as `Not set`. It means 
 
 Schema v3 adds `market_size_label`. Its controlled interpretation priority is: recognized US market standard; seats; modular sections; dominant physical dimension; branded retail standard; exact neutral dimensions. It does not replace `size_variant`, alter physical inputs, or affect calculations. The UI derives broker-facing names such as `Queen Mattress`, `Sectional — 3-Section`, and `Credenza — 6 ft`, while keeping dimensions and the internal class visible separately.
 
+The schema-v3 rollout includes a governed one-time recovery action for the known case where Google Sheets appended `market_size_label` to the physical header row while migrated records were written in canonical column order. `repair_item_catalog_market_label_header` changes only the header order, accepts the current `catalog_version` for optimistic concurrency, validates approved record/classification counts and required fields, writes `catalog_schema_repaired` to the audit log, and advances `catalog_version`. Any layout or count mismatch restores the previous header and version. Normal batch writes now preserve canonical headers, while single-record writes reject a non-canonical layout.
+
 ## 4. Status and transitions
 
 Variants:

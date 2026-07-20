@@ -142,7 +142,7 @@ function doPost(e) {
 }
 
 function isItemCatalogAction_(action) {
-  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels"].indexOf(action) >= 0;
+  return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels", "repair_item_catalog_market_label_header"].indexOf(action) >= 0;
 }
 
 function verifyItemCatalogGateway_(provided) {
@@ -206,6 +206,7 @@ function mutateItemCatalog_(action, payload, request) {
     if (action === "extend_item_catalog") return extendItemCatalogPayload_(payload, request);
     if (action === "migrate_item_catalog_access_risk") return migrateItemCatalogAccessRisk_(payload, request);
     if (action === "migrate_item_catalog_market_labels") return migrateItemCatalogMarketLabels_(payload, request);
+    if (action === "repair_item_catalog_market_label_header") return repairItemCatalogMarketLabelHeader_(payload, request);
     const config = catalogActionConfig_(action, payload);
     const records = readSheetObjects_(config.sheetName);
     const index = records.findIndex(function (record) { return String(record[config.idField]) === String(config.entityId); });
@@ -347,6 +348,7 @@ function upsertSheetObject_(sheetName, idField, record) {
   const sheet = getOrCreateSheet_(sheetName);
   const headers = PRICING_ADMIN_HEADERS[sheetName];
   const values = sheet.getDataRange().getValues();
+  assertCanonicalSheetHeaders_(sheetName, values.length ? values[0] : []);
   const idIndex = headers.indexOf(idField);
   let rowIndex = -1;
   for (let row = 1; row < values.length; row += 1) if (String(values[row][idIndex]) === String(record[idField])) { rowIndex = row + 1; break; }
@@ -470,6 +472,14 @@ function migrateItemCatalogAccessRisk_(payload, request) {
   }
 }
 
+function assertCanonicalSheetHeaders_(sheetName, actualHeaders) {
+  const expectedHeaders = PRICING_ADMIN_HEADERS[sheetName];
+  const normalized = (actualHeaders || []).slice(0, expectedHeaders.length).map(String);
+  if (normalized.length !== expectedHeaders.length || normalized.some(function (header, index) { return header !== expectedHeaders[index]; })) {
+    throw new Error(sheetName + " header order does not match the current schema. Run the governed schema repair before writing.");
+  }
+}
+
 function migrateItemCatalogMarketLabels_(payload, request) {
   if (itemCatalogSchemaVersion_() >= 3) throw new Error("Item Catalog market label migration is already applied.");
   if (!payload || !Array.isArray(payload.assignments) || !payload.assignments.length) throw new Error("Market label migration assignments are required.");
@@ -538,6 +548,66 @@ function migrateItemCatalogMarketLabels_(payload, request) {
     restoreSheetValues_("item_variants", snapshot);
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_SCHEMA_VERSION", String(previousSchemaVersion));
+    throw error;
+  }
+}
+
+function repairItemCatalogMarketLabelHeader_(payload, request) {
+  if (itemCatalogSchemaVersion_() !== 3) throw new Error("Market label header repair requires Item Catalog schema v3.");
+  const sheetName = "item_variants";
+  const sheet = getOrCreateSheet_(sheetName);
+  const expectedHeaders = PRICING_ADMIN_HEADERS[sheetName];
+  const values = sheet.getDataRange().getValues();
+  if (!values.length) throw new Error("Item Variants sheet is empty.");
+  const currentHeaders = values[0].slice(0, expectedHeaders.length).map(String);
+  const alreadyCanonical = currentHeaders.every(function (header, index) { return header === expectedHeaders[index]; });
+  if (alreadyCanonical) throw new Error("Item Variants header is already canonical; no repair was applied.");
+  const sameHeaderSet = currentHeaders.length === expectedHeaders.length && expectedHeaders.every(function (header) {
+    return currentHeaders.filter(function (candidate) { return candidate === header; }).length === 1;
+  });
+  const knownV3AppendLayout = sameHeaderSet
+    && currentHeaders[4] === "display_name"
+    && currentHeaders[currentHeaders.length - 1] === "market_size_label";
+  if (!knownV3AppendLayout) throw new Error("Item Variants header does not match the known schema v3 append-order defect. Repair stopped.");
+
+  const expectedRecords = Number(payload && payload.expected_records);
+  const expectedClassified = Number(payload && payload.expected_classified);
+  const expectedUnclassifiedInactive = Number(payload && payload.expected_unclassified_inactive);
+  if (![expectedRecords, expectedClassified, expectedUnclassifiedInactive].every(function (value) { return Number.isInteger(value) && value >= 0; })) {
+    throw new Error("Header repair requires non-negative expected record, classified, and unclassified inactive counts.");
+  }
+
+  const previousHeaders = values[0].slice(0, expectedHeaders.length);
+  const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
+  try {
+    sheet.getRange(1, 1, 1, expectedHeaders.length).setValues([expectedHeaders]);
+    const repaired = readSheetObjects_(sheetName);
+    const classified = repaired.filter(function (record) { return String(record.market_size_label || "").trim(); }).length;
+    const unclassifiedInactive = repaired.filter(function (record) { return record.status === "Inactive" && !String(record.market_size_label || "").trim(); }).length;
+    const invalid = repaired.filter(function (record) {
+      return !record.item_id || !record.item_type_id || !record.variant_code || !record.size_variant || !record.display_name
+        || ["Draft", "Active", "Inactive"].indexOf(String(record.status)) < 0
+        || Number(record.length_in) <= 0 || Number(record.width_in) <= 0 || Number(record.height_in) <= 0
+        || (record.status === "Active" && !String(record.market_size_label || "").trim());
+    });
+    if (repaired.length !== expectedRecords || classified !== expectedClassified || unclassifiedInactive !== expectedUnclassifiedInactive || invalid.length) {
+      throw new Error("Repaired Item Variants validation did not match the approved counts or required fields.");
+    }
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", nextVersion);
+    appendItemCatalogAudit_("catalog_schema_repaired", "catalog", "catalog", request.expected_catalog_version, nextVersion, {
+      schema_version:3,
+      header_order:currentHeaders,
+    }, {
+      schema_version:3,
+      header_order:expectedHeaders,
+      records:repaired.length,
+      classified:classified,
+      unclassified_inactive:unclassifiedInactive,
+    }, request.request_id);
+    return { success:true, action:"repair_item_catalog_market_label_header", schema_version:3, catalog_version:nextVersion, variants:repaired.length, classified:classified, unclassified_inactive:unclassifiedInactive };
+  } catch (error) {
+    sheet.getRange(1, 1, 1, previousHeaders.length).setValues([previousHeaders]);
+    PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
     throw error;
   }
 }
@@ -662,6 +732,7 @@ function replaceSheetObjects_(sheetName, records) {
     return headers.map(function (header) { return pricingAdminSheetSafeValue_(record[header] === undefined || record[header] === null ? "" : record[header]); });
   });
   const clearRows = Math.max(sheet.getLastRow() - 1, rows.length);
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   if (clearRows > 0) sheet.getRange(2, 1, clearRows, headers.length).clearContent();
   if (rows.length) sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
 }
