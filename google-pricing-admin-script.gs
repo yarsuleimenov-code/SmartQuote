@@ -489,10 +489,13 @@ function migrateItemCatalogMarketLabels_(payload, request) {
     if (marketSizeLabel && allowedMarketSizes.length && allowedMarketSizes.indexOf(marketSizeLabel) < 0) throw new Error("Market label migration value is not allowed for " + itemId);
     assignments[itemId] = { market_size_label:marketSizeLabel };
   });
-  if (Object.keys(assignments).length !== records.length) throw new Error("Market label migration must explicitly classify every existing variant.");
+  records.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
+    if (!assignments[String(record.item_id)]) throw new Error("Market label migration must explicitly classify every Active variant: " + record.item_id);
+  });
   const now = new Date().toISOString();
   const migrated = records.map(function (record) {
     const assignment = assignments[String(record.item_id)];
+    if (!assignment) return record;
     const itemType = typesById[String(record.item_type_id)];
     if (!itemType) throw new Error("Market label migration Item Type does not exist: " + record.item_type_id);
     return Object.assign({}, record, {
@@ -521,8 +524,16 @@ function migrateItemCatalogMarketLabels_(payload, request) {
       schema_version:3,
       migration:"market_size_label_v3",
       assignments_applied:Object.keys(assignments).length,
+      unclassified_inactive:records.filter(function (record) { return record.status === "Inactive" && !assignments[String(record.item_id)]; }).length,
     }, request.request_id);
-    return { success:true, action:"migrate_item_catalog_market_labels", schema_version:3, catalog_version:nextVersion, assignments_applied:Object.keys(assignments).length };
+    return {
+      success:true,
+      action:"migrate_item_catalog_market_labels",
+      schema_version:3,
+      catalog_version:nextVersion,
+      assignments_applied:Object.keys(assignments).length,
+      unclassified_inactive:records.filter(function (record) { return record.status === "Inactive" && !assignments[String(record.item_id)]; }).length,
+    };
   } catch (error) {
     restoreSheetValues_("item_variants", snapshot);
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);

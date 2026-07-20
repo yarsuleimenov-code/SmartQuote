@@ -79,7 +79,8 @@ assert(appsScript.includes('"access_risk", "access_check_required"') && appsScri
 assert(appsScript.includes('action === "migrate_item_catalog_access_risk"') && appsScript.includes('appendItemCatalogAudit_("catalog_schema_migrated"'), "Access-risk schema migration must be authorized and audited.");
 assert(appsScript.includes('restoreSheetValues_("item_variants", snapshot)') && appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "2")'), "Access-risk migration must rollback the sheet and publish schema v2 only after a successful write.");
 assert(appsScript.includes('action === "migrate_item_catalog_market_labels"') && appsScript.includes('migration:"market_size_label_v3"'), "Market-label schema migration must be authorized and audited.");
-assert(appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "3")') && appsScript.includes("Market label migration must explicitly classify every existing variant."), "Market-label migration must publish schema v3 only after a complete assignment set.");
+assert(appsScript.includes('setProperty("ITEM_CATALOG_SCHEMA_VERSION", "3")') && appsScript.includes("Market label migration must explicitly classify every Active variant:"), "Market-label migration must publish schema v3 only after every Active record is classified.");
+assert(appsScript.includes("if (!assignment) return record;") && appsScript.includes("unclassified_inactive"), "Market-label migration must preserve unknown Inactive QA records without fabricating labels.");
 assert(appsScript.includes("Active Item Type + Market Size must be unique."), "Server validation must reject duplicate active broker-facing variants.");
 assert(appsScript.includes("controlledMarketSizesForType_") && appsScript.includes("market_size_label is not allowed for this Item Type."), "Server validation must enforce controlled bed-market labels.");
 const appsContext = {};
