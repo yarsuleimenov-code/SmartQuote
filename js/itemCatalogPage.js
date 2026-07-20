@@ -141,8 +141,12 @@
 
   function currentFormRecord() {
     const form = byId("itemForm"), data = Object.fromEntries(new FormData(form).entries());
-    ["unpacked_length_in","unpacked_width_in","unpacked_height_in","unpacked_weight_lb","packaging_factor_override","packaging_weight_lb_override","stowability_factor_override","sample_size","suggested_team_size"].forEach((field) => { data[field] = data[field] === "" ? null : Number(data[field]); });
-    ["stackable","irregular_shape","fragile","requires_packaging","disassembly_recommended"].forEach((field) => { data[field] = form.elements[field].checked; });
+    ["unpacked_length_in","unpacked_width_in","unpacked_height_in","unpacked_weight_lb","packaging_factor_override","packaging_weight_lb_override","stowability_factor_override","sample_size","suggested_team_size"].forEach((field) => {
+      if (Object.prototype.hasOwnProperty.call(data, field)) data[field] = data[field] === "" ? null : Number(data[field]);
+    });
+    ["stackable","irregular_shape","fragile","requires_packaging","disassembly_recommended"].forEach((field) => {
+      if (!form.elements[field].disabled) data[field] = form.elements[field].checked;
+    });
     return { ...state.editing, ...data };
   }
 
@@ -166,7 +170,7 @@
     const form = byId("itemForm"); form.reset();
     state.editing = variant ? { ...variant } : null;
     state.editingMode = mode;
-    byId("formTitle").textContent = mode === "duplicate" ? "Duplicate Item" : variant ? "Edit Item" : "Add Item";
+    byId("formTitle").textContent = !state.isAdmin || state.readOnly ? "View Item" : mode === "duplicate" ? "Duplicate Item" : variant ? "Edit Item" : "Add Item";
     byId("conflictNotice").classList.add("hidden");
     if (variant) {
       const type = typeFor(variant);

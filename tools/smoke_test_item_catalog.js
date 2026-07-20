@@ -24,6 +24,7 @@ assert(pageScript.includes('iconButton("view", "View", "eye"') && pageScript.inc
 assert(!pageScript.includes('iconButton("edit", "Edit"') && !pageScript.includes('iconButton("duplicate", "Duplicate"'), "Catalog Actions must expose only View and the status toggle.");
 assert(pageScript.includes('shield-check') && pageScript.includes('shield-alert') && pageScript.includes('shield-x'), "Confidence must use distinct three-color icons.");
 assert(pageScript.includes('control.type === "date" ? dateInputValue(value)') && pageScript.includes('date.getTimezoneOffset() * 60000'), "Catalog edit form must normalize ISO timestamps to local dates.");
+assert(pageScript.includes('Object.prototype.hasOwnProperty.call(data, field)') && pageScript.includes('"View Item"'), "Public View must preserve disabled-field values for derived metrics and use a read-only title.");
 assert(seed.item_variants.some((item) => item.status === "Active"), "Expected supported Active records.");
 assert(new Set(seed.item_variants.map((item) => item.item_id)).size === seed.item_variants.length, "Item IDs must be unique.");
 assert(new Set(seed.item_variants.map((item) => item.variant_code)).size === seed.item_variants.length, "variant_code must be unique.");
