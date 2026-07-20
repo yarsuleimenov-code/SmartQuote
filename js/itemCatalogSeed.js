@@ -78,13 +78,13 @@
   };
   const typeBySlug = new Map(item_types.map((type) => [type.item_type_id.replace("type_", ""), type]));
   const marketLabelsBySlug = {
-    sofa:{ S:"3-Seat · 72 in", M:"3-Seat · 82 in", L:"4-Seat · 90 in", XL:"4-Seat · 96 in" },
-    loveseat:{ S:"2-Seat · 52 in", M:"2-Seat · 60 in", L:"2-Seat · 68 in" },
+    sofa:{ S:"3-Seat / 72 in", M:"3-Seat / 82 in", L:"4-Seat / 90 in", XL:"4-Seat / 96 in" },
+    loveseat:{ S:"2-Seat / 52 in", M:"2-Seat / 60 in", L:"2-Seat / 68 in" },
     sectional:{ S:"2-Section", M:"3-Section", L:"4-Section", XL:"5-Section" },
     bed_frame:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"Oversized King" },
     mattress:{ XS:"Twin", S:"Full", M:"Queen", L:"King", XL:"California King" },
     headboard:{ S:"Full", M:"Queen", L:"King", XL:"Oversized King" },
-    sleeper_sofa:{ M:"Queen Sleeper · 80 in", L:"King Sleeper · 90 in" },
+    sleeper_sofa:{ M:"Queen Sleeper / 80 in", L:"King Sleeper / 90 in" },
     bunk_bed:{ M:"Twin", L:"Queen" },
     daybed:{ S:"Twin", M:"Twin XL", L:"Oversized Twin XL" },
     rug:{ XS:"3 ft Rolled", S:"5 ft Rolled", M:"8 ft Rolled", L:"10 ft Rolled", XL:"12 ft Rolled" },
@@ -93,11 +93,11 @@
   function physicalMarketLabel(slug, length, width, height) {
     if (["armchair","dining_chair","office_chair","stool","recliner"].includes(slug)) return `${length} in Wide`;
     if (["dining_table","coffee_table","side_table","console_table","desk","dresser","nightstand","cabinet","credenza","sideboard","bookcase","bench","ottoman","media_console","wardrobe","bar_cart","chaise_lounge","storage_trunk"].includes(slug)) return length % 12 === 0 ? `${length / 12} ft` : `${length} in`;
-    if (["mirror","artwork"].includes(slug)) return `${length} × ${height} in`;
+    if (["mirror","artwork"].includes(slug)) return `${length} x ${height} in`;
     if (["floor_lamp","table_lamp","ceiling_light"].includes(slug)) return `${height} in`;
     if (["refrigerator","washer","dryer","range","dishwasher"].includes(slug)) return `${length} in Wide`;
     if (["treadmill","exercise_bike","elliptical"].includes(slug)) return `${length} in Long`;
-    return `${length} × ${width} × ${height} in`;
+    return `${length} x ${width} x ${height} in`;
   }
 
   function brokerDisplayName(typeName, slug, marketSizeLabel) {

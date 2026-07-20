@@ -36,6 +36,7 @@ seed.item_variants.filter((item) => item.status === "Active").forEach((item) => 
 assert(seed.item_variants.find((item) => item.item_id === "item_mattress_m").market_size_label === "Queen", "Queen mattress must use the governed US market size.");
 assert(seed.item_variants.find((item) => item.item_id === "item_sectional_m").market_size_label === "3-Section", "Sectional furniture must use section count.");
 assert(seed.item_variants.find((item) => item.item_id === "item_credenza_l").market_size_label === "6 ft", "Credenza must expose physical length.");
+assert(seed.item_variants.every((item) => !/[·×�]/.test(item.market_size_label || "")), "Broker-facing labels must remain ASCII-safe through Windows PowerShell transport.");
 
 const standard = calculations.calculate({ unpacked_length_in:12, unpacked_width_in:12, unpacked_height_in:12, unpacked_weight_lb:10, defaultPackagingFactor:1.15, defaultStowabilityFactor:1, defaultPackagingWeightLb:5, packagingProfileName:"Standard Furniture" });
 assert(standard.physicalVolumeFt3 === 1, "Physical volume formula changed.");

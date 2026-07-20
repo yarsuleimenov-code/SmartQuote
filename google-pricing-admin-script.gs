@@ -628,7 +628,7 @@ function repairItemCatalogMarketLabelValues_(payload, request) {
     const label = String(assignment && assignment.market_size_label || "").trim();
     if (!recordsById[itemId]) throw new Error("Market label repair item does not exist: " + itemId);
     if (assignments[itemId]) throw new Error("Market label repair item_id must be unique.");
-    if (!label || label.indexOf("??") >= 0) throw new Error("Market label repair value is invalid: " + itemId);
+    if (!label || label.indexOf("??") >= 0 || label.indexOf("�") >= 0) throw new Error("Market label repair value is invalid: " + itemId);
     assignments[itemId] = label;
   });
   records.filter(function (record) { return record.status === "Active"; }).forEach(function (record) {
@@ -640,7 +640,8 @@ function repairItemCatalogMarketLabelValues_(payload, request) {
   });
   if (changed.length !== expectedReplacements) throw new Error("Market label repair replacement count does not match expected_replacements.");
   changed.forEach(function (record) {
-    if (String(record.market_size_label || "").indexOf("??") < 0) throw new Error("Market label repair found an unexpected existing value: " + record.item_id);
+    const existingLabel = String(record.market_size_label || "");
+    if (existingLabel.indexOf("??") < 0 && existingLabel.indexOf("�") < 0) throw new Error("Market label repair found an unexpected existing value: " + record.item_id);
   });
   const now = new Date().toISOString();
   const repaired = records.map(function (record) {
@@ -656,7 +657,10 @@ function repairItemCatalogMarketLabelValues_(payload, request) {
       updated_by:"Administration",
     });
   });
-  if (repaired.some(function (record) { return String(record.market_size_label || "").indexOf("??") >= 0; })) throw new Error("Market label repair left corrupted values.");
+  if (repaired.some(function (record) {
+    const label = String(record.market_size_label || "");
+    return label.indexOf("??") >= 0 || label.indexOf("�") >= 0;
+  })) throw new Error("Market label repair left corrupted values.");
   const sheet = getOrCreateSheet_("item_variants");
   const snapshot = sheet.getDataRange().getValues();
   const nextVersion = "catalog-" + new Date().toISOString().replace(/[-:.TZ]/g, "") + "-" + Utilities.getUuid().slice(0, 8);
