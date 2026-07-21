@@ -1,6 +1,6 @@
 import { verifyAdminSession } from "../_auth.js";
 
-const MAX_BODY_BYTES = 256 * 1024;
+const MAX_BODY_BYTES = 1024 * 1024;
 const TIMEOUT_MS = 20000;
 
 export async function onRequestGet(context) {
@@ -26,6 +26,6 @@ export async function onRequestPost(context) {
   return forward(config.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
 }
 
-function configuration(env){const endpoint=String(env.PRICING_ADMIN_SCRIPT_URL||"");const token=String(env.ITEM_CATALOG_GATEWAY_TOKEN||"");return endpoint&&token?{ok:true,endpoint,token}:{ok:false,error:"Vendors Directory integration is not configured."};}
+function configuration(env){const endpoint=String(env.VENDORS_DIRECTORY_SCRIPT_URL||env.PRICING_ADMIN_SCRIPT_URL||"");const token=String(env.VENDORS_DIRECTORY_GATEWAY_TOKEN||env.ITEM_CATALOG_GATEWAY_TOKEN||"");return endpoint&&token?{ok:true,endpoint,token}:{ok:false,error:"Vendors Directory integration is not configured."};}
 async function forward(url,options){let response;try{response=await fetch(url,{...options,signal:AbortSignal.timeout(TIMEOUT_MS)});}catch(error){return json({success:false,code:"DOWNSTREAM_UNAVAILABLE",error:"Directory backend is unavailable."},502);}const text=await response.text();let data;try{data=JSON.parse(text);}catch{return json({success:false,code:"DOWNSTREAM_INVALID_RESPONSE",error:"Directory backend returned invalid JSON."},502);}return json(data,data?.conflict?409:(!response.ok||data?.success===false?400:200));}
 function json(payload,status=200){return new Response(JSON.stringify(payload),{status,headers:{"Content-Type":"application/json;charset=utf-8","Cache-Control":"no-store"}});}
