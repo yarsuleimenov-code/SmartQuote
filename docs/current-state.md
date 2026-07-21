@@ -70,6 +70,12 @@ Catalog writes remain protected by Administration authorization, optimistic conc
 
 Source: [Item Catalog](./item-catalog.md).
 
+## Knowledge Base / Vendors & Purchasing
+
+`vendors.html` is the MVP purchasing directory for products, services, vendors, offerings, contacts, and saved lists. It reuses the authenticated proxy / Google Apps Script repository pattern, stable IDs, optimistic versioning, cache-only read fallback, soft archive, and audit events. On 2026-07-21 the approved mapping was imported into the release workbook: 5 categories, 84 items, 54 business vendors, 113 offerings, 52 contacts, 1 list, and 275 lineage rows. The accepted Preview import and 13/13 dry-run checks cleared the Production release gate. Pricing logic remains unchanged; inactive vendors stay inactive, no preferred offering is assigned automatically, and 7–11 second Apps Script cold reads remain a known non-blocking limitation.
+
+Source: [Vendors & Purchasing](./vendors-purchasing-directory.md).
+
 ### My Bonus boundary
 
 My Bonus is an active prototype route under Broker Calculator. It uses a fixed synthetic broker and page-local mock bonus rules. It has no pricing, Quote/Estimate storage, payroll, Google Sheets, Apps Script, or external API integration. Demonstration tiers and estimated values are not approved compensation policy. The future authoritative data source is not determined.
