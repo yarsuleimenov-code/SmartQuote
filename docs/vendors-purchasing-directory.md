@@ -1,12 +1,12 @@
 # Vendors & Purchasing Directory
 
-Status: MVP IMPLEMENTED / MIGRATION PREVIEW ONLY. Owner: Operations / Administration.
+Status: MVP IMPLEMENTED / CONTROLLED PREVIEW IMPORT COMPLETE. Owner: Operations / Administration.
 
 ## Goal and boundary
 
 User: an employee selecting a product or service and an approved vendor. Core question: what to buy, from whom, at what current price, in which region, and how to contact or order.
 
-The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The source `Vendor list.xlsx` has been analyzed but not imported into the backend.
+The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The approved mapping from `Vendor list.xlsx` was imported once into an isolated Preview workbook on 2026-07-21; Production remains unchanged.
 
 Readiness criteria: searchable many-to-many directory, preferred and alternative offerings, vendor contacts, saved lists, archive visibility rules, role-separated writes, audit events, stale verification warning, and repeatable tests.
 
@@ -64,22 +64,26 @@ This is consistent with the current SmartQuote prototype boundary; it is not pro
 9. Convert `For new vehicle` into `lst_new_vehicle` and link items after item identity is approved.
 10. Validate referential integrity, uniqueness, preferred-offering rules, and totals; then request business confirmation before any write.
 
-## Migration preview report
+## Controlled Preview import report
 
-Source workbook sheets: `Services`, `Stationary`, `Packaging`, `Equipment`, `For new vehicle`. The source contains 326 physical rows. Automated preview counts are candidate counts, not approved import totals.
+Source workbook sheets: `Services`, `Stationary`, `Packaging`, `Equipment`, `For new vehicle`. The source contains 326 physical rows. The approved mapping has 275 unique content-row lineage records.
 
-| Metric | Preview result |
+| Metric | Result |
 | --- | ---: |
 | Physical source rows | 326 |
 | Continuation rows requiring parent-row interpretation | 228 |
 | Candidate catalog items before deduplication | 83 |
 | Candidate offerings before normalization | 102 |
-| Imported into backend | 0 |
-| Merged | 0 |
-| Skipped | 0 |
-| Requires business review | All candidate records before first import |
+| Imported categories | 5 |
+| Imported catalog items | 84 |
+| Imported vendors | 54 |
+| Imported offerings | 113 |
+| Imported contacts | 52 |
+| Imported lists | 1 |
+| Imported lineage rows | 275 |
+| Preferred offerings assigned | 0 |
 
-The read-only preview script is `tools/preview_vendor_migration.py`. A first implementation seed contains only representative records needed for UI and QA; every seed record is marked `Needs review` and is not treated as migrated master data.
+The controlled import created rollback snapshot `vendors-preimport-20260721110148-8b7d1320`; its mapping digest is `sha256:956c9ad9a3fcca4b44f052744b68c0ff606a05a200afe4a8fbe15425eb8fff39`. Full execution evidence is in [Controlled Vendors import report](./vendors-controlled-import-report-2026-07-21.md).
 
 ## Disputed or missing data
 
@@ -95,4 +99,4 @@ The read-only preview script is `tools/preview_vendor_migration.py`. A first imp
 
 ## Migration approval gate
 
-Before import, Operations must confirm taxonomy, duplicate rules, vendor statuses, preferred offerings, regions, price units, the 90-day freshness rule, and every `Needs review` row. Preview QA and migration reconciliation must pass before merge or production write.
+The Preview import gate is complete. PR #10 remains Draft; Production write, merge, inactive-vendor activation, and automatic preferred assignment remain blocked pending final review of the controlled-import report.

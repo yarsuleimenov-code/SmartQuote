@@ -72,7 +72,7 @@ Source: [Item Catalog](./item-catalog.md).
 
 ## Knowledge Base / Vendors & Purchasing
 
-`vendors.html` is the MVP purchasing directory for products, services, vendors, offerings, contacts, and saved lists. It reuses the authenticated proxy / Google Apps Script repository pattern, stable IDs, optimistic versioning, cache-only read fallback, soft archive, and audit events. The bundled preview is read-only and contains representative `Needs review` records only. The supplied `Vendor list.xlsx` has been analyzed but not mass-imported; import remains behind an explicit business approval gate and does not touch pricing logic.
+`vendors.html` is the MVP purchasing directory for products, services, vendors, offerings, contacts, and saved lists. It reuses the authenticated proxy / Google Apps Script repository pattern, stable IDs, optimistic versioning, cache-only read fallback, soft archive, and audit events. On 2026-07-21 the approved mapping was imported once into an isolated Preview workbook: 5 categories, 84 items, 54 business vendors, 113 offerings, 52 contacts, 1 list, and 275 lineage rows. Production, pricing logic, inactive-vendor activation, and preferred assignment remain unchanged; PR #10 remains Draft.
 
 Source: [Vendors & Purchasing](./vendors-purchasing-directory.md).
 
