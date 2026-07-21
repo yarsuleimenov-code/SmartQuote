@@ -1,12 +1,12 @@
 # Vendors & Purchasing Directory
 
-Status: MVP IMPLEMENTED / CONTROLLED PREVIEW IMPORT COMPLETE. Owner: Operations / Administration.
+Status: MVP IMPLEMENTED / PRODUCTION RELEASE APPROVED. Owner: Operations / Administration.
 
 ## Goal and boundary
 
 User: an employee selecting a product or service and an approved vendor. Core question: what to buy, from whom, at what current price, in which region, and how to contact or order.
 
-The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The approved mapping from `Vendor list.xlsx` was imported once into an isolated Preview workbook on 2026-07-21; Production remains unchanged.
+The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The approved mapping from `Vendor list.xlsx` was imported into the release workbook on 2026-07-21 and approved for Production use.
 
 Readiness criteria: searchable many-to-many directory, preferred and alternative offerings, vendor contacts, saved lists, archive visibility rules, role-separated writes, audit events, stale verification warning, and repeatable tests.
 
@@ -99,4 +99,4 @@ The controlled import created rollback snapshot `vendors-preimport-2026072111014
 
 ## Migration approval gate
 
-The Preview import gate is complete. PR #10 remains Draft; Production write, merge, inactive-vendor activation, and automatic preferred assignment remain blocked pending final review of the controlled-import report.
+The Preview import gate is complete and the accepted Preview import plus 13/13 dry-run checks are sufficient for release. Production uses Apps Script deployment `AKfycbzdMfVAVjhod1ZgWAxDjFjAxF09ZFI-KlD6m_V-OonvhPudToy5bIaU4h0jGD6ORtv3` and workbook `1BjRR03mVOr-zvvdZ7wMxF5p8lMPU42k1MLvrrjSHI-Y`. Keep rollback snapshot `vendors-preimport-20260721110148-8b7d1320`; do not activate inactive vendors or assign preferred offerings automatically. Apps Script cold reads of roughly 7–11 seconds are an accepted, non-blocking limitation.

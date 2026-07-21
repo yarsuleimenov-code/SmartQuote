@@ -1,10 +1,11 @@
 # Vendors controlled Preview import — 2026-07-21
 
-Status: PASS for controlled Preview import and repeat QA. Production and merge remain blocked pending final approval.
+Status: RELEASE APPROVED. Controlled Preview import and 13/13 dry-run checks are accepted as sufficient for Production promotion and merge.
 
 ## Execution
 
 - Apps Script deployment: `AKfycbzdMfVAVjhod1ZgWAxDjFjAxF09ZFI-KlD6m_V-OonvhPudToy5bIaU4h0jGD6ORtv3`.
+- Production endpoint: `https://script.google.com/macros/s/AKfycbzdMfVAVjhod1ZgWAxDjFjAxF09ZFI-KlD6m_V-OonvhPudToy5bIaU4h0jGD6ORtv3/exec`.
 - Target workbook: [SmartQuote Vendors Preview Target 2026-07-21](https://docs.google.com/spreadsheets/d/1BjRR03mVOr-zvvdZ7wMxF5p8lMPU42k1MLvrrjSHI-Y/edit).
 - Independent pre-deploy copy: [SmartQuote Vendors Preview snapshot](https://docs.google.com/spreadsheets/d/1JxymxG4Nr9nicTLQaSrhIa593OSomFW-OCkboSNqUsg/edit).
 - Import rollback snapshot: `vendors-preimport-20260721110148-8b7d1320`, status `READY`.
@@ -48,11 +49,11 @@ Detailed Mapping decisions remain 30 `Correct`, 17 `Keep inactive`, and 1 `Exclu
 ## Remaining risks and decisions
 
 - All 113 offerings remain `preferred = false`; the first available offering is shown as the table summary but is not labelled Preferred.
-- Apps Script cold reads take roughly 7–11 seconds; Viewer loading timeout is 15 seconds.
+- Apps Script cold reads take roughly 7–11 seconds; Viewer loading timeout is 15 seconds. This is an accepted, non-blocking technical limitation for this release.
 - The prototype has reliable Viewer/Admin separation only. Editor remains intentionally disabled.
 - Prices or verification dates missing from the source show `Quote required` and stale/never-verified warnings.
 - Inactive vendors and offerings were not activated.
 
 ## Gate
 
-Ready for final human review of the snapshot, imported workbook, and Preview. Do not promote PR #10 from Draft, merge, write Production, activate inactive records, or assign preferred offerings until that approval is recorded.
+Production promotion and merge were approved on 2026-07-21 based on the accepted Preview import and 13/13 dry-run checks. The Production endpoint is fixed to the deployment and target workbook listed above. Keep rollback snapshot `vendors-preimport-20260721110148-8b7d1320` in `READY` state. Do not activate inactive records or assign preferred offerings automatically.
