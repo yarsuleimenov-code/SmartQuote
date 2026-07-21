@@ -1,0 +1,98 @@
+# Vendors & Purchasing Directory
+
+Status: MVP IMPLEMENTED / MIGRATION PREVIEW ONLY. Owner: Operations / Administration.
+
+## Goal and boundary
+
+User: an employee selecting a product or service and an approved vendor. Core question: what to buy, from whom, at what current price, in which region, and how to contact or order.
+
+The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The source `Vendor list.xlsx` has been analyzed but not imported into the backend.
+
+Readiness criteria: searchable many-to-many directory, preferred and alternative offerings, vendor contacts, saved lists, archive visibility rules, role-separated writes, audit events, stale verification warning, and repeatable tests.
+
+## Confirmed requirements
+
+- One catalog item can have many vendor offerings; one vendor can have many offerings.
+- Products and services share stable catalog identity but retain a `kind` discriminator.
+- Vendor data is normalized once and referenced from offerings.
+- Search covers item name, aliases, description, and vendor name.
+- Default reads exclude archived records; Admin reads may include them.
+- `Preferred`, `Approved`, `Backup`, `Blocked`, and `Inactive` are vendor statuses.
+- `For new vehicle` is a saved list, not a product category.
+- Price freshness is an offering attribute; the UI warns after 90 days or when never verified.
+- Writes use the existing Admin session, optimistic directory version, server-generated IDs, and append-only audit events.
+
+## Data model
+
+| Entity | Stable ID | Key fields |
+| --- | --- | --- |
+| Category | `vcat_*` | name, kind, description, status |
+| Catalog Item | `prd_*` / `svc_*` | kind, category, name, aliases, description, status, review status |
+| Vendor | `vnd_*` | name, status, regions, website, email, phone, address, notes |
+| Vendor Offering | `off_*` | item ID, vendor ID, preferred, price, currency, unit, terms, region, URL, verified date |
+| Contact | `con_*` | vendor ID, name, role, email, phone |
+| List | `lst_*` | name, description, item IDs |
+
+All mutable records have `record_version`, timestamps, actor, and nullable `archived_at`. Display names are not identifiers. Physical delete is not supported.
+
+## Storage and access
+
+The implementation reuses the Item Catalog pattern:
+
+```text
+vendors.html -> VendorsDirectoryRepository -> /api/vendors-directory
+-> authenticated Cloudflare Pages Function -> Pricing Admin Apps Script -> normalized sheets
+```
+
+- Viewer: active/non-archived read.
+- Editor: reserved in the model; no trusted Editor authentication exists in the current prototype, so it is not granted by the UI.
+- Admin: create, update, archive, restore, set preferred offering.
+- Cache fallback and bundled preview data are strictly read-only.
+
+This is consistent with the current SmartQuote prototype boundary; it is not production-grade RBAC.
+
+## Controlled migration plan
+
+1. Detect each sheet header and retain original row number and source comment.
+2. Carry the last non-empty item/service name into continuation rows.
+3. Create one catalog item per normalized business concept.
+4. Normalize sellers/contractors into vendors; merge only exact or explicitly approved duplicates.
+5. Create one offering for each meaningful item-vendor-price/terms combination.
+6. Extract people, phones, emails, URLs, and addresses into contacts/vendor fields.
+7. Normalize currency to ISO code, price to numeric, unit to controlled text, and phone to E.164 where unambiguous.
+8. Preserve unparsed source text in `source_comment`; mark ambiguity as `Needs review`.
+9. Convert `For new vehicle` into `lst_new_vehicle` and link items after item identity is approved.
+10. Validate referential integrity, uniqueness, preferred-offering rules, and totals; then request business confirmation before any write.
+
+## Migration preview report
+
+Source workbook sheets: `Services`, `Stationary`, `Packaging`, `Equipment`, `For new vehicle`. The source contains 326 physical rows. Automated preview counts are candidate counts, not approved import totals.
+
+| Metric | Preview result |
+| --- | ---: |
+| Physical source rows | 326 |
+| Continuation rows requiring parent-row interpretation | 228 |
+| Candidate catalog items before deduplication | 83 |
+| Candidate offerings before normalization | 102 |
+| Imported into backend | 0 |
+| Merged | 0 |
+| Skipped | 0 |
+| Requires business review | All candidate records before first import |
+
+The read-only preview script is `tools/preview_vendor_migration.py`. A first implementation seed contains only representative records needed for UI and QA; every seed record is marked `Needs review` and is not treated as migrated master data.
+
+## Disputed or missing data
+
+- `Services` mixes service type, contractor, region, contact person, role, address, payment handle, and notes across continuation rows.
+- Product sheets mix brand, seller, product variant, price, unit price, stock threshold, and comments; seller is often blank.
+- `Packaging` contains free-standing URLs and recommendation phrases such as “best” or “don't buy” outside the formal header.
+- Several prices have no verification date, exact URL, currency confirmation, tax/shipping treatment, or pack quantity semantics.
+- Vendor status and preferred choice are usually not explicit in the source.
+- Duplicate vendor naming (for example marketplace vs brand vs seller) needs business rules.
+- Phone normalization may be unsafe when country/extension is absent.
+- The transcript names insurance search variants but includes a likely transcription error (`after insurance`); taxonomy requires confirmation.
+- Stale threshold is assumed to be 90 days for MVP.
+
+## Migration approval gate
+
+Before import, Operations must confirm taxonomy, duplicate rules, vendor statuses, preferred offerings, regions, price units, the 90-day freshness rule, and every `Needs review` row. Preview QA and migration reconciliation must pass before merge or production write.

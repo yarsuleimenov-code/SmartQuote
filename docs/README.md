@@ -32,6 +32,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Production Deployment](./production-deployment.md) | Deployment, public demo, security headers | Local assets, prototype boundary, disabled writes, deployment configuration | CURRENT |
 | [Pricing Admin Sheets Setup](./pricing-admin-sheets-setup.md) | Explicit test integration setup | Separate test workbook and guarded write configuration | REFERENCE |
 | [Item Catalog](./item-catalog.md) | Item Catalog schema v3, broker-facing market sizes, Access Risk, API, storage, governance, and future Estimate boundary | Google Sheets master contract and implementation rules | CURRENT |
+| [Vendors & Purchasing](./vendors-purchasing-directory.md) | Vendor directory, products/services, offerings, contacts, lists, controlled Vendor list migration | MVP model, storage boundary, migration preview and approval gate | CURRENT |
 
 ## Historical and Decision Material
 

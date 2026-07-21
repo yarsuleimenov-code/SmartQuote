@@ -9,6 +9,13 @@ const PRICING_ADMIN_SHEETS = {
   itemVariants: "item_variants",
   packagingProfiles: "packaging_profiles",
   itemCatalogAudit: "item_catalog_audit",
+  vendorCategories: "vendor_categories",
+  vendorCatalogItems: "vendor_catalog_items",
+  vendors: "vendors",
+  vendorOfferings: "vendor_offerings",
+  vendorContacts: "vendor_contacts",
+  purchasingLists: "purchasing_lists",
+  vendorDirectoryAudit: "vendor_directory_audit",
 };
 
 const PRICING_ADMIN_HEADERS = {
@@ -82,9 +89,24 @@ const PRICING_ADMIN_HEADERS = {
     "audit_id", "timestamp", "action", "entity_type", "entity_id", "expected_version", "resulting_version",
     "previous_snapshot_json", "new_snapshot_json", "updated_by", "source", "request_id",
   ],
+  vendor_categories: ["category_id","name","kind","description","status","record_version","created_at","updated_at","updated_by"],
+  vendor_catalog_items: ["item_id","kind","category_id","name","aliases_json","description","status","review_status","record_version","created_at","updated_at","updated_by","archived_at"],
+  vendors: ["vendor_id","name","status","regions_json","website","email","phone","address","notes","review_status","record_version","created_at","updated_at","updated_by","archived_at"],
+  vendor_offerings: ["offering_id","item_id","vendor_id","preferred","price","currency","unit","terms","region","url","verified_at","status","review_status","source_comment","record_version","created_at","updated_at","updated_by","archived_at"],
+  vendor_contacts: ["contact_id","vendor_id","name","role","email","phone","status","record_version","created_at","updated_at","updated_by","archived_at"],
+  purchasing_lists: ["list_id","name","description","item_ids_json","status","record_version","created_at","updated_at","updated_by","archived_at"],
+  vendor_directory_audit: ["audit_id","timestamp","action","entity_type","entity_id","previous_snapshot_json","new_snapshot_json","updated_by","source","request_id"],
 };
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === "get_vendors_directory") {
+    try {
+      verifyItemCatalogGateway_(e.parameter.gateway_token);
+      return pricingAdminJson_(readVendorsDirectory_(e.parameter.include_archived === "true" && e.parameter.admin_mode === "true"));
+    } catch (error) {
+      return pricingAdminJson_({ success:false, code:"VENDORS_DIRECTORY_READ_FAILED", error:error.message || String(error) });
+    }
+  }
   if (e && e.parameter && e.parameter.action === "get_item_catalog") {
     try {
       verifyItemCatalogGateway_(e.parameter.gateway_token);
@@ -106,6 +128,13 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents || "{}");
     const action = data.action;
     const payload = data.payload;
+
+    if (isVendorsDirectoryAction_(action)) {
+      verifyItemCatalogGateway_(data.gateway_token);
+      if (data.admin_mode !== true) throw new Error("Administration mode is required.");
+      ensurePricingAdminWorkbook_();
+      return pricingAdminJson_(mutateVendorsDirectory_(action, data.entity, payload || {}, data));
+    }
 
     if (isItemCatalogAction_(action)) {
       verifyItemCatalogGateway_(data.gateway_token);
@@ -140,6 +169,50 @@ function doPost(e) {
     });
   }
 }
+
+function isVendorsDirectoryAction_(action) { return ["save_record","archive_record","restore_record","set_preferred_offering"].indexOf(action) >= 0; }
+
+function vendorsDirectoryVersion_() { return PropertiesService.getScriptProperties().getProperty("VENDORS_DIRECTORY_VERSION") || "vendors-empty-v1"; }
+
+function parseDirectoryRecord_(record) {
+  const next=Object.assign({},record);
+  [["aliases_json","aliases"],["regions_json","regions"],["item_ids_json","item_ids"]].forEach(function(pair){if(next[pair[0]]===undefined)return;try{next[pair[1]]=JSON.parse(next[pair[0]]||"[]");}catch(error){next[pair[1]]=[];}});
+  if(next.preferred!==undefined) next.preferred=next.preferred===true||String(next.preferred).toLowerCase()==="true";
+  return next;
+}
+
+function readVendorsDirectory_(includeArchived) {
+  const read=function(name){return readSheetObjects_(name).map(parseDirectoryRecord_).filter(function(record){return includeArchived || !record.archived_at;});};
+  return {success:true,schema_version:1,directory_version:vendorsDirectoryVersion_(),categories:read("vendor_categories"),catalog_items:read("vendor_catalog_items"),vendors:read("vendors"),offerings:read("vendor_offerings"),contacts:read("vendor_contacts"),lists:read("purchasing_lists")};
+}
+
+function vendorEntityConfig_(entity) {
+  return {categories:["vendor_categories","category_id","vcat"],products:["vendor_catalog_items","item_id","prd"],services:["vendor_catalog_items","item_id","svc"],catalog_items:["vendor_catalog_items","item_id","item"],vendors:["vendors","vendor_id","vnd"],offerings:["vendor_offerings","offering_id","off"],contacts:["vendor_contacts","contact_id","con"],lists:["purchasing_lists","list_id","lst"]}[entity];
+}
+
+function mutateVendorsDirectory_(action,entity,payload,request) {
+  const config=vendorEntityConfig_(entity);if(!config)throw new Error("Unsupported directory entity: "+entity);
+  const currentVersion=vendorsDirectoryVersion_();if(request.expected_directory_version!==currentVersion) return {success:false,conflict:true,code:"VERSION_CONFLICT",current_directory_version:currentVersion};
+  const sheetName=config[0],idField=config[1],prefix=config[2],records=readSheetObjects_(sheetName),now=new Date().toISOString();
+  let index=records.findIndex(function(record){return String(record[idField])===String(payload[idField]||request.entity_id||"");});
+  const previous=index>=0?records[index]:null;let next=Object.assign({},previous||{},payload);
+  if(action==="archive_record") next.archived_at=now;
+  if(action==="restore_record") next.archived_at="";
+  if(action==="save_record"&&!next[idField]) next[idField]=prefix+"_"+Utilities.getUuid().replace(/-/g,"").slice(0,16);
+  if(!next.name&&entity!=="offerings") throw new Error("name is required.");
+  if(entity==="products") next.kind="Product";if(entity==="services") next.kind="Service";
+  next.record_version=Number(previous&&previous.record_version||0)+1;next.created_at=previous&&previous.created_at||now;next.updated_at=now;next.updated_by="Administration";
+  ["aliases","regions","item_ids"].forEach(function(field){if(next[field]!==undefined)next[field+"_json"]=JSON.stringify(Array.isArray(next[field])?next[field]:String(next[field]).split(",").map(function(x){return x.trim();}).filter(Boolean));});
+  writeDirectoryRecord_(sheetName,idField,next);
+  if(action==="set_preferred_offering") setPreferredOffering_(next);
+  const version="vendors-"+Utilities.formatDate(new Date(),"UTC","yyyyMMddHHmmssSSS")+"-"+Utilities.getUuid().slice(0,8);PropertiesService.getScriptProperties().setProperty("VENDORS_DIRECTORY_VERSION",version);
+  appendRow_("vendor_directory_audit",[Utilities.getUuid(),now,action,entity,next[idField],JSON.stringify(previous||{}),JSON.stringify(next),"Administration","vendors-directory-api",request.request_id||""]);
+  return {success:true,action:action,entity_id:next[idField],directory_version:version};
+}
+
+function writeDirectoryRecord_(sheetName,idField,record){const sheet=getOrCreateSheet_(sheetName),headers=PRICING_ADMIN_HEADERS[sheetName],values=sheet.getDataRange().getValues(),row=values.slice(1).findIndex(function(item){return String(item[headers.indexOf(idField)])===String(record[idField]);});const output=headers.map(function(header){return pricingAdminSheetSafeValue_(record[header]===undefined||record[header]===null?"":record[header]);});if(row<0)sheet.appendRow(output);else sheet.getRange(row+2,1,1,headers.length).setValues([output]);}
+
+function setPreferredOffering_(offering){if(!offering.preferred)return;readSheetObjects_("vendor_offerings").filter(function(item){return item.item_id===offering.item_id&&item.offering_id!==offering.offering_id&&String(item.preferred).toLowerCase()==="true";}).forEach(function(item){item.preferred=false;item.record_version=Number(item.record_version||0)+1;item.updated_at=new Date().toISOString();writeDirectoryRecord_("vendor_offerings","offering_id",item);});}
 
 function isItemCatalogAction_(action) {
   return ["save_item_category", "save_item_type", "save_item_variant", "duplicate_item_variant", "set_item_catalog_status", "save_packaging_profile", "seed_item_catalog", "extend_item_catalog", "migrate_item_catalog_access_risk", "migrate_item_catalog_market_labels", "repair_item_catalog_market_label_header", "repair_item_catalog_market_label_values"].indexOf(action) >= 0;
