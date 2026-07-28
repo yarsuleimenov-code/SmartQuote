@@ -110,7 +110,7 @@ They are manually maintained master data. No dimension, volume, weight, building
 
 In UI and business language, an empty value is displayed as `Not set`. It means no explicit classification has been approved and must not be interpreted, filtered, reported, or defaulted as `Low`.
 
-Schema v3 adds `market_size_label`. Its controlled interpretation priority is: recognized US market standard; seats; modular sections; dominant physical dimension; branded retail standard; exact neutral dimensions. It does not replace `size_variant`, alter physical inputs, or affect calculations. The UI derives broker-facing names such as `Queen Mattress`, `Sectional — 3-Section`, and `Credenza — 6 ft`, while keeping dimensions and the internal class visible separately.
+Schema v3 adds `market_size_label`. Its controlled interpretation priority is: recognized US market standard; seats; modular sections; dominant physical dimension; branded retail standard; exact neutral dimensions. It does not replace `size_variant`, alter physical inputs, or affect calculations. Broker-facing names place the governed size before the Item Type, for example `Queen Mattress`, `3-Section Sectional`, `5½ ft Sideboard / Credenza`, and `70 in U-Haul TV Box`. Dimensions and the internal class remain visible separately.
 
 The schema-v3 rollout includes a governed one-time recovery action for the known case where Google Sheets appended `market_size_label` to the physical header row while migrated records were written in canonical column order. `repair_item_catalog_market_label_header` changes only the header order, accepts the current `catalog_version` for optimistic concurrency, validates approved record/classification counts and required fields, writes `catalog_schema_repaired` to the audit log, and advances `catalog_version`. Any layout or count mismatch restores the previous header and version. Normal batch writes now preserve canonical headers, while single-record writes reject a non-canonical layout.
 
@@ -189,6 +189,7 @@ save_packaging_profile
 extend_item_catalog
 migrate_item_catalog_access_risk
 migrate_item_catalog_market_labels
+migrate_item_catalog_common_items
 ```
 
 Every write request contains:
@@ -223,6 +224,10 @@ No shared secret or administrative token is embedded in frontend code. Deploymen
 - Referenced category, type, and packaging profile must exist.
 - Draft may retain incomplete research metadata but cannot violate numeric or identity integrity.
 - Access Risk may be empty or `Low / Medium / High`; Access Check Required may be empty or `Yes / No`.
+- Broker-facing names are derived server-side as `<Market Size> <Item Type>`; clients cannot persist a conflicting `display_name`.
+- Physical length labels use whole or half feet only: `4 ft`, `4½ ft`, `5 ft`, and so on. Decimal feet, textual `feet`, mixed fractions, apostrophe/quote notation, and non-TV inch labels are rejected.
+- TV and TV Box capacity labels may use whole-inch diagonal notation such as `55 in` or `70 in`.
+- Recognized bed labels, seat/section counts, gallon capacities, and governed categorical sizes remain valid when a stable foot classification is not meaningful.
 
 Apps Script repeats all write validation; frontend validation is usability only.
 
@@ -269,6 +274,7 @@ packaging_profile_created / packaging_profile_updated
 version_conflict_rejected / validation_rejected
 catalog_seed_applied / catalog_schema_migrated
 catalog_taxonomy_extended
+catalog_common_items_migrated
 ```
 
 Audit snapshots are server-generated and formula-injection-safe. Authentication/session secrets are never logged.
@@ -305,6 +311,14 @@ Kommo composite titles such as `2 items for transport` are excluded unless item 
 | `SRC_DELISAUR_SHIPMENTS_20260714` | Shipment taxonomy frequency and missing Item Type discovery | `National_Delivery_Lanes_Delisaur_Shipments_2026-07-14T0601.csv`; 1,066 rows, 57 source subcategories; contains no physical dimensions or weights |
 | `SRC_CASPER_US_BED_SIZES` | US Twin, Twin XL, Full, Queen, King and California King naming/dimensions | Casper official size guide: https://casper.com/pages/size-guide |
 | `SRC_UHAUL_BOX_SIZES` | Moving-box and wardrobe-box retail names, assembled dimensions and capacity | U-Haul official moving-box guide and product specifications: https://www.uhaul.com/Tips/Packing/Buying-Boxes-for-Moving-A-Complete-Guide-26929/ and https://www.uhaul.com/Tips/Packing/Wardrobe-Boxes-Your-Complete-Guide-25141/ |
+| `SRC_COMMON_ITEMS_20260728` | Internal list of frequently quoted items and operational size allowances | `common items.xlsx`, supplied by Operations on 2026-07-28; ambiguous rows are excluded rather than imported automatically |
+| `SRC_HOME_DEPOT_BOX_SIZES` | Home Depot Small/Medium/Large/Extra Large moving-box assembled dimensions and handling limits | https://www.homedepot.com/p/316235410, https://www.homedepot.com/p/316235435, https://www.homedepot.com/p/316324894, https://www.homedepot.com/p/316235468 |
+| `SRC_LOWES_BOX_SIZES` | Lowe’s Small/Medium/Large/Extra Large moving-box assembled dimensions | https://www.lowes.com/pd/Lowe-s-16-in-W-x-12-in-H-x-12-in-D-Classic-Small-Cardboard-Moving-Box-with-Handle-Holes/5015199531, https://www.lowes.com/pd/Lowe-s-18-in-W-x-16-in-H-x-18-in-D-Classic-Medium-Cardboard-Moving-Box-with-Handle-Holes/3623090, https://www.lowes.com/pd/Large-Cardboard-Moving-Box-Actual-18-in-x-24-in/3265419, https://www.lowes.com/pd/Lowe-s-X-Large-Cardboard-Moving-Box-Actual-22-in-x-22-in/50342442 |
+| `SRC_UHAUL_WARDROBE_BOXES` | U-Haul Small/Medium/Large wardrobe-box assembled dimensions and handling limits | https://www.uhaul.com/MovingSupplies/Boxes/Clothing-Moving-Boxes/Banded-Shorty-Wardrobe-Box/?id=19407, https://www.uhaul.com/MovingSupplies/Boxes/Clothing-Moving-Boxes/Banded-Space-Saver-Wardrobe-Box/?id=19406, https://www.uhaul.com/MovingSupplies/Storage-Solutions/Banded-Grand-Wardrobe-Box/?id=19405 |
+| `SRC_HOME_DEPOT_WARDROBE_BOXES` | Home Depot Medium/Large wardrobe-box assembled dimensions | https://www.homedepot.com/p/331942952 |
+| `SRC_LOWES_WARDROBE_BOXES` | Lowe’s Extra Large wardrobe-box assembled dimensions | https://www.lowes.com/pd/Lowe-s-24-in-W-x-44-in-H-x-24-in-D-X-Large-Moving-Box-Durable-X-Large-Cardboard-Wardrobe-Moving-Boxes-with-Handle-Holes/50332857 |
+| `SRC_UHAUL_TV_BOXES` | U-Haul expandable TV-box supported diagonal and maximum assembled envelope | https://www.uhaul.com/MovingSupplies/Boxes/Electronics-Boxes/Medium-TV-Kit/?id=19692, https://www.uhaul.com/MovingSupplies/Boxes/Electronics-Boxes/Flat-Panel-TV-Kit/?id=16343, https://www.uhaul.com/MovingSupplies/Boxes/Electronics-Boxes/Flat-Panel-TV-Moving-Box-Kit-Fits-TVs-up-to-86-in-/?id=24060 |
+| `SRC_HOME_DEPOT_TOTES` | 18-gallon Sterilite and 30-gallon HDX tote outer dimensions | https://www.homedepot.com/p/204588001 and https://www.homedepot.com/p/202523604 |
 
 Source URLs are governance evidence and are intentionally not rendered in Item Catalog UI. The production baseline was initially seeded with 114 variants: 98 Active/Medium and 16 Draft/Low. Appliance and fitness records remain Draft pending model-mix review.
 
@@ -330,7 +344,48 @@ Schema v3 replaces broker-visible abstract suffixes with governed market labels 
 
 The governed 141-variant migration changes labels and display names only. It does not change dimensions, weight, Operational Volume, Access Risk, status, confidence, pricing, Quick Quote, Estimate, or legacy `js/itemCatalog.js`.
 
-Common standards still absent from the current taxonomy are branded moving boxes (Home Depot, Lowe's, U-Haul standard and wardrobe families), Twin XL bed-frame/headboard variants, Box Spring, and California King bed-frame/headboard variants. They require separately sourced variants and stable IDs; schema v3 does not fabricate them from unrelated XS–XL records.
+### Common-items normalization
+
+The governed `common-items-2026-07-28-v1` migration prepares the catalog for frequently quoted positions without changing schema v3 or importing the workbook directly. It explicitly normalizes all 141 governed variants, preserves the two known Inactive QA records, adds one `Moving Supplies` category, nine Item Types, and 27 sourced variants:
+
+- 4 neutral standard moving boxes using the explicit operational dimensions from the common-items workbook;
+- 4 U-Haul, 4 Home Depot, and 4 Lowe’s standard moving boxes;
+- 3 U-Haul, 2 Home Depot, and 1 Lowe’s wardrobe boxes;
+- 3 U-Haul TV boxes, named by supported diagonal;
+- 18-gallon and 30-gallon `Storage Tote / Bin` variants.
+
+All added records use verified assembled outer dimensions. Box/tote weight is a conservative handling-capacity benchmark because actual contents vary; it is advisory catalog data and has no pricing effect. Added boxes use `No Packaging`, so catalog Operational Volume is based on the already packed outer envelope and does not apply a second packaging allowance.
+
+The migration also:
+
+- derives every broker-facing name with size first;
+- changes exact length families to whole/half-foot labels while retaining internal inches;
+- replaces non-TV inch labels with stable market or categorical labels;
+- renames `Sideboard` to `Sideboard / Credenza`, adds `credenza` as an alias, and soft-deactivates the legacy `Credenza` Item Type and its three variants;
+- preserves stable IDs, existing physical dimensions, weights, Access Risk, confidence, and statuses except for that explicit soft merge;
+- snapshots `item_categories`, `item_types`, and `item_variants`, validates the complete merged catalog, checks `catalog_version`, restores all three sheets on failure, and writes one `catalog_common_items_migrated` audit event.
+- uses `tools/print_item_catalog_common_items_request.js` for Windows PowerShell 5 rollout so the complete HTTP body remains ASCII JSON while `½` and `Lowe’s` are transported as Unicode escapes.
+
+The renamed set is governed by `data/item-catalog-common-items-migration.json`; it contains the record-level mapping for all 141 existing variants. The broker-visible groups are:
+
+| Group | Canonical examples |
+|---|---|
+| Seating | `3-Seat Sofa`, `Large 4-Seat Sofa`, `3-Section Sectional`, `Large Armchair` |
+| Tables and casegoods | `3½ ft Dining Table`, `5 ft Desk`, `6 ft Dresser`, `5 ft Sideboard / Credenza` |
+| Beds | `Twin Bed Frame`, `Queen Mattress`, `King Headboard` |
+| Decor and lighting | `8 ft Rug`, `Large Mirror`, `Small Floor Lamp`, `Large Table Lamp` |
+| Moving supplies | `Large Moving Box`, `Medium U-Haul Moving Box`, `Extra Large Lowe’s Moving Box`, `70 in U-Haul TV Box`, `18 gal Storage Tote / Bin` |
+
+Excluded workbook rows remain explicit:
+
+- `TV 50` / `TV 75`: rounded envelopes with no model-level weight;
+- two unlabeled `Queen bed` component rows;
+- `sofa 2 seats`: dimensions missing;
+- unmatched vacuum, laundry basket, trash can, and similar rows without sufficient weight/model evidence;
+- misspelled retailer shorthand duplicated by governed vendor families;
+- Twin XL and `King XL` mattress rows: the former exceeds the current five Active internal size classes and the latter is not a recognized US mattress standard.
+
+No excluded item is created or activated. Current standards still absent are Twin XL bed-frame/headboard variants, Box Spring, and California King bed-frame/headboard variants; they require a separate decision on the five-class `size_variant` constraint.
 
 ### Production rollout checkpoint
 
