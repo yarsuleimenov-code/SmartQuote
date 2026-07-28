@@ -1,0 +1,544 @@
+{
+  "migration_version": "common-items-2026-07-28-v1",
+  "source_workbook": "common items.xlsx",
+  "expected_existing": {
+    "categories": 12,
+    "item_types": 46,
+    "known_variants": 141,
+    "total_variants": 143,
+    "unclassified_inactive": 2
+  },
+  "item_type_updates": [
+    {
+      "item_type_id": "type_sideboard",
+      "name": "Sideboard / Credenza",
+      "aliases": ["sideboard", "credenza", "buffet"],
+      "status": "Active"
+    },
+    {
+      "item_type_id": "type_credenza",
+      "status": "Inactive"
+    }
+  ],
+  "variant_status_updates": {
+    "item_credenza_s": "Inactive",
+    "item_credenza_m": "Inactive",
+    "item_credenza_l": "Inactive"
+  },
+  "variant_label_maps": {
+    "type_sofa": {"S": "3-Seat", "M": "Large 3-Seat", "L": "4-Seat", "XL": "Large 4-Seat"},
+    "type_loveseat": {"S": "Compact 2-Seat", "M": "2-Seat", "L": "Large 2-Seat"},
+    "type_sectional": {"S": "2-Section", "M": "3-Section", "L": "4-Section", "XL": "5-Section"},
+    "type_armchair": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_dining_chair": {"S": "Small", "M": "Large"},
+    "type_office_chair": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_stool": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_dining_table": {"S": "3½ ft", "M": "5 ft", "L": "6 ft", "XL": "Oversized"},
+    "type_coffee_table": {"S": "3 ft", "M": "4 ft", "L": "5 ft"},
+    "type_side_table": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_console_table": {"S": "3 ft", "M": "4 ft", "L": "5 ft"},
+    "type_desk": {"S": "Compact", "M": "4 ft", "L": "5 ft", "XL": "6 ft"},
+    "type_dresser": {"S": "Compact", "M": "4 ft", "L": "5 ft", "XL": "6 ft"},
+    "type_nightstand": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_cabinet": {"S": "2 ft", "M": "3 ft", "L": "4 ft", "XL": "5 ft"},
+    "type_credenza": {"S": "4 ft", "M": "5 ft", "L": "6 ft"},
+    "type_sideboard": {"S": "4 ft", "M": "5 ft", "L": "6 ft"},
+    "type_bookcase": {"S": "Compact", "M": "Medium", "L": "Large", "XL": "Extra Large"},
+    "type_bench": {"S": "3 ft", "M": "4 ft", "L": "5 ft"},
+    "type_ottoman": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_bed_frame": {"XS": "Twin", "S": "Full", "M": "Queen", "L": "King", "XL": "Oversized King"},
+    "type_mattress": {"XS": "Twin", "S": "Full", "M": "Queen", "L": "King", "XL": "California King"},
+    "type_headboard": {"S": "Full", "M": "Queen", "L": "King", "XL": "Oversized King"},
+    "type_mirror": {"S": "Small", "M": "Medium", "L": "Large", "XL": "Oversized"},
+    "type_rug": {"XS": "3 ft", "S": "5 ft", "M": "8 ft", "L": "10 ft", "XL": "12 ft"},
+    "type_floor_lamp": {"S": "Small", "M": "Large"},
+    "type_table_lamp": {"S": "Small", "M": "Large"},
+    "type_artwork": {"XS": "Compact", "S": "Small", "M": "Medium", "L": "Large", "XL": "Oversized"},
+    "type_refrigerator": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_washer": {"S": "Compact", "M": "Standard"},
+    "type_dryer": {"S": "Compact", "M": "Standard"},
+    "type_range": {"S": "Compact", "M": "Standard"},
+    "type_dishwasher": {"M": "Standard"},
+    "type_treadmill": {"M": "Standard", "L": "Large"},
+    "type_exercise_bike": {"S": "Compact", "M": "Standard"},
+    "type_elliptical": {"M": "Standard", "L": "Large"},
+    "type_sleeper_sofa": {"M": "Queen", "L": "King"},
+    "type_media_console": {"S": "4 ft", "M": "5 ft", "L": "6 ft"},
+    "type_wardrobe": {"M": "Compact", "L": "5 ft", "XL": "Extra Large"},
+    "type_bunk_bed": {"M": "Twin", "L": "Queen"},
+    "type_ceiling_light": {"XS": "Small", "S": "Medium", "M": "Large"},
+    "type_bar_cart": {"S": "Small", "M": "Medium"},
+    "type_recliner": {"S": "Small", "M": "Medium", "L": "Large"},
+    "type_daybed": {"S": "Twin", "M": "Twin XL", "L": "Oversized Twin XL"},
+    "type_chaise_lounge": {"S": "5 ft", "M": "Medium", "L": "Large"},
+    "type_storage_trunk": {"S": "2½ ft", "M": "3½ ft", "L": "4½ ft"}
+  },
+  "additions": {
+    "categories": [
+      {
+        "category_id": "cat_moving_supplies",
+        "name": "Moving Supplies",
+        "description": "Moving boxes, wardrobe boxes and protective TV boxes.",
+        "sort_order": 115,
+        "status": "Active"
+      }
+    ],
+    "item_types": [
+      {
+        "item_type_id": "type_moving_box",
+        "category_id": "cat_moving_supplies",
+        "name": "Moving Box",
+        "description": "Standard unbranded corrugated moving box from the internal common-items reference.",
+        "aliases": ["box", "standard box", "generic box", "carton"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_uhaul_moving_box",
+        "category_id": "cat_moving_supplies",
+        "name": "U-Haul Moving Box",
+        "description": "Standard U-Haul corrugated moving box.",
+        "aliases": ["uhaul box", "u-haul box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_home_depot_moving_box",
+        "category_id": "cat_moving_supplies",
+        "name": "Home Depot Moving Box",
+        "description": "Standard Home Depot corrugated moving box.",
+        "aliases": ["depot box", "home depot box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_lowes_moving_box",
+        "category_id": "cat_moving_supplies",
+        "name": "Lowe’s Moving Box",
+        "description": "Standard Lowe’s corrugated moving box.",
+        "aliases": ["lowes box", "lowe's box", "loves box", "lofts box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_uhaul_wardrobe_box",
+        "category_id": "cat_moving_supplies",
+        "name": "U-Haul Wardrobe Box",
+        "description": "U-Haul wardrobe box with hanging bar.",
+        "aliases": ["uhaul wardrobe", "uhaul wardrobe box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_home_depot_wardrobe_box",
+        "category_id": "cat_moving_supplies",
+        "name": "Home Depot Wardrobe Box",
+        "description": "Home Depot wardrobe box with metal hanging bar.",
+        "aliases": ["depot wardrobe", "home depot wardrobe"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_lowes_wardrobe_box",
+        "category_id": "cat_moving_supplies",
+        "name": "Lowe’s Wardrobe Box",
+        "description": "Lowe’s wardrobe box with hanging bar.",
+        "aliases": ["lowes wardrobe", "lowe's wardrobe box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_uhaul_tv_box",
+        "category_id": "cat_moving_supplies",
+        "name": "U-Haul TV Box",
+        "description": "Expandable U-Haul protective TV moving box.",
+        "aliases": ["uhaul tv box", "u-haul tv kit", "television box"],
+        "status": "Active"
+      },
+      {
+        "item_type_id": "type_storage_tote",
+        "category_id": "cat_storage",
+        "name": "Storage Tote / Bin",
+        "description": "Plastic storage tote or bin with lid.",
+        "aliases": ["tote", "plastic tote", "storage bin", "plastic bin"],
+        "status": "Active"
+      }
+    ],
+    "item_variants": [
+      {
+        "item_id": "item_moving_box_s",
+        "item_type_id": "type_moving_box",
+        "variant_code": "moving_box_s",
+        "size_variant": "S",
+        "market_size_label": "Small",
+        "unpacked_length_in": 17,
+        "unpacked_width_in": 11,
+        "unpacked_height_in": 11,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_moving_box_m",
+        "item_type_id": "type_moving_box",
+        "variant_code": "moving_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 21,
+        "unpacked_width_in": 15,
+        "unpacked_height_in": 16,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_moving_box_l",
+        "item_type_id": "type_moving_box",
+        "variant_code": "moving_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 27,
+        "unpacked_width_in": 15,
+        "unpacked_height_in": 16,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_moving_box_xl",
+        "item_type_id": "type_moving_box",
+        "variant_code": "moving_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "Extra Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 20,
+        "unpacked_height_in": 21,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_uhaul_moving_box_s",
+        "item_type_id": "type_uhaul_moving_box",
+        "variant_code": "uhaul_moving_box_s",
+        "size_variant": "S",
+        "market_size_label": "Small",
+        "unpacked_length_in": 16.375,
+        "unpacked_width_in": 12.625,
+        "unpacked_height_in": 12.625,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_uhaul_moving_box_m",
+        "item_type_id": "type_uhaul_moving_box",
+        "variant_code": "uhaul_moving_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 18.125,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 16,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_uhaul_moving_box_l",
+        "item_type_id": "type_uhaul_moving_box",
+        "variant_code": "uhaul_moving_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 18,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 24,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_uhaul_moving_box_xl",
+        "item_type_id": "type_uhaul_moving_box",
+        "variant_code": "uhaul_moving_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "Extra Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 24,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_home_depot_moving_box_s",
+        "item_type_id": "type_home_depot_moving_box",
+        "variant_code": "home_depot_moving_box_s",
+        "size_variant": "S",
+        "market_size_label": "Small",
+        "unpacked_length_in": 16,
+        "unpacked_width_in": 10,
+        "unpacked_height_in": 12,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_home_depot_moving_box_m",
+        "item_type_id": "type_home_depot_moving_box",
+        "variant_code": "home_depot_moving_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 20,
+        "unpacked_width_in": 16,
+        "unpacked_height_in": 15,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_home_depot_moving_box_l",
+        "item_type_id": "type_home_depot_moving_box",
+        "variant_code": "home_depot_moving_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 26,
+        "unpacked_width_in": 16,
+        "unpacked_height_in": 15,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_home_depot_moving_box_xl",
+        "item_type_id": "type_home_depot_moving_box",
+        "variant_code": "home_depot_moving_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "Extra Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 20,
+        "unpacked_height_in": 20,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_lowes_moving_box_s",
+        "item_type_id": "type_lowes_moving_box",
+        "variant_code": "lowes_moving_box_s",
+        "size_variant": "S",
+        "market_size_label": "Small",
+        "unpacked_length_in": 16,
+        "unpacked_width_in": 12,
+        "unpacked_height_in": 12,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_LOWES_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_lowes_moving_box_m",
+        "item_type_id": "type_lowes_moving_box",
+        "variant_code": "lowes_moving_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 18,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 16,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_LOWES_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_lowes_moving_box_l",
+        "item_type_id": "type_lowes_moving_box",
+        "variant_code": "lowes_moving_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 18,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_LOWES_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_lowes_moving_box_xl",
+        "item_type_id": "type_lowes_moving_box",
+        "variant_code": "lowes_moving_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "Extra Large",
+        "unpacked_length_in": 22,
+        "unpacked_width_in": 22,
+        "unpacked_height_in": 21.5,
+        "unpacked_weight_lb": 65,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_LOWES_BOX_SIZES"]
+      },
+      {
+        "item_id": "item_uhaul_wardrobe_box_s",
+        "item_type_id": "type_uhaul_wardrobe_box",
+        "variant_code": "uhaul_wardrobe_box_s",
+        "size_variant": "S",
+        "market_size_label": "Small",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 24,
+        "unpacked_height_in": 34,
+        "unpacked_weight_lb": 80,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_uhaul_wardrobe_box_m",
+        "item_type_id": "type_uhaul_wardrobe_box",
+        "variant_code": "uhaul_wardrobe_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 18,
+        "unpacked_width_in": 18,
+        "unpacked_height_in": 46,
+        "unpacked_weight_lb": 65,
+        "stackable": false,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_uhaul_wardrobe_box_l",
+        "item_type_id": "type_uhaul_wardrobe_box",
+        "variant_code": "uhaul_wardrobe_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 24,
+        "unpacked_height_in": 48,
+        "unpacked_weight_lb": 100,
+        "stackable": false,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_home_depot_wardrobe_box_m",
+        "item_type_id": "type_home_depot_wardrobe_box",
+        "variant_code": "home_depot_wardrobe_box_m",
+        "size_variant": "M",
+        "market_size_label": "Medium",
+        "unpacked_length_in": 20,
+        "unpacked_width_in": 20,
+        "unpacked_height_in": 34,
+        "unpacked_weight_lb": 65,
+        "stackable": false,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_home_depot_wardrobe_box_l",
+        "item_type_id": "type_home_depot_wardrobe_box",
+        "variant_code": "home_depot_wardrobe_box_l",
+        "size_variant": "L",
+        "market_size_label": "Large",
+        "unpacked_length_in": 20,
+        "unpacked_width_in": 20,
+        "unpacked_height_in": 42,
+        "unpacked_weight_lb": 65,
+        "stackable": false,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_lowes_wardrobe_box_xl",
+        "item_type_id": "type_lowes_wardrobe_box",
+        "variant_code": "lowes_wardrobe_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "Extra Large",
+        "unpacked_length_in": 24,
+        "unpacked_width_in": 24,
+        "unpacked_height_in": 44,
+        "unpacked_weight_lb": 65,
+        "stackable": false,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_LOWES_WARDROBE_BOXES"]
+      },
+      {
+        "item_id": "item_uhaul_tv_box_s",
+        "item_type_id": "type_uhaul_tv_box",
+        "variant_code": "uhaul_tv_box_s",
+        "size_variant": "S",
+        "market_size_label": "40 in",
+        "unpacked_length_in": 46,
+        "unpacked_width_in": 5.375,
+        "unpacked_height_in": 25.625,
+        "unpacked_weight_lb": 120,
+        "stackable": false,
+        "fragile": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_TV_BOXES"]
+      },
+      {
+        "item_id": "item_uhaul_tv_box_l",
+        "item_type_id": "type_uhaul_tv_box",
+        "variant_code": "uhaul_tv_box_l",
+        "size_variant": "L",
+        "market_size_label": "70 in",
+        "unpacked_length_in": 73,
+        "unpacked_width_in": 6,
+        "unpacked_height_in": 40,
+        "unpacked_weight_lb": 120,
+        "stackable": false,
+        "fragile": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_TV_BOXES"]
+      },
+      {
+        "item_id": "item_uhaul_tv_box_xl",
+        "item_type_id": "type_uhaul_tv_box",
+        "variant_code": "uhaul_tv_box_xl",
+        "size_variant": "XL",
+        "market_size_label": "86 in",
+        "unpacked_length_in": 88,
+        "unpacked_width_in": 6.3125,
+        "unpacked_height_in": 48,
+        "unpacked_weight_lb": 120,
+        "stackable": false,
+        "fragile": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_UHAUL_TV_BOXES"]
+      },
+      {
+        "item_id": "item_storage_tote_s",
+        "item_type_id": "type_storage_tote",
+        "variant_code": "storage_tote_18_gal",
+        "size_variant": "S",
+        "market_size_label": "18 gal",
+        "unpacked_length_in": 23.625,
+        "unpacked_width_in": 18.625,
+        "unpacked_height_in": 13.625,
+        "unpacked_weight_lb": 54,
+        "stackable": true,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_TOTES"]
+      },
+      {
+        "item_id": "item_storage_tote_l",
+        "item_type_id": "type_storage_tote",
+        "variant_code": "storage_tote_30_gal",
+        "size_variant": "L",
+        "market_size_label": "30 gal",
+        "unpacked_length_in": 31.66,
+        "unpacked_width_in": 19.44,
+        "unpacked_height_in": 17.08,
+        "unpacked_weight_lb": 150,
+        "stackable": true,
+        "suggested_team_size": 2,
+        "source_refs": ["SRC_COMMON_ITEMS_20260728", "SRC_HOME_DEPOT_TOTES"]
+      }
+    ]
+  },
+  "excluded": [
+    {
+      "source_item": "TV 50 / TV 75",
+      "reason": "The workbook uses rounded shipping envelopes and provides no model-level weight; TV variants were not created."
+    },
+    {
+      "source_item": "Queen bed (two rows)",
+      "reason": "The two component rows are not identified as mattress, frame or headboard; no record was created."
+    },
+    {
+      "source_item": "sofa 2 seats",
+      "reason": "Dimensions are missing; no record was created."
+    },
+    {
+      "source_item": "Vacuum, laundry basket, trash can and other unmatched common items",
+      "reason": "The workbook provides no reliable weight or model/source evidence; these require separate review."
+    },
+    {
+      "source_item": "Duplicated and misspelled retailer shorthand",
+      "reason": "Mapped to the governed U-Haul, Home Depot and Lowe’s Item Types; duplicate source rows were not imported."
+    },
+    {
+      "source_item": "Twin XL / King XL mattress rows",
+      "reason": "Twin XL exceeds the current five active internal size classes and King XL is not a recognized US mattress standard; neither was added."
+    }
+  ]
+}

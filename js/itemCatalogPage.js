@@ -24,13 +24,12 @@
     type_headboard:["Twin","Twin XL","Full","Queen","King","California King","Oversized King"],
     type_bunk_bed:["Twin","Twin XL","Full","Queen"],
     type_daybed:["Twin","Twin XL","Full","Oversized Twin XL"],
+    type_sleeper_sofa:["Queen","King"],
+    type_uhaul_tv_box:["40 in","70 in","86 in"],
   };
 
   function displayNameFor(type, marketSizeLabel) {
-    const label = String(marketSizeLabel || "").trim();
-    if (!label) return type?.name || "";
-    if (["type_bed_frame","type_mattress","type_headboard"].includes(type?.item_type_id) && !label.includes("·")) return `${label} ${type.name}`;
-    return `${type?.name || "Item"} — ${label}`;
+    return window.ItemCatalogNaming.displayName(type, marketSizeLabel);
   }
 
   function marketLabelFor(variant) { return String(variant.market_size_label || "").trim(); }
@@ -107,7 +106,7 @@
     const variants = filteredVariants();
     byId("catalogRows").innerHTML = variants.map((variant) => {
       const type = typeFor(variant), category = categoryFor(variant), profile = profileFor(variant), metrics = metricsFor(variant);
-      const brokerName = marketLabelFor(variant) && ["type_bed_frame","type_mattress","type_headboard"].includes(type.item_type_id) ? displayNameFor(type, marketLabelFor(variant)) : (type.name || variant.display_name);
+      const brokerName = variant.display_name || displayNameFor(type, marketLabelFor(variant));
       return `<tr class="align-top text-slate-700"><td class="px-4 py-3"><strong class="block text-slate-900">${escapeHtml(brokerName)}</strong><span class="block text-xs font-medium text-teal-700">${escapeHtml(marketLabelFor(variant) || "Market size not set")}</span><span class="text-xs text-slate-400">${escapeHtml(variant.variant_code)}</span></td><td class="px-4 py-3">${escapeHtml(category.name || "-")}</td><td class="px-4 py-3"><span class="font-semibold">${escapeHtml(variant.size_variant)}</span><span class="block text-[11px] text-slate-400">Technical</span></td><td class="px-4 py-3 whitespace-nowrap">${variant.unpacked_length_in} × ${variant.unpacked_width_in} × ${variant.unpacked_height_in}</td><td class="px-4 py-3">${metrics.physicalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3"><span class="block">${escapeHtml(profile.name || "-")}</span><span class="text-xs text-slate-400">×${metrics.packagingFactor.toFixed(2)}</span></td><td class="px-4 py-3">×${metrics.stowabilityFactor.toFixed(2)}</td><td class="px-4 py-3 font-semibold">${metrics.estimatedOperationalVolumeFt3.toFixed(1)}</td><td class="px-4 py-3">${Math.round(metrics.estimatedPackedWeightLb)}</td><td class="px-4 py-3">${variant.suggested_team_size}</td><td class="px-4 py-3 text-center">${confidenceIcon(variant.confidence)}</td><td class="px-4 py-3">${accessRiskBadge(variant.access_risk)}</td><td class="px-4 py-3">${escapeHtml(variant.status)}</td><td class="px-4 py-3"><div class="flex justify-end gap-1 whitespace-nowrap">${actionButtons(variant)}</div></td></tr>`;
     }).join("");
     window.lucide?.createIcons();
@@ -203,6 +202,8 @@
     if (record.status === "Active" && !record.market_size_label) errors.market_size_label = "Required for Active items.";
     const allowedMarketSizes = controlledMarketSizes[record.item_type_id];
     if (record.market_size_label && allowedMarketSizes && !allowedMarketSizes.includes(record.market_size_label)) errors.market_size_label = "Select a standard market size for this Item Type.";
+    const namingError = window.ItemCatalogNaming.validateMarketSizeLabel(record.item_type_id, record.market_size_label, record.status);
+    if (namingError) errors.market_size_label = namingError;
     showErrors(errors); if (Object.keys(errors).length) return;
     byId("saveItemButton").disabled = true;
     try {
