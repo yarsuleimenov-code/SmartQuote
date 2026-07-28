@@ -1,6 +1,7 @@
 const fs = require("fs");
 const vm = require("vm");
 const { applyMigrationToSeed, buildMigrationPayload, loadManifest, loadSeed } = require("./item_catalog_common_items_migration");
+const { buildRequest } = require("./print_item_catalog_common_items_request");
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 
@@ -13,12 +14,16 @@ const manifest = loadManifest();
 const payload = buildMigrationPayload(seed, manifest);
 const catalog = applyMigrationToSeed(seed, payload);
 const typesById = new Map(catalog.item_types.map((type) => [type.item_type_id, type]));
+const requestText = buildRequest("catalog-test-version", "common-items-test-request");
+const requestPayload = JSON.parse(requestText);
 
 assert(payload.variant_updates.length === 141, "Migration must explicitly normalize all governed variants.");
 assert(payload.additions.categories.length === 1, "Migration must add one Moving Supplies category.");
 assert(payload.additions.item_types.length === 9, "Migration must add nine sourced Item Types.");
 assert(payload.additions.item_variants.length === 27, "Migration must add 27 sourced box/tote variants.");
 assert(catalog.categories.length === 13 && catalog.item_types.length === 55 && catalog.item_variants.length === 168, "Migrated catalog counts are unexpected.");
+assert(!/[^\x00-\x7F]/.test(requestText), "PowerShell request body must contain ASCII only.");
+assert(requestPayload.payload.variant_updates.find((item) => item.item_id === "item_dining_table_s").market_size_label === "3½ ft", "ASCII request must preserve half-foot Unicode after JSON parsing.");
 
 const sideboard = typesById.get("type_sideboard");
 const credenza = typesById.get("type_credenza");

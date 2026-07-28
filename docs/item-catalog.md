@@ -364,6 +364,7 @@ The migration also:
 - renames `Sideboard` to `Sideboard / Credenza`, adds `credenza` as an alias, and soft-deactivates the legacy `Credenza` Item Type and its three variants;
 - preserves stable IDs, existing physical dimensions, weights, Access Risk, confidence, and statuses except for that explicit soft merge;
 - snapshots `item_categories`, `item_types`, and `item_variants`, validates the complete merged catalog, checks `catalog_version`, restores all three sheets on failure, and writes one `catalog_common_items_migrated` audit event.
+- uses `tools/print_item_catalog_common_items_request.js` for Windows PowerShell 5 rollout so the complete HTTP body remains ASCII JSON while `½` and `Lowe’s` are transported as Unicode escapes.
 
 The renamed set is governed by `data/item-catalog-common-items-migration.json`; it contains the record-level mapping for all 141 existing variants. The broker-visible groups are:
 
