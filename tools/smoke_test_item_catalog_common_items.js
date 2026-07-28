@@ -56,6 +56,7 @@ assert(html.includes("js/itemCatalogNaming.js") && html.includes("whole or half 
 assert(pageScript.includes("ItemCatalogNaming.validateMarketSizeLabel") && pageScript.includes("variant.display_name || displayNameFor"), "Catalog UI must validate and render canonical broker names.");
 assert(appsScript.includes('action === "migrate_item_catalog_common_items"') && appsScript.includes('"catalog_common_items_migrated"'), "Apps Script must authorize and audit the migration.");
 assert(appsScript.includes('const sheetNames = ["item_categories", "item_types", "item_variants"]') && appsScript.includes("validateBrokerMarketSizeLabel_"), "Migration must snapshot all changed sheets and repeat naming validation server-side.");
+assert(appsScript.includes("(?:\\u00BD)? ft") && appsScript.includes("Common-items variant \" + record.item_id"), "Server validation must be encoding-safe and identify invalid records.");
 
 const appsContext = {};
 vm.createContext(appsContext);

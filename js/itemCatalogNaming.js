@@ -20,12 +20,12 @@
     const label = clean(marketSizeLabel);
     if (!label) return status === "Active" ? "Required for Active items." : "";
     if (/\b(?:feet|foot)\b/i.test(label) || /(?:\d)\s*(?:'|")/.test(label) || /\d+\.\d+/.test(label) || /\d+\s+1\/2/.test(label)) {
-      return "Use whole or half-foot labels such as 5 ft or 5½ ft.";
+      return "Use whole or half-foot labels such as 5 ft or 5\u00BD ft.";
     }
     if (/\bin\b/i.test(label) && !TV_SIZE_TYPE_IDS.has(String(itemTypeId))) {
       return "Inch labels are reserved for TV and TV Box variants.";
     }
-    if (/^[1-9]\d*(?:½)? ft$/.test(label)) return "";
+    if (/^[1-9]\d*(?:\u00BD)? ft$/.test(label)) return "";
     if (/^[1-9]\d* gal$/.test(label)) return "";
     if (/^[1-9]\d* in$/.test(label) && TV_SIZE_TYPE_IDS.has(String(itemTypeId))) return "";
     if (BED_SIZE_LABELS.includes(label) || NAMED_SIZE_LABELS.includes(label)) return "";

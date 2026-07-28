@@ -516,12 +516,12 @@ function validateBrokerMarketSizeLabel_(itemTypeId, value, status) {
     return;
   }
   if (/\b(feet|foot)\b/i.test(label) || /(\d)\s*('|")/.test(label) || /\d+\.\d+/.test(label) || /\d+\s+1\/2/.test(label)) {
-    throw new Error("Use whole or half-foot labels such as 5 ft or 5½ ft.");
+    throw new Error("Use whole or half-foot labels such as 5 ft or 5\u00BD ft.");
   }
   const tvSizeTypes = ["type_tv", "type_uhaul_tv_box", "type_home_depot_tv_box", "type_lowes_tv_box"];
   if (/\bin\b/i.test(label) && tvSizeTypes.indexOf(String(itemTypeId)) < 0) throw new Error("Inch labels are reserved for TV and TV Box variants.");
   const allowedNamed = ["Twin", "Twin XL", "Full", "Queen", "King", "California King", "Oversized King", "Oversized Twin XL", "Compact", "Small", "Medium", "Large", "Extra Large", "Oversized", "Standard"];
-  const valid = /^[1-9]\d*(?:½)? ft$/.test(label)
+  const valid = /^[1-9]\d*(?:\u00BD)? ft$/.test(label)
     || /^[1-9]\d* gal$/.test(label)
     || (/^[1-9]\d* in$/.test(label) && tvSizeTypes.indexOf(String(itemTypeId)) >= 0)
     || allowedNamed.indexOf(label) >= 0
@@ -802,7 +802,7 @@ function migrateItemCatalogCommonItems_(payload, request) {
     const next = buildCatalogRecord_({ idField:"item_id", entityId:record.item_id }, update, record);
     const itemType = nextTypesById[String(next.item_type_id)];
     if (!itemType) throw new Error("Common-items variant Item Type does not exist: " + next.item_type_id);
-    validateBrokerMarketSizeLabel_(next.item_type_id, next.market_size_label, next.status);
+    validateCommonItemsBrokerLabel_(next);
     next.display_name = brokerFacingDisplayName_(itemType, next.market_size_label);
     return next;
   });
@@ -812,7 +812,7 @@ function migrateItemCatalogCommonItems_(payload, request) {
     const next = buildCatalogRecord_({ idField:"item_id", entityId:id }, record, null);
     const itemType = nextTypesById[String(next.item_type_id)];
     if (!itemType) throw new Error("Common-items added variant Item Type does not exist: " + next.item_type_id);
-    validateBrokerMarketSizeLabel_(next.item_type_id, next.market_size_label, next.status);
+    validateCommonItemsBrokerLabel_(next);
     next.display_name = brokerFacingDisplayName_(itemType, next.market_size_label);
     variantsById[id] = next;
     nextItemVariants.push(next);
@@ -862,6 +862,14 @@ function migrateItemCatalogCommonItems_(payload, request) {
     sheetNames.forEach(function (sheetName) { restoreSheetValues_(sheetName, snapshots[sheetName]); });
     PropertiesService.getScriptProperties().setProperty("ITEM_CATALOG_VERSION", request.expected_catalog_version);
     throw error;
+  }
+}
+
+function validateCommonItemsBrokerLabel_(record) {
+  try {
+    validateBrokerMarketSizeLabel_(record.item_type_id, record.market_size_label, record.status);
+  } catch (error) {
+    throw new Error("Common-items variant " + record.item_id + ": " + error.message);
   }
 }
 
