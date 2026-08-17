@@ -62,6 +62,9 @@ const routePlanning = byModule.dispatching.items.find((item) => item.id === "rou
 assert(routePlanning, "Route Planning must be registered in Dispatching.");
 assert.strictEqual(routePlanning.target.href, "route-planning.html");
 assert.strictEqual(routePlanning.navigationStatus, "beta");
+const vendorsDirectory = byModule["knowledge-base"].items.find((item) => item.id === "vendors-purchasing");
+assert(vendorsDirectory, "Vendors & Purchasing must be registered in Knowledge Base.");
+assert.strictEqual(vendorsDirectory.target.href, "vendors_new.html", "Vendors & Purchasing must open the accepted Vendors_new page.");
 const broker = byModule["broker-calculator"];
 const estimateDocument = broker.items.find((item) => item.id === "estimate-document");
 assert(estimateDocument, "Estimate Document must be in Broker Calculator.");

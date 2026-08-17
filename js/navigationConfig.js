@@ -193,7 +193,7 @@
         roles: [],
         permissions: permissions(),
         items: [
-          page("vendors-purchasing", "Vendors & Purchasing", "vendors.html", "beta", "prototype", "knowledge-base", 5),
+          page("vendors-purchasing", "Vendors & Purchasing", "vendors_new.html", "beta", "prototype", "knowledge-base", 5),
           planned("user-guides", "User Guides", "knowledge-base", 10),
           planned("sop", "SOP", "knowledge-base", 20),
           planned("business-processes", "Business Processes", "knowledge-base", 30),
