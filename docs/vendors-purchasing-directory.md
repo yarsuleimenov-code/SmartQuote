@@ -1,12 +1,18 @@
 # Vendors & Purchasing Directory
 
-Status: MVP IMPLEMENTED / PRODUCTION RELEASE APPROVED. Owner: Operations / Administration.
+Status: FROZEN COMPLETED PROTOTYPE / NOT ACCEPTED FOR FURTHER DEVELOPMENT. Owner: Operations / Administration.
+
+## Lifecycle decision (2026-08-14)
+
+`/vendors` remains available as a technically working read-only MVP and historical implementation reference. Its current UX structure and supplier-selection logic were not accepted as the basis for further business development. Do not change this route, automatically reuse its screen structure, or extend it with requisition/order/payment workflows.
+
+New discovery and implementation work continues independently in [Vendors_new](./vendors-new.md). Existing entities, data and API may be reused there only after field-level validation against the new comparison and status rules.
 
 ## Goal and boundary
 
 User: an employee selecting a product or service and an approved vendor. Core question: what to buy, from whom, at what current price, in which region, and how to contact or order.
 
-The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The approved mapping from `Vendor list.xlsx` was imported into the release workbook on 2026-07-21 and approved for Production use.
+The MVP is a separate `vendors.html` screen. It does not change pricing, quotes, estimates, requests, approvals, inventory, payments, or accounting. The approved mapping from `Vendor list.xlsx` was imported into the release workbook on 2026-07-21. This historical data-release approval does not mean the page UX or business selection logic is approved for continued development.
 
 Readiness criteria: searchable many-to-many directory, preferred and alternative offerings, vendor contacts, saved lists, archive visibility rules, role-separated writes, audit events, stale verification warning, and repeatable tests.
 

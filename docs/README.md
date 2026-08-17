@@ -32,7 +32,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Production Deployment](./production-deployment.md) | Deployment, public demo, security headers | Local assets, prototype boundary, disabled writes, deployment configuration | CURRENT |
 | [Pricing Admin Sheets Setup](./pricing-admin-sheets-setup.md) | Explicit test integration setup | Separate test workbook and guarded write configuration | REFERENCE |
 | [Item Catalog](./item-catalog.md) | Item Catalog schema v3, broker-facing market sizes, Access Risk, API, storage, governance, and future Estimate boundary | Google Sheets master contract and implementation rules | CURRENT |
-| [Vendors & Purchasing](./vendors-purchasing-directory.md) | Vendor directory, products/services, offerings, contacts, lists, controlled Vendor list migration | MVP model, storage boundary, migration preview and approval gate | CURRENT |
+| [Vendors_new](./vendors-new.md) | Catalog-first vendor directory, comparison rules, research, UX, data/API deltas and QA | Working read-only prototype and target business design | CURRENT |
 
 ## Historical and Decision Material
 
@@ -44,6 +44,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Cost Breakdown v3](./calculator-pricing-sprint-2026-07-06/cost-breakdown-v3.md) | Previous UI contract history | Superseded Cost Breakdown presentation | HISTORICAL |
 | [Current Handoff](./current-handoff.md) | Legacy implementation traceability | Pre-current handoff state | HISTORICAL |
 | [Developer Handoff](./DEVELOPER_HANDOFF.md) | Target architecture history | Legacy production design intent | HISTORICAL |
+| [Vendors & Purchasing](./vendors-purchasing-directory.md) | Frozen `/vendors` implementation and controlled import history | Completed prototype not accepted for further development | FROZEN |
 
 Sprint transcripts, Excel gap analyses, meeting plans, audits, proposals, and roadmap documents are optional traceability material. They cannot override runtime, tests, CURRENT domain documents, or implemented contracts.
 

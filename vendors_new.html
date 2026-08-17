@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendors · SmartQuote</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="assets/prototype-baseline.css">
+  <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css">
+  <script src="assets/vendor/lucide-0.468.0.js"></script>
+  <link rel="stylesheet" href="assets/vendors-new.css?v=20260814-3">
+</head>
+<body class="bg-slate-100 text-slate-700">
+  <a class="vn-skip-link" href="#vnMainContent">Skip to vendor directory</a>
+  <div class="min-h-screen flex">
+    <div id="sidebar"></div>
+    <main id="vnMainContent" class="vn-main w-full min-w-0" tabindex="-1">
+      <header class="vn-page-header min-h-16 bg-white border-b border-slate-200 flex items-center justify-between gap-3 px-4 py-3 sticky top-0 z-30 lg:px-5">
+        <div class="min-w-0">
+          <p class="text-xs text-slate-400">Zaberman LLC / Knowledge Base</p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 id="vnHeading" class="text-lg font-bold text-slate-900">Vendors &amp; Purchasing</h1>
+            <span class="vn-header-status"><i data-lucide="eye"></i>Read-only</span>
+          </div>
+          <p class="text-xs text-slate-500">Find and compare verified product and service offers.</p>
+        </div>
+        <button class="vn-button vn-access-button" type="button" data-manage><i data-lucide="shield-check"></i>Viewer</button>
+      </header>
+
+      <div class="vn-page p-4 lg:p-5">
+        <nav class="vn-nav" role="tablist" aria-label="Vendor directory sections">
+          <button id="vnTabCatalog" class="vn-nav-item is-active" type="button" role="tab" data-view="catalog" aria-selected="true" aria-controls="vnCatalogView" tabindex="0"><i data-lucide="tag"></i><span>Catalog</span></button>
+          <button id="vnTabVendors" class="vn-nav-item" type="button" role="tab" data-view="vendors" aria-selected="false" aria-controls="vnVendorsView" tabindex="-1"><i data-lucide="users"></i><span>Vendors</span></button>
+          <button id="vnTabLists" class="vn-nav-item" type="button" role="tab" data-view="lists" aria-selected="false" aria-controls="vnListsView" tabindex="-1"><i data-lucide="list-checks"></i><span>Lists</span></button>
+          <button id="vnTabReview" class="vn-nav-item" type="button" role="tab" data-view="review" aria-selected="false" aria-controls="vnReviewView" tabindex="-1"><i data-lucide="shield-alert"></i><span>Data review</span></button>
+        </nav>
+      <section id="vnToolbar" class="vn-toolbar" aria-label="Directory search and filters" data-view="catalog">
+        <label class="vn-search">
+          <span class="sr-only">Search products, services, aliases, vendors, and offers</span>
+          <i data-lucide="search" aria-hidden="true"></i>
+          <input id="vnSearch" data-testid="global-search" type="search" autocomplete="off" placeholder="Search catalog and vendors">
+        </label>
+
+        <button id="vnMobileFilters" class="vn-mobile-filters" type="button" aria-expanded="false" aria-controls="vnFilters">
+          <i data-lucide="list-filter"></i><span>Filters</span><strong id="vnActiveFilterCount"></strong><i data-lucide="chevron-down"></i>
+        </button>
+
+        <section id="vnFilters" class="vn-filters" aria-label="Directory filters">
+          <label><span class="sr-only">Type</span><select id="vnType"><option value="All">All types</option><option>Product</option><option>Service</option></select></label>
+          <label><span class="sr-only">Category</span><select id="vnCategory"><option value="All">All categories</option></select></label>
+          <label><span class="sr-only">Region</span><select id="vnRegion"><option value="All">All regions</option></select></label>
+          <label><span class="sr-only">Vendor status</span><select id="vnVendorStatus"><option value="All">All vendor statuses</option><option>Approved</option><option>Backup</option><option>Blocked</option><option>Inactive</option></select></label>
+          <label><span class="sr-only">Freshness</span><select id="vnFreshness"><option value="All">All freshness</option><option value="fresh">Fresh</option><option value="stale">Stale</option><option value="never">Never verified</option></select></label>
+          <button id="vnReset" class="vn-text-action" type="button"><i data-lucide="rotate-ccw"></i>Reset</button>
+        </section>
+      </section>
+
+      <div id="vnStateBanner" class="vn-state-banner is-hidden" role="status"></div>
+
+      <section id="vnLoading" class="vn-loading" aria-live="polite">
+        <span class="vn-spinner" aria-hidden="true"></span>
+        <div><strong>Loading directory</strong><p>Checking the live source and confirmed fallback snapshot.</p></div>
+      </section>
+
+      <section id="vnCatalogView" class="vn-workspace is-hidden" role="tabpanel" aria-labelledby="vnTabCatalog" data-view-panel="catalog">
+        <aside class="vn-result-rail" aria-label="Catalog results">
+          <header><strong id="vnCatalogCount">Catalog results</strong><i data-lucide="arrow-down-up"></i></header>
+          <div id="vnCatalogResults" class="vn-result-list"></div>
+          <div id="vnCatalogEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No search results</strong><p>Try a broader term or reset the filters.</p></div>
+        </aside>
+        <article id="vnItemDetail" class="vn-detail" aria-live="polite"></article>
+      </section>
+
+      <section id="vnVendorsView" class="vn-workspace is-hidden" role="tabpanel" aria-labelledby="vnTabVendors" data-view-panel="vendors">
+        <aside class="vn-result-rail" aria-label="Vendor results">
+          <header><strong id="vnVendorCount">Vendors</strong><i data-lucide="arrow-down-up"></i></header>
+          <div id="vnVendorResults" class="vn-result-list"></div>
+          <div id="vnVendorEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No vendors found</strong><p>Try another name, offering, region, or status.</p></div>
+        </aside>
+        <article id="vnVendorDetail" class="vn-detail" aria-live="polite"></article>
+      </section>
+
+      <section id="vnListsView" class="vn-workspace is-hidden" role="tabpanel" aria-labelledby="vnTabLists" data-view-panel="lists">
+        <aside class="vn-result-rail" aria-label="Saved lists">
+          <header><strong id="vnListCount">Lists</strong><i data-lucide="list-checks"></i></header>
+          <div id="vnListResults" class="vn-result-list"></div>
+        </aside>
+        <article id="vnListDetail" class="vn-detail" aria-live="polite"></article>
+      </section>
+
+      <section id="vnReviewView" class="vn-review is-hidden" role="tabpanel" aria-labelledby="vnTabReview" data-view-panel="review">
+        <header class="vn-section-heading">
+          <div><h2>Data review</h2><p>Records that need verification, completion, or archive handling.</p></div>
+        </header>
+        <div class="vn-review-summary" id="vnReviewSummary"></div>
+        <div class="vn-table-frame">
+          <table class="vn-review-table">
+            <thead><tr><th>Issue</th><th>Record</th><th>Reason</th><th>State</th></tr></thead>
+            <tbody id="vnReviewRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+        <footer class="vn-source-footer">
+      <span id="vnSourceDot" class="vn-source-dot"></span>
+      <span id="vnSourceText">Loading source…</span>
+      <button id="vnRefresh" class="vn-text-action" type="button"><i data-lucide="refresh-cw"></i>Refresh data</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="vnAccessDialog" class="vn-dialog">
+    <form method="dialog">
+      <header><i data-lucide="lock-keyhole"></i><div><h2>Data changes are unavailable</h2><p>Viewer prototype</p></div><button value="close" aria-label="Close"><i data-lucide="x"></i></button></header>
+      <div class="vn-dialog-body">
+        <p>This page intentionally performs no production writes. The current architecture verifies an Admin session, but it does not provide a trusted Editor role for this new workflow.</p>
+        <dl>
+          <div><dt>Viewer</dt><dd>Search, view, and compare.</dd></div>
+          <div><dt>Editor</dt><dd>Create and edit directory records after trusted authorization is implemented.</dd></div>
+          <div><dt>Admin</dt><dd>Roles, categories, import, archive, restore, and rollback.</dd></div>
+        </dl>
+        <p class="vn-callout">No record will be created, edited, archived, restored, or marked Preferred from this prototype.</p>
+      </div>
+      <footer><button class="vn-button" value="close">Close</button></footer>
+    </form>
+  </dialog>
+
+  <script src="sidebar.js"></script>
+  <script src="js/vendorsNewData.js?v=20260814-2"></script>
+  <script src="js/vendorsNewModel.js?v=20260814-2"></script>
+  <script src="js/vendorsNewRepository.js?v=20260814-1"></script>
+  <script src="js/vendorsNewPage.js?v=20260814-3"></script>
+</body>
+</html>
