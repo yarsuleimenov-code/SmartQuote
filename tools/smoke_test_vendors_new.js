@@ -12,45 +12,48 @@ vm.runInContext(fs.readFileSync("js/vendorsNewModel.js", "utf8"), context);
 
 const Model = context.window.VendorsNewModel;
 const directory = Model.normalizeDirectory(context.window.VendorsNewPreview);
-const now = new Date("2026-08-14T12:00:00Z");
+const now = new Date("2026-08-20T12:00:00Z");
 
 assert(directory.schema_version === 2, "Snapshot must use schema v2.");
-assert(directory.catalog_items.length === 90, "Snapshot must contain all 90 normalized catalog items.");
-assert(directory.catalog_items.filter((item) => item.kind === "Service").length === 26, "All 26 Services groups must be accounted for.");
-assert(directory.vendors.length === 56 && directory.offerings.length === 123 && directory.contacts.length === 52, "Snapshot entity counts changed unexpectedly.");
+assert(directory.source_name === "Vendor Directory v2", "Snapshot must identify the normalized source.");
+assert(directory.catalog_items.length === 84, "Snapshot must contain all 84 governed catalog items.");
+assert(directory.catalog_items.filter((item) => item.kind === "Service").length === 20, "Snapshot must preserve 20 governed service needs.");
+assert(directory.vendors.length === 67 && directory.offerings.length === 123 && directory.contacts.length === 168, "Snapshot entity counts changed unexpectedly.");
+assert(directory.data_review.length === 113, "Every open Vendor Directory v2 review row must be represented.");
 assert(directory.offerings.every((offer) => offer.preferred === false), "Source snapshot must not assign Preferred automatically.");
 assert(!/venmo|paypal/i.test(JSON.stringify(context.window.VendorsNewPreview)), "Payment handles must not be exposed in the bundled snapshot.");
 
 const defaultCatalog = Model.filterCatalog(directory, {}, now);
-assert(defaultCatalog.length === 90, "Standard catalog must expose every active normalized item.");
-assert(Model.filterCatalog(directory, { query: "auto service", type: "Service" }, now).some((item) => item.name === "Auto service"), "Auto service must be searchable.");
-assert(Model.filterCatalog(directory, { query: "document notarization", type: "Service" }, now).some((item) => item.item_id === "svc_notary"), "Notary alias search must work.");
-assert(Model.filterCatalog(directory, { query: "ELD support", type: "Service" }, now).some((item) => item.item_id === "svc_eld_monitoring"), "ELD service aliases must be searchable.");
-assert(Model.filterCatalog(directory, { query: "Planet Auto Tags" }, now).some((item) => item.item_id === "svc_notary"), "Catalog search must include every linked vendor.");
-const servicesByCategory = Model.filterCatalog(directory, { category: "vcat_services" }, now);
-assert(servicesByCategory.length === 26 && servicesByCategory.every((item) => item.kind === "Service"), "Category filtering must use stable category IDs.");
+assert(defaultCatalog.length === 84, "Standard catalog must expose every active governed item.");
+assert(Model.filterCatalog(directory, { query: "auto service", type: "Service" }, now).some((item) => item.item_id === "ITEM-SVC-0003"), "Auto-service alias search must work.");
+assert(Model.filterCatalog(directory, { query: "Notary", type: "Service" }, now).some((item) => item.item_id === "ITEM-SVC-0013"), "Notary alias search must work.");
+assert(Model.filterCatalog(directory, { query: "ELD", type: "Service" }, now).some((item) => item.item_id === "ITEM-SVC-0008"), "ELD service alias search must work.");
+assert(Model.filterVendors(directory, { query: "ryan.geoghegan@1stdibs.com" }).some((vendor) => vendor.name === "1stDibs"), "Vendor search must include normalized contact values.");
+assert(Model.filterCatalog(directory, { region: "NJ1" }, now).length > 0, "Branch filtering must use normalized offering coverage.");
 
-const eldProduct = directory.catalog_items.find((item) => item.item_id === "prd_eld_b034e9af");
-const eldService = directory.catalog_items.find((item) => item.item_id === "svc_eld_monitoring");
+const eldProduct = directory.catalog_items.find((item) => item.item_id === "ITEM-PRD-0057");
+const eldService = directory.catalog_items.find((item) => item.item_id === "ITEM-SVC-0008");
 assert(eldProduct?.kind === "Product" && eldService?.kind === "Service", "ELD device and monitoring service must remain separate entities.");
-assert(directory.catalog_items.filter((item) => item.name === "Fire Extinguisher 5BC").length === 1, "Vehicle checklist must reuse the canonical fire extinguisher.");
-assert(directory.catalog_items.filter((item) => item.name === "Emergencies Reflective Triangles").length === 1, "Vehicle checklist must reuse canonical reflective triangles.");
 
-const vehicleList = directory.lists.find((list) => list.list_id === "lst_new_vehicle");
+const vehicleList = directory.lists.find((list) => list.list_id === "LIST-FOR-NEW-VEHICLE");
 assert(vehicleList.item_ids.length === 14 && new Set(vehicleList.item_ids).size === 14, "For new vehicle must contain 14 canonical item links.");
 assert(vehicleList.item_ids.every((id) => directory.catalog_items.some((item) => item.item_id === id)), "For new vehicle must not contain orphan item links.");
+assert(vehicleList.item_ids.every((id) => directory.catalog_items.find((item) => item.item_id === id)?.for_new_vehicle), "Working list must be generated only from governed flags.");
 
-const notary = Model.analyzeItem(directory, "svc_notary", now);
+const notary = Model.analyzeItem(directory, "ITEM-SVC-0013", now);
 assert(notary.preferredOffer === null && !notary.hasComparablePrices, "Notary must show Not assigned and no comparable prices.");
-const firstAidOffer = directory.offerings.find((offer) => offer.offering_id === "off_prd_first_aid_unknown");
-assert(Model.comparisonBasis(firstAidOffer).reason === "Price not recorded", "Missing product prices must not be mislabeled as Quote required.");
-const staleOffer = Model.analyzeItem(directory, "prd_storage_bin_98c0d5b1", now).offers[0];
-assert(staleOffer.freshness.code === "stale", "Known Equipment verification dates must be shown as stale after 90 days.");
+const itemById = new Map(directory.catalog_items.map((item) => [item.item_id, item]));
+const quoteProductOffer = directory.offerings.find((offer) => itemById.get(offer.item_id)?.kind === "Product" && offer.price_state === "Quote required");
+assert(quoteProductOffer && Model.comparisonBasis(quoteProductOffer).reason === "Quote required", "Explicit quote-required product offers must not enter price comparison.");
+const staleOffer = directory.offerings.find((offer) => offer.verified_at && Model.freshness(offer.verified_at, now).code === "stale");
+assert(staleOffer, "Known verification dates must remain visible to the freshness model.");
+const draftVendor = directory.vendors.find((vendor) => vendor.status === "Draft");
+const draftOffer = directory.offerings.find((offer) => offer.status === "Draft");
+assert(draftVendor && !Model.vendorEligible(draftVendor), "Draft vendors must be excluded from recommendations.");
+assert(draftOffer && !Model.offeringActive(draftOffer), "Draft offerings must be excluded from recommendations.");
 
 const issues = Model.reviewIssues(directory, now);
-assert(issues.some((issue) => issue.type === "Catalog review"), "New source mappings must appear in Data review.");
-assert(issues.some((issue) => issue.type === "Vendor review"), "Unconfirmed vendor identities must appear in Data review.");
-assert(issues.some((issue) => issue.type === "Freshness"), "Stale and Never verified offers must appear in Data review.");
+assert(issues.length === 113 && issues.some((issue) => issue.type === "INCOMPLETE"), "Source-owned open issues must appear in Data review without synthetic duplication.");
 
 // Independent fixture protects the accepted comparison rules even though the
 // real source currently lacks a fully comparable price group.
@@ -89,13 +92,14 @@ assert(page.includes("Price not recorded") && page.includes("Bundled snapshot"),
 assert(page.includes("configureToolbar(view)"), "Search and filters must remain contextual.");
 const repository = fs.readFileSync("js/vendorsNewRepository.js", "utf8");
 assert(repository.includes("AbortSignal.timeout(15000)"), "Live GET must retain a bounded timeout.");
-assert(repository.includes("currentEnough") && repository.includes("older than the confirmed Vendor list snapshot"), "An older API response must not replace the confirmed snapshot.");
+assert(repository.includes("currentEnough") && repository.includes("older than the confirmed Vendor Directory v2 snapshot"), "An older API response must not replace the confirmed snapshot.");
 assert(!repository.includes("method: \"POST\"") && !repository.includes("method: 'POST'"), "Vendors_new repository must remain GET-only.");
+assert(fs.existsSync("tools/build_vendors_new_snapshot_v2.py"), "Normalized snapshot builder must remain available.");
 
 console.log(JSON.stringify({
   status: "passed",
   catalog_items: defaultCatalog.length,
-  service_items: servicesByCategory.length,
+  service_items: directory.catalog_items.filter((item) => item.kind === "Service").length,
   vendors: directory.vendors.length,
   offerings: directory.offerings.length,
   contacts: directory.contacts.length,

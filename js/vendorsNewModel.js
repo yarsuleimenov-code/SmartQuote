@@ -27,6 +27,7 @@
     }));
     const offerings = array(raw.offerings).map((offering) => ({
       ...offering,
+      regions: parseJsonArray(offering.regions ?? offering.regions_json),
       preferred: offering.preferred === true || lower(offering.preferred) === "true",
       price_state: offering.price_state || (offering.price === null || offering.price === undefined || offering.price === "" ? "Quote required" : "Numeric"),
       price_unit: offering.price_unit || offering.unit || "",
@@ -42,6 +43,7 @@
       status: offering.status || "Active"
     }));
     const contacts = array(raw.contacts);
+    const dataReview = array(raw.data_review);
     const lists = array(raw.lists).map((list) => ({
       ...list,
       item_ids: parseJsonArray(list.item_ids ?? list.item_ids_json)
@@ -59,7 +61,8 @@
       vendors,
       offerings,
       contacts,
-      lists
+      lists,
+      data_review: dataReview
     };
   }
 
@@ -74,11 +77,11 @@
   }
 
   function vendorEligible(vendor) {
-    return Boolean(vendor) && !isArchived(vendor) && !["inactive", "blocked"].includes(lower(vendor.status));
+    return Boolean(vendor) && !isArchived(vendor) && !["inactive", "blocked", "draft"].includes(lower(vendor.status));
   }
 
   function offeringActive(offering) {
-    return Boolean(offering) && !isArchived(offering) && !["inactive", "blocked"].includes(lower(offering.status));
+    return Boolean(offering) && !isArchived(offering) && !["inactive", "blocked", "draft"].includes(lower(offering.status));
   }
 
   function known(value) {
@@ -188,7 +191,7 @@
       if (filters.category && filters.category !== "All" && item.category_id !== filters.category) return false;
       if (query && !searchableItemText(directory, item).includes(query)) return false;
       const offers = directory.offerings.filter((offer) => offer.item_id === item.item_id && !isArchived(offer));
-      if (filters.region && filters.region !== "All" && !offers.some((offer) => offer.region === filters.region || array(vendorMap.get(offer.vendor_id)?.regions).includes(filters.region))) return false;
+      if (filters.region && filters.region !== "All" && !offers.some((offer) => offer.region === filters.region || array(offer.regions).includes(filters.region) || (!array(offer.regions).length && array(vendorMap.get(offer.vendor_id)?.regions).includes(filters.region)))) return false;
       if (filters.vendorStatus && filters.vendorStatus !== "All" && !offers.some((offer) => vendorMap.get(offer.vendor_id)?.status === filters.vendorStatus)) return false;
       if (filters.freshness && filters.freshness !== "All" && !offers.some((offer) => freshness(offer.verified_at, now).code === filters.freshness)) return false;
       return true;
@@ -197,6 +200,11 @@
 
   function filterVendors(directory, filters = {}) {
     const query = lower(filters.query);
+    const contactsByVendor = new Map();
+    directory.contacts.forEach((contact) => {
+      if (!contactsByVendor.has(contact.vendor_id)) contactsByVendor.set(contact.vendor_id, []);
+      contactsByVendor.get(contact.vendor_id).push(contact);
+    });
     return directory.vendors.filter((vendor) => {
       if (isArchived(vendor)) return false;
       if (filters.region && filters.region !== "All" && !array(vendor.regions).includes(filters.region)) return false;
@@ -204,7 +212,8 @@
       if (!query) return true;
       const relatedOffers = directory.offerings.filter((offer) => offer.vendor_id === vendor.vendor_id && !isArchived(offer));
       const itemMap = new Map(directory.catalog_items.map((item) => [item.item_id, item]));
-      const haystack = lower([vendor.name, vendor.notes, vendor.email, vendor.phone, ...relatedOffers.flatMap((offer) => [itemMap.get(offer.item_id)?.name, offer.terms, offer.comment])].join(" "));
+      const contacts = contactsByVendor.get(vendor.vendor_id) || [];
+      const haystack = lower([vendor.name, vendor.notes, vendor.email, vendor.phone, ...contacts.flatMap((contact) => [contact.name, contact.role, contact.channel, contact.value, contact.email, contact.phone]), ...relatedOffers.flatMap((offer) => [itemMap.get(offer.item_id)?.name, offer.terms, offer.comment])].join(" "));
       return haystack.includes(query);
     });
   }
@@ -224,6 +233,28 @@
   function reviewIssues(directory, now = new Date()) {
     const vendorMap = new Map(directory.vendors.map((entry) => [entry.vendor_id, entry]));
     const itemMap = new Map(directory.catalog_items.map((entry) => [entry.item_id, entry]));
+    const offerMap = new Map(directory.offerings.map((entry) => [entry.offering_id, entry]));
+    const contactMap = new Map(directory.contacts.map((entry) => [entry.contact_id, entry]));
+    if (directory.data_review.length) {
+      return directory.data_review.map((review) => {
+        const entityType = text(review.entity_type).toUpperCase();
+        const entityId = review.entity_id;
+        const offer = offerMap.get(entityId);
+        const contact = contactMap.get(entityId);
+        const record = entityType === "CATALOG_ITEM"
+          ? itemMap.get(entityId)?.name
+          : entityType === "ORGANIZATION"
+            ? vendorMap.get(entityId)?.name
+            : entityType === "OFFERING"
+              ? `${itemMap.get(offer?.item_id)?.name || offer?.item_id || entityId} · ${vendorMap.get(offer?.vendor_id)?.name || offer?.vendor_id || "Unknown vendor"}`
+              : entityType === "CONTACT"
+                ? contact?.name || contact?.value
+                : entityId;
+        const issueType = text(review.issue_type).toUpperCase();
+        const severity = issueType === "ARCHIVED" ? "archived" : (issueType.startsWith("CONFLICT") || issueType.startsWith("INVALID")) ? "critical" : issueType === "INCOMPLETE" ? "missing" : "warning";
+        return { severity, type: review.issue_type || "Data review", record: record || entityId, message: review.issue_description || "Review required", entity_id: entityId };
+      });
+    }
     const issues = [];
     directory.offerings.forEach((offer) => {
       const vendor = vendorMap.get(offer.vendor_id);

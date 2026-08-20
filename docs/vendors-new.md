@@ -1,6 +1,6 @@
 # Vendors_new
 
-Status: WORKING READ-ONLY PROTOTYPE. Owner: Operations / Administration. Updated: 2026-08-14.
+Status: WORKING READ-ONLY PROTOTYPE. Owner: Operations / Administration. Updated: 2026-08-20.
 
 ## Decision and scope
 
@@ -171,15 +171,15 @@ Current limitation: there is no complete trusted authorization boundary. Hiding 
 
 ## 10. Implementation and QA
 
-Implemented: `vendors_new.html`, `assets/vendors-new.css`, `js/vendorsNewData.js`, `js/vendorsNewModel.js`, `js/vendorsNewRepository.js`, `js/vendorsNewPage.js`, `tools/build_vendors_new_snapshot.py`, and `tools/smoke_test_vendors_new.js`.
+Implemented: `vendors_new.html`, `assets/vendors-new.css`, `js/vendorsNewData.js`, `js/vendorsNewModel.js`, `js/vendorsNewRepository.js`, `js/vendorsNewPage.js`, `tools/build_vendors_new_snapshot_v2.py`, and `tools/smoke_test_vendors_new.js`.
 
-The 2026-08-14 read-only browser review of `Vendor list` is represented by a reproducible bundled snapshot: 5 categories, 90 normalized catalog items, 56 vendors, 123 offerings, 52 contacts and 1 list. All 26 source service groups are accounted for. `ELD monitoring and support` is a Service distinct from the physical `ELD` Product. `For new vehicle` links 14 canonical catalog items and no longer duplicates the fire extinguisher or reflective triangles. New or ambiguous source mappings remain `Needs review`; unconfirmed vendors are inactive and therefore ineligible for Preferred or Best price.
+The 2026-08-20 bundled snapshot is generated from the normalized `Vendor Directory v2` workbook: 12 categories, 84 catalog items (20 services and 64 products), 67 organizations, 123 offerings, 168 public contacts, 113 open review items and 1 generated list. Contact-only organizations and marketplaces remain contacts/vendors rather than false service items. `ELD monitoring and support` remains a Service distinct from the physical `ELD` Product. `For new vehicle` is generated from 14 governed item flags. Draft and inactive organizations/offerings are visible for context but ineligible for Preferred or Best price.
 
-The source contains no explicit Preferred assignments, so the snapshot contains zero. Missing product prices display `Price not recorded`; quote-based services display `Quote required`. Six known Equipment verification dates are preserved and currently evaluate as `Stale` under the existing 90-day rule. All other missing verification dates display `Never verified`. The repository remains GET-only and accepts a remote directory only when its schema and snapshot are at least as current as the confirmed bundled source.
+The `Selections` sheet contains no explicit Preferred assignments, so the snapshot contains zero. Numeric and `Quote required` states come from the governed offering/version records; quote-required offers never enter price comparison. The source-owned `DataReview` queue replaces duplicated synthetic review noise. Two contact rows containing payment handles are deliberately excluded from the public bundle. The repository remains GET-only and accepts a remote directory only when its schema and snapshot are at least as current as the confirmed bundled source.
 
-| Browser/E2E scenario (2026-08-14) | Result |
+| Browser/E2E scenario (2026-08-20) | Result |
 | --- | --- |
-| Product, service, alias and vendor search | Passed: 90 catalog items and all 26 service groups |
+| Product, service, alias, vendor and contact search | Passed: 84 catalog items and 20 governed service needs |
 | Region/status filters across all offers | Passed |
 | All item offers visible | Passed: active, stale, incomparable and inactive context |
 | Preferred absent in the source snapshot | Passed: 0 automatic assignments |
@@ -193,7 +193,7 @@ The source contains no explicit Preferred assignments, so the snapshot contains 
 | Fresh desktop/mobile browser console | Passed: no errors/warnings |
 | Production mutation | Not performed; repository has no write method |
 
-Automated model smoke: 90 items, 26 services, 56 vendors, 123 offerings, 52 contacts, 14 list links, 0 Preferred assignments and 208 explicit data-review issues. The independent comparison fixture confirms that inactive/different-basis prices cannot win and manual Preferred remains separate from Best price.
+Automated model smoke: 84 items, 20 services, 67 organizations, 123 offerings, 168 public contacts, 14 list links, 0 Preferred assignments and 113 source-owned data-review issues. The independent comparison fixture confirms that inactive/draft/different-basis offers cannot win and manual Preferred remains separate from Best price.
 
 ### SmartQuote design-system alignment
 

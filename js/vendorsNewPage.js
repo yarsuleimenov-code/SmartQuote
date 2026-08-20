@@ -95,9 +95,9 @@
   function sourceLabel() {
     const result = state.loadResult;
     const snapshot = result.source === "remote" ? state.directory.snapshot_at : result.cachedAt || state.directory.snapshot_at;
-    if (result.source === "remote") return `Live directory · Viewer · Snapshot ${formatDate(snapshot, true)}`;
-    if (result.source === "cache") return `Cached directory · Viewer · Snapshot ${formatDate(snapshot, true)}`;
-    return `Bundled snapshot · Viewer · Snapshot ${formatDate(snapshot, true)}`;
+    if (result.source === "remote") return `Live ${state.directory.source_name} · Viewer · Snapshot ${formatDate(snapshot, true)}`;
+    if (result.source === "cache") return `Cached ${state.directory.source_name} · Viewer · Snapshot ${formatDate(snapshot, true)}`;
+    return `Bundled ${state.directory.source_name} · Viewer · Snapshot ${formatDate(snapshot, true)}`;
   }
 
   function renderSource() {
@@ -155,7 +155,7 @@
 
     const search = $("vnSearch");
     const searchCopy = view === "vendors"
-      ? "Search vendors and related offers"
+      ? "Search vendors, contacts, and related offers"
       : view === "lists"
         ? "Search lists and items"
         : "Search products, services, aliases, and vendors";
@@ -273,7 +273,12 @@
   }
 
   function contactHtml(contact) {
-    return `<article class="vn-contact"><strong>${esc(contact.name)}</strong>${contact.role ? `<span class="vn-cell-subtext">${esc(contact.role)}</span>` : ""}<div>${contact.email ? `<a href="mailto:${esc(contact.email)}">${icon("mail")}${esc(contact.email)}</a>` : ""}${contact.phone ? `<a href="tel:${esc(contact.phone)}">${icon("phone")}${esc(contact.phone)}</a>` : ""}</div></article>`;
+    const label = contact.name || contact.role || contact.value || "Contact";
+    const website = contact.website ? `<a href="${esc(contact.website)}" target="_blank" rel="noopener">${icon("external-link")}${esc(contact.website)}</a>` : "";
+    const genericValue = !contact.email && !contact.phone && !contact.website && contact.value && contact.value !== label
+      ? `<span>${icon(contact.channel === "WEBSITE" ? "external-link" : "contact-round")}${esc(contact.value)}</span>`
+      : "";
+    return `<article class="vn-contact"><strong>${esc(label)}</strong>${contact.role && contact.role !== label ? `<span class="vn-cell-subtext">${esc(contact.role)}</span>` : ""}<div>${contact.email ? `<a href="mailto:${esc(contact.email)}">${icon("mail")}${esc(contact.email)}</a>` : ""}${contact.phone ? `<a href="tel:${esc(contact.phone)}">${icon("phone")}${esc(contact.phone)}</a>` : ""}${website}${genericValue}</div></article>`;
   }
 
   function renderLists() {

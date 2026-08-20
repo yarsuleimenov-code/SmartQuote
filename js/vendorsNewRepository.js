@@ -36,7 +36,7 @@
       error.code = payload?.code || `HTTP_${response.status}`;
       throw error;
     }
-    if (!currentEnough(payload)) throw new Error("The live directory is older than the confirmed Vendor list snapshot.");
+    if (!currentEnough(payload)) throw new Error("The live directory is older than the confirmed Vendor Directory v2 snapshot.");
     return payload;
   }
 
