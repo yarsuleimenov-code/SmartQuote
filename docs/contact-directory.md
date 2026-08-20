@@ -4,7 +4,7 @@ Status: WORKING READ-ONLY PREVIEW. Owner: BA / Operations. Updated: 2026-08-20.
 
 ## Purpose and scope
 
-`contacts_directory.html` separates organization/contact lookup from product purchasing and supplier-offer comparison. The preview supports contact, organization, category, method and branch search without changing `/vendors`, `/vendors_new` or production workbooks. It is registered as a public Beta item in Knowledge Base and does not require Admin Login.
+`contacts_directory.html` separates contact lookup from product purchasing and supplier-offer comparison. The public Beta opens as one complete contact table: organization, person, role, all contact methods, category, branch and status are visible without selecting a card. Search covers contact, organization, category, email, phone and other normalized methods; branch, category and status filters narrow the same table. It does not change `/vendors`, `/vendors_new` or production workbooks and does not require Admin Login.
 
 The working source is [Contacts and Vendors new](https://docs.google.com/spreadsheets/d/1ldzI3X7tTe2eG7FejY-f18yRDAvD1-a3C60fQydkTQo/edit). BA edits the workbook directly during the temporary 2–4 month stage.
 
@@ -63,10 +63,10 @@ The deployed route and bundled snapshot are public. NJ1/CA1/CA2 controls demonst
 - `js/contactDirectoryData.js` — confirmed read-only snapshot;
 - `js/contactDirectoryModel.js` — search, relationships and visibility rules;
 - `js/contactDirectoryRepository.js` — GET-only remote/cache/bundled loading;
-- `js/contactDirectoryPage.js` — Contacts, Organizations and Data Review UI;
+- `js/contactDirectoryPage.js` — unified searchable contacts table;
 - `tools/smoke_test_contact_directory.js` — model, security-rule and route regression checks.
 
-The page reuses the Operational Tower sidebar, SmartQuote header, slate/teal tokens, tabs, search controls, result rail, detail layout, states, dialog, source footer and responsive breakpoints.
+The page reuses the Operational Tower sidebar, SmartQuote header, slate/teal tokens, search controls, table, states, source footer and responsive breakpoints. Organization cards, contact cards, section tabs, role preview and Data Review were intentionally removed from the public screen to keep lookup direct. Data Review remains in the normalized source for BA maintenance and smoke validation.
 
 ## Acceptance gates
 

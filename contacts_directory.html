@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css">
   <script src="assets/vendor/lucide-0.468.0.js"></script>
   <link rel="stylesheet" href="assets/vendors-new.css?v=20260814-3">
-  <link rel="stylesheet" href="assets/contact-directory.css?v=20260820-1">
+  <link rel="stylesheet" href="assets/contact-directory.css?v=20260820-2">
 </head>
 <body class="bg-slate-100 text-slate-700">
   <a class="vn-skip-link" href="#cdMainContent">Skip to contact directory</a>
@@ -23,18 +23,11 @@
             <h1 class="text-lg font-bold text-slate-900">Contact Directory</h1>
             <span class="vn-header-status"><i data-lucide="eye"></i>Read-only preview</span>
           </div>
-          <p class="text-xs text-slate-500">Find organizations and the right contact for a business need.</p>
+          <p class="text-xs text-slate-500">All contacts in one searchable directory.</p>
         </div>
-        <button id="cdAccessInfo" class="vn-button vn-access-button" type="button"><i data-lucide="shield-alert"></i>Visibility preview</button>
       </header>
 
       <div class="vn-page p-4 lg:p-5">
-        <nav class="vn-nav" role="tablist" aria-label="Contact directory sections">
-          <button id="cdTabContacts" class="vn-nav-item is-active" type="button" role="tab" data-view="contacts" aria-selected="true" aria-controls="cdContactsView" tabindex="0"><i data-lucide="contact"></i><span>Contacts</span></button>
-          <button id="cdTabOrganizations" class="vn-nav-item" type="button" role="tab" data-view="organizations" aria-selected="false" aria-controls="cdOrganizationsView" tabindex="-1"><i data-lucide="building-2"></i><span>Organizations</span></button>
-          <button id="cdTabReview" class="vn-nav-item" type="button" role="tab" data-view="review" aria-selected="false" aria-controls="cdReviewView" tabindex="-1"><i data-lucide="shield-alert"></i><span>Data review</span></button>
-        </nav>
-
         <section id="cdToolbar" class="cd-toolbar" aria-label="Contact search and filters">
           <label class="vn-search">
             <span class="sr-only">Search organizations, contacts, roles, categories, email, and phone</span>
@@ -45,7 +38,6 @@
             <i data-lucide="list-filter"></i><span>Filters</span><strong id="cdActiveFilterCount"></strong><i data-lucide="chevron-down"></i>
           </button>
           <div id="cdFilters" class="cd-filters">
-            <label><span class="sr-only">Access preview</span><select id="cdRole"><option value="Admin">Admin preview</option><option value="Viewer">Branch viewer preview</option></select></label>
             <label><span class="sr-only">Branch</span><select id="cdBranch"><option value="All">All branches</option></select></label>
             <label><span class="sr-only">Category</span><select id="cdCategory"><option value="All">All categories</option></select></label>
             <label><span class="sr-only">Status</span><select id="cdStatus"><option value="All">All statuses</option><option>Active</option><option>Draft</option><option>Inactive</option></select></label>
@@ -53,7 +45,6 @@
           </div>
         </section>
 
-        <div id="cdSecurityBanner" class="vn-state-banner" role="status"><strong>Visibility preview.</strong> Branch filtering demonstrates the intended rules, but the bundled browser data is not a security boundary.</div>
         <div id="cdSourceBanner" class="vn-state-banner is-hidden" role="status"></div>
 
         <section id="cdLoading" class="vn-loading" aria-live="polite">
@@ -61,36 +52,20 @@
           <div><strong>Loading contact directory</strong><p>Checking the read-only source and confirmed snapshot.</p></div>
         </section>
 
-        <section id="cdContactsView" class="vn-workspace cd-workspace is-hidden" role="tabpanel" aria-labelledby="cdTabContacts">
-          <aside class="vn-result-rail" aria-label="Contact results">
-            <header><strong id="cdContactCount">Contacts</strong><i data-lucide="arrow-down-up"></i></header>
-            <div id="cdContactResults" class="vn-result-list"></div>
-            <div id="cdContactEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No contacts found</strong><p>Try another term, branch, or category.</p></div>
-          </aside>
-          <article id="cdContactDetail" class="vn-detail cd-detail" aria-live="polite"></article>
-        </section>
-
-        <section id="cdOrganizationsView" class="vn-workspace cd-workspace is-hidden" role="tabpanel" aria-labelledby="cdTabOrganizations">
-          <aside class="vn-result-rail" aria-label="Organization results">
-            <header><strong id="cdOrganizationCount">Organizations</strong><i data-lucide="arrow-down-up"></i></header>
-            <div id="cdOrganizationResults" class="vn-result-list"></div>
-            <div id="cdOrganizationEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No organizations found</strong><p>Try another name, branch, or category.</p></div>
-          </aside>
-          <article id="cdOrganizationDetail" class="vn-detail cd-detail" aria-live="polite"></article>
-        </section>
-
-        <section id="cdReviewView" class="vn-review is-hidden" role="tabpanel" aria-labelledby="cdTabReview">
-          <header class="vn-section-heading">
-            <div><h2>Data review</h2><p>Branch visibility and category mappings that require BA confirmation.</p></div>
+        <section id="cdDirectoryView" class="cd-directory is-hidden" aria-labelledby="cdContactCount">
+          <header class="cd-table-heading">
+            <strong id="cdContactCount" aria-live="polite">Contacts</strong>
+            <span>All matching contacts are shown below</span>
           </header>
-          <div class="vn-review-summary" id="cdReviewSummary"></div>
-          <div id="cdReviewRestricted" class="vn-empty is-hidden"><i data-lucide="lock-keyhole"></i><strong>Admin preview required</strong><p>Data Review is not available in branch-viewer context.</p></div>
-          <div id="cdReviewTableFrame" class="vn-table-frame">
-            <table class="vn-review-table">
-              <thead><tr><th>Issue</th><th>Record</th><th>Reason</th><th>Severity</th></tr></thead>
-              <tbody id="cdReviewRows"></tbody>
+          <div id="cdContactTableFrame" class="vn-table-frame cd-table-frame">
+            <table class="cd-table">
+              <thead>
+                <tr><th>Organization</th><th>Contact</th><th>Role</th><th>Contact details</th><th>Category</th><th>Branch</th><th>Status</th></tr>
+              </thead>
+              <tbody id="cdContactRows"></tbody>
             </table>
           </div>
+          <div id="cdContactEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No contacts found</strong><p>Try another search term or reset the filters.</p></div>
         </section>
 
         <footer class="vn-source-footer">
@@ -102,26 +77,10 @@
     </main>
   </div>
 
-  <dialog id="cdAccessDialog" class="vn-dialog">
-    <form method="dialog">
-      <header><i data-lucide="shield-alert"></i><div><h2>Visibility is a preview</h2><p>Trusted authorization is not connected</p></div><button value="close" aria-label="Close"><i data-lucide="x"></i></button></header>
-      <div class="vn-dialog-body">
-        <p>The role and branch controls demonstrate the accepted fail-closed rules. They do not protect the bundled snapshot from technical inspection.</p>
-        <dl>
-          <div><dt>Admin preview</dt><dd>Shows all non-archived contacts and Data Review.</dd></div>
-          <div><dt>Branch viewer</dt><dd>Shows only ALL_BRANCHES or explicitly assigned contacts for one branch.</dd></div>
-          <div><dt>Production requirement</dt><dd>An authenticated backend must filter records before sending them to the browser.</dd></div>
-        </dl>
-        <p class="vn-callout">No contact, organization, category, or access record can be changed from this page.</p>
-      </div>
-      <footer><button class="vn-button" value="close">Close</button></footer>
-    </form>
-  </dialog>
-
   <script src="sidebar.js?v=20260820-contact-directory"></script>
   <script src="js/contactDirectoryData.js?v=20260820-1"></script>
   <script src="js/contactDirectoryModel.js?v=20260820-1"></script>
   <script src="js/contactDirectoryRepository.js?v=20260820-1"></script>
-  <script src="js/contactDirectoryPage.js?v=20260820-1"></script>
+  <script src="js/contactDirectoryPage.js?v=20260820-2"></script>
 </body>
 </html>

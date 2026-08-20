@@ -57,7 +57,9 @@ assert(Model.reviewIssues(directory, { role: "Viewer", branch: "NJ1" }).length =
 const html = fs.readFileSync("contacts_directory.html", "utf8");
 const repository = fs.readFileSync("js/contactDirectoryRepository.js", "utf8");
 const navigation = fs.readFileSync("js/navigationConfig.js", "utf8");
-assert(html.includes("Visibility preview") && html.includes("Contact Directory"), "Page must disclose its visibility-preview scope.");
+assert(html.includes("Contact Directory") && html.includes('id="cdContactRows"'), "Page must render the unified contact table.");
+assert(html.includes("Organization</th><th>Contact</th>") && html.includes("Contact details"), "Contact table must expose organization, person, and contact methods together.");
+assert(!html.includes("cdContactDetail") && !html.includes("cdOrganizationDetail") && !html.includes("role=\"tab\""), "Directory must not restore cards or section tabs.");
 assert(repository.includes('method: "GET"') && !repository.includes('method: "POST"'), "Repository must remain GET-only.");
 assert(navigation.includes('page("contact-directory", "Contact Directory", "contacts_directory.html"'), "Accepted preview route must be registered in Knowledge Base.");
 
