@@ -76,11 +76,13 @@ Source: [Item Catalog](./item-catalog.md).
 
 `vendors_new.html` is the separate catalog-first read-only prototype and the active Knowledge Base navigation target. It searches products, services, aliases, vendors, contacts and all offerings; separates manual `Preferred` from computed `Best comparable price`; exposes statuses, comparison reasons, lists, source-owned data review and source-aware fallback. Its confirmed 2026-08-20 bundled snapshot is generated from the normalized `Vendor Directory v2` workbook and contains 12 categories, 84 catalog items (20 services and 64 products), 67 organizations, 123 offerings, 168 public contact records, 113 open review items and a 14-item `For new vehicle` list. Contact-only organizations are no longer misrepresented as services, and payment handles are excluded from the public bundle. The GET-only adapter rejects an older API response instead of silently replacing this confirmed snapshot. Administrative controls remain unavailable until trusted RBAC and versioned write endpoints exist. No production workbook mutation was performed.
 
+`contacts_directory.html` is a separate contacts-first read-only preview registered as a public Beta item in Knowledge Base and does not require Admin Login. Its normalized source is `Contacts and Vendors new`: 67 organizations, 79 contacts, 117 contact methods, 3 branches, 15 explicit contact-branch mappings, 62 organization-category mappings and 84 open review issues. Admin preview exposes all non-archived contacts; branch-viewer preview filters contacts assigned to NJ1, CA1 or CA2. The bundled snapshot is public and branch switching remains a UX demonstration, not row-level authorization. Two payment-handle source rows were excluded.
+
 ### Frozen historical snapshot
 
 `vendors.html` is the MVP purchasing directory for products, services, vendors, offerings, contacts, and saved lists. It reuses the authenticated proxy / Google Apps Script repository pattern, stable IDs, optimistic versioning, cache-only read fallback, soft archive, and audit events. On 2026-07-21 the approved mapping was imported into the release workbook: 5 categories, 84 items, 54 business vendors, 113 offerings, 52 contacts, 1 list, and 275 lineage rows. The accepted Preview import and 13/13 dry-run checks cleared the Production release gate. Pricing logic remains unchanged; inactive vendors stay inactive, no preferred offering is assigned automatically, and 7–11 second Apps Script cold reads remain a known non-blocking limitation.
 
-Sources: [Vendors_new](./vendors-new.md) and frozen [Vendors & Purchasing](./vendors-purchasing-directory.md).
+Sources: [Vendors_new](./vendors-new.md), [Contact Directory](./contact-directory.md), and frozen [Vendors & Purchasing](./vendors-purchasing-directory.md).
 
 ### My Bonus boundary
 

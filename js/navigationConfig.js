@@ -194,6 +194,7 @@
         permissions: permissions(),
         items: [
           page("vendors-purchasing", "Vendors & Purchasing", "vendors_new.html", "beta", "prototype", "knowledge-base", 5),
+          page("contact-directory", "Contact Directory", "contacts_directory.html", "beta", "prototype", "knowledge-base", 7),
           planned("user-guides", "User Guides", "knowledge-base", 10),
           planned("sop", "SOP", "knowledge-base", 20),
           planned("business-processes", "Business Processes", "knowledge-base", 30),

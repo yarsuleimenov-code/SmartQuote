@@ -65,6 +65,11 @@ assert.strictEqual(routePlanning.navigationStatus, "beta");
 const vendorsDirectory = byModule["knowledge-base"].items.find((item) => item.id === "vendors-purchasing");
 assert(vendorsDirectory, "Vendors & Purchasing must be registered in Knowledge Base.");
 assert.strictEqual(vendorsDirectory.target.href, "vendors_new.html", "Vendors & Purchasing must open the accepted Vendors_new page.");
+const contactDirectory = byModule["knowledge-base"].items.find((item) => item.id === "contact-directory");
+assert(contactDirectory, "Contact Directory must be registered in Knowledge Base.");
+assert.strictEqual(contactDirectory.target.href, "contacts_directory.html");
+assert.strictEqual(contactDirectory.navigationStatus, "beta");
+assert.deepStrictEqual(Array.from(contactDirectory.legacyVisibility), ["admin", "basic"], "Contact Directory must be visible without Admin Login.");
 const broker = byModule["broker-calculator"];
 const estimateDocument = broker.items.find((item) => item.id === "estimate-document");
 assert(estimateDocument, "Estimate Document must be in Broker Calculator.");
@@ -162,6 +167,8 @@ for (const publicModule of ["ceo", "engine", "logistics"]) {
   assert(basicModules.some((module) => module.id === publicModule), `${publicModule} must be public.`);
 }
 assert(basicModules.flatMap((module) => module.items).some((item) => item.id === "actual-trip-data"), "Actual Trip Data must be public.");
+assert(basicModules.flatMap((module) => module.items).some((item) => item.id === "contact-directory"), "Contact Directory must be shown without Admin Login.");
+assert(adminModules.flatMap((module) => module.items).some((item) => item.id === "contact-directory"), "Contact Directory must remain available to an admin session.");
 assert.strictEqual(adminModules.length, 9, "Admin must see all nine modules.");
 assert(adminModules.some((module) => module.id === "administration"), "Admin navigation must expose Administration.");
 assert.deepStrictEqual(

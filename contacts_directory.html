@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Directory · SmartQuote</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="assets/prototype-baseline.css">
+  <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css">
+  <script src="assets/vendor/lucide-0.468.0.js"></script>
+  <link rel="stylesheet" href="assets/vendors-new.css?v=20260814-3">
+  <link rel="stylesheet" href="assets/contact-directory.css?v=20260820-1">
+</head>
+<body class="bg-slate-100 text-slate-700">
+  <a class="vn-skip-link" href="#cdMainContent">Skip to contact directory</a>
+  <div class="min-h-screen flex">
+    <div id="sidebar"></div>
+    <main id="cdMainContent" class="vn-main w-full min-w-0" tabindex="-1">
+      <header class="vn-page-header min-h-16 bg-white border-b border-slate-200 flex items-center justify-between gap-3 px-4 py-3 sticky top-0 z-30 lg:px-5">
+        <div class="min-w-0">
+          <p class="text-xs text-slate-400">Zaberman LLC / Knowledge Base</p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 class="text-lg font-bold text-slate-900">Contact Directory</h1>
+            <span class="vn-header-status"><i data-lucide="eye"></i>Read-only preview</span>
+          </div>
+          <p class="text-xs text-slate-500">Find organizations and the right contact for a business need.</p>
+        </div>
+        <button id="cdAccessInfo" class="vn-button vn-access-button" type="button"><i data-lucide="shield-alert"></i>Visibility preview</button>
+      </header>
+
+      <div class="vn-page p-4 lg:p-5">
+        <nav class="vn-nav" role="tablist" aria-label="Contact directory sections">
+          <button id="cdTabContacts" class="vn-nav-item is-active" type="button" role="tab" data-view="contacts" aria-selected="true" aria-controls="cdContactsView" tabindex="0"><i data-lucide="contact"></i><span>Contacts</span></button>
+          <button id="cdTabOrganizations" class="vn-nav-item" type="button" role="tab" data-view="organizations" aria-selected="false" aria-controls="cdOrganizationsView" tabindex="-1"><i data-lucide="building-2"></i><span>Organizations</span></button>
+          <button id="cdTabReview" class="vn-nav-item" type="button" role="tab" data-view="review" aria-selected="false" aria-controls="cdReviewView" tabindex="-1"><i data-lucide="shield-alert"></i><span>Data review</span></button>
+        </nav>
+
+        <section id="cdToolbar" class="cd-toolbar" aria-label="Contact search and filters">
+          <label class="vn-search">
+            <span class="sr-only">Search organizations, contacts, roles, categories, email, and phone</span>
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input id="cdSearch" data-testid="contact-search" type="search" autocomplete="off" placeholder="Search organization, contact, category, email, or phone">
+          </label>
+          <button id="cdMobileFilters" class="vn-mobile-filters" type="button" aria-expanded="false" aria-controls="cdFilters">
+            <i data-lucide="list-filter"></i><span>Filters</span><strong id="cdActiveFilterCount"></strong><i data-lucide="chevron-down"></i>
+          </button>
+          <div id="cdFilters" class="cd-filters">
+            <label><span class="sr-only">Access preview</span><select id="cdRole"><option value="Admin">Admin preview</option><option value="Viewer">Branch viewer preview</option></select></label>
+            <label><span class="sr-only">Branch</span><select id="cdBranch"><option value="All">All branches</option></select></label>
+            <label><span class="sr-only">Category</span><select id="cdCategory"><option value="All">All categories</option></select></label>
+            <label><span class="sr-only">Status</span><select id="cdStatus"><option value="All">All statuses</option><option>Active</option><option>Draft</option><option>Inactive</option></select></label>
+            <button id="cdReset" class="vn-text-action" type="button"><i data-lucide="rotate-ccw"></i>Reset</button>
+          </div>
+        </section>
+
+        <div id="cdSecurityBanner" class="vn-state-banner" role="status"><strong>Visibility preview.</strong> Branch filtering demonstrates the intended rules, but the bundled browser data is not a security boundary.</div>
+        <div id="cdSourceBanner" class="vn-state-banner is-hidden" role="status"></div>
+
+        <section id="cdLoading" class="vn-loading" aria-live="polite">
+          <span class="vn-spinner" aria-hidden="true"></span>
+          <div><strong>Loading contact directory</strong><p>Checking the read-only source and confirmed snapshot.</p></div>
+        </section>
+
+        <section id="cdContactsView" class="vn-workspace cd-workspace is-hidden" role="tabpanel" aria-labelledby="cdTabContacts">
+          <aside class="vn-result-rail" aria-label="Contact results">
+            <header><strong id="cdContactCount">Contacts</strong><i data-lucide="arrow-down-up"></i></header>
+            <div id="cdContactResults" class="vn-result-list"></div>
+            <div id="cdContactEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No contacts found</strong><p>Try another term, branch, or category.</p></div>
+          </aside>
+          <article id="cdContactDetail" class="vn-detail cd-detail" aria-live="polite"></article>
+        </section>
+
+        <section id="cdOrganizationsView" class="vn-workspace cd-workspace is-hidden" role="tabpanel" aria-labelledby="cdTabOrganizations">
+          <aside class="vn-result-rail" aria-label="Organization results">
+            <header><strong id="cdOrganizationCount">Organizations</strong><i data-lucide="arrow-down-up"></i></header>
+            <div id="cdOrganizationResults" class="vn-result-list"></div>
+            <div id="cdOrganizationEmpty" class="vn-empty is-hidden"><i data-lucide="search-x"></i><strong>No organizations found</strong><p>Try another name, branch, or category.</p></div>
+          </aside>
+          <article id="cdOrganizationDetail" class="vn-detail cd-detail" aria-live="polite"></article>
+        </section>
+
+        <section id="cdReviewView" class="vn-review is-hidden" role="tabpanel" aria-labelledby="cdTabReview">
+          <header class="vn-section-heading">
+            <div><h2>Data review</h2><p>Branch visibility and category mappings that require BA confirmation.</p></div>
+          </header>
+          <div class="vn-review-summary" id="cdReviewSummary"></div>
+          <div id="cdReviewRestricted" class="vn-empty is-hidden"><i data-lucide="lock-keyhole"></i><strong>Admin preview required</strong><p>Data Review is not available in branch-viewer context.</p></div>
+          <div id="cdReviewTableFrame" class="vn-table-frame">
+            <table class="vn-review-table">
+              <thead><tr><th>Issue</th><th>Record</th><th>Reason</th><th>Severity</th></tr></thead>
+              <tbody id="cdReviewRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="vn-source-footer">
+          <span id="cdSourceDot" class="vn-source-dot"></span>
+          <span id="cdSourceText">Loading source…</span>
+          <button id="cdRefresh" class="vn-text-action" type="button"><i data-lucide="refresh-cw"></i>Refresh data</button>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="cdAccessDialog" class="vn-dialog">
+    <form method="dialog">
+      <header><i data-lucide="shield-alert"></i><div><h2>Visibility is a preview</h2><p>Trusted authorization is not connected</p></div><button value="close" aria-label="Close"><i data-lucide="x"></i></button></header>
+      <div class="vn-dialog-body">
+        <p>The role and branch controls demonstrate the accepted fail-closed rules. They do not protect the bundled snapshot from technical inspection.</p>
+        <dl>
+          <div><dt>Admin preview</dt><dd>Shows all non-archived contacts and Data Review.</dd></div>
+          <div><dt>Branch viewer</dt><dd>Shows only ALL_BRANCHES or explicitly assigned contacts for one branch.</dd></div>
+          <div><dt>Production requirement</dt><dd>An authenticated backend must filter records before sending them to the browser.</dd></div>
+        </dl>
+        <p class="vn-callout">No contact, organization, category, or access record can be changed from this page.</p>
+      </div>
+      <footer><button class="vn-button" value="close">Close</button></footer>
+    </form>
+  </dialog>
+
+  <script src="sidebar.js?v=20260820-contact-directory"></script>
+  <script src="js/contactDirectoryData.js?v=20260820-1"></script>
+  <script src="js/contactDirectoryModel.js?v=20260820-1"></script>
+  <script src="js/contactDirectoryRepository.js?v=20260820-1"></script>
+  <script src="js/contactDirectoryPage.js?v=20260820-1"></script>
+</body>
+</html>

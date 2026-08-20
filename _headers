@@ -14,3 +14,12 @@
 
 /assets/vendor/*
   Cache-Control: public, max-age=31536000, immutable
+
+/sidebar.js
+  Cache-Control: no-cache
+
+/js/navigationConfig.js
+  Cache-Control: no-cache
+
+/js/navigation.js
+  Cache-Control: no-cache

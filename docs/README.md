@@ -33,6 +33,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Pricing Admin Sheets Setup](./pricing-admin-sheets-setup.md) | Explicit test integration setup | Separate test workbook and guarded write configuration | REFERENCE |
 | [Item Catalog](./item-catalog.md) | Item Catalog schema v3, broker-facing market sizes, Access Risk, API, storage, governance, and future Estimate boundary | Google Sheets master contract and implementation rules | CURRENT |
 | [Vendors_new](./vendors-new.md) | Catalog-first vendor directory, comparison rules, research, UX, data/API deltas and QA | Working read-only prototype and target business design | CURRENT |
+| [Contact Directory](./contact-directory.md) | Contacts-first directory, normalized source, branch visibility preview and migration QA | Working read-only preview; not in primary navigation | CURRENT |
 
 ## Historical and Decision Material
 
