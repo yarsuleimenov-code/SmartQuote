@@ -99,10 +99,10 @@ const financialOutput = result.calculationContract.financialOutput;
 const contract = context.window.CalculationContract;
 const quotedNetRevenue = financialOutput.brokerFee.netOrderRevenueAfterBrokerFee;
 
-assert(result.totals.finalPrice === 1470, "Production customer price must remain unchanged.");
-assert(result.routeEconomicsAudit.currentPrice === 1470, "Production shadow price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Route Economics v1 shadow price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Route Economics v2 shadow price must remain unchanged.");
+assert(result.totals.finalPrice === 1510, "Production customer price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.currentPrice === 1510, "Production shadow price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1780, "Route Economics v1 shadow price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1640, "Route Economics v2 shadow price must match the approved 35% margin baseline.");
 assert(result.totals.routeEconomicsActivationMode === "SHADOW", "Route Economics must remain in SHADOW.");
 
 const frozenQuote = JSON.stringify(financialOutput);

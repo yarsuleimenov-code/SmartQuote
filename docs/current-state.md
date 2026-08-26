@@ -126,6 +126,8 @@ Source: [Logistics / Actual Trip](./logistics-actual-trip.md).
 
 Current pricing runs locally in JavaScript. The confirmed regression baseline remains protected by smoke tests. Route Economics candidate values remain audit-only in `SHADOW` mode and do not replace customer price.
 
+The approved global production `marginRate` is `35%` markup on the approved cost base under variables version `baseline-2026-08-26-margin-35`. This is not the displayed gross-margin percentage. Browser storage created from the previous `baseline-2026-06-02` / `30%` baseline is migrated automatically; explicitly saved custom overrides remain unchanged. Existing Estimate snapshots remain frozen under their saved variables version.
+
 Quote flow:
 
 ```text

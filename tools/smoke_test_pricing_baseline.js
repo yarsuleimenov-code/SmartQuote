@@ -65,7 +65,7 @@ if (currentVariables.formulaVersion !== "route-pair-revenue-allocation-v1") {
   throw new Error(`Unexpected formulaVersion ${currentVariables.formulaVersion}.`);
 }
 
-if (currentVariables.variablesVersion !== "baseline-2026-06-02") {
+if (currentVariables.variablesVersion !== "baseline-2026-08-26-margin-35") {
   throw new Error(`Unexpected variablesVersion ${currentVariables.variablesVersion}.`);
 }
 
@@ -92,12 +92,12 @@ if (result.totals.accessFees !== 139) {
   throw new Error(`Expected baseline demo access fees to remain 139, got ${result.totals.accessFees}.`);
 }
 
-if (result.totals.rawPrice !== 1460.46) {
-  throw new Error(`Expected shadow-mode demo raw price to keep production value 1460.46, got ${result.totals.rawPrice}.`);
+if (result.totals.rawPrice !== 1507.75) {
+  throw new Error(`Expected approved 35% margin demo raw price 1507.75, got ${result.totals.rawPrice}.`);
 }
 
-if (result.totals.finalPrice !== 1470) {
-  throw new Error(`Expected shadow-mode demo final price to keep production value 1470, got ${result.totals.finalPrice}.`);
+if (result.totals.finalPrice !== 1510) {
+  throw new Error(`Expected approved 35% margin demo final price 1510, got ${result.totals.finalPrice}.`);
 }
 
 console.log(JSON.stringify({

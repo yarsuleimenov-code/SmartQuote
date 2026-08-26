@@ -118,9 +118,9 @@ const combinedHtml = [
   sections.actualRows,
 ].join("\n");
 
-assert(result.totals.finalPrice === 1470, "Production customer price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Route Economics v1 shadow price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Route Economics v2 shadow price must remain unchanged.");
+assert(result.totals.finalPrice === 1510, "Production customer price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1780, "Route Economics v1 shadow price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1640, "Route Economics v2 shadow price must match the approved 35% margin baseline.");
 assert(result.totals.routeEconomicsActivationMode === "SHADOW", "Route Economics activation mode must remain SHADOW.");
 
 assert(!sections.unavailable, "Expected Financial Output Contract v3 to render.");
@@ -132,7 +132,7 @@ assert(sections.stageRows.includes("Interstate"), "Stage table should render Int
 assert(sections.stageRows.includes("Order Level"), "Stage table should keep Order Level separate.");
 assert(sections.stageRows.includes("Total"), "Stage table should render a Total row.");
 assert(sections.stageRows.includes("$301.02"), "Pickup operational cost should render from stage.operationalCost.");
-assert(sections.stageRows.includes("$430.52"), "Pickup allocated revenue should render from stage.revenue.");
+assert(sections.stageRows.includes("$444.40"), "Pickup allocated revenue should render from stage.revenue.");
 
 assert(sections.stageRevenueMethod === "PROPORTIONAL_TO_FULLY_ALLOCATED_COST", "Expected provisional revenue allocation method.");
 assert(sections.stageRevenueStatus === "PROVISIONAL_NOT_OWNER_APPROVED", "Expected provisional revenue allocation status.");
@@ -304,7 +304,7 @@ assert(!breakdownJs.includes("totals."), "Cost Breakdown UI must not read legacy
 assert(!breakdownJs.includes("totals.margin"), "Cost Breakdown UI must not read totals.margin.");
 assert(!breakdownJs.includes("stageBreakdown"), "Cost Breakdown UI must not read legacy stageBreakdown.");
 assert(!breakdownJs.includes("routeEconomics.orderInterstateRevenue"), "Cost Breakdown UI must not read legacy route economics sell revenue.");
-assert(combinedHtml.includes("$1,470.00"), "Final customer price should use contract sell side.");
+assert(combinedHtml.includes("$1,510.00"), "Final customer price should use contract sell side.");
 
 console.log(JSON.stringify({
   status: "passed",

@@ -186,8 +186,8 @@ const savedEstimate = context.window.CalculatorStorage.loadEstimateSnapshot();
 
 assert(savedEstimate?.snapshotId, "Expected generated estimate snapshotId.");
 assert(savedEstimate.formulaVersion === "route-pair-revenue-allocation-v1", "Expected estimate formulaVersion.");
-assert(savedEstimate.variablesVersion === "baseline-2026-06-02", "Expected estimate variablesVersion.");
-assert(savedEstimate.variablesSnapshot?.variablesVersion === "baseline-2026-06-02", "Expected variablesSnapshot.");
+assert(savedEstimate.variablesVersion === "baseline-2026-08-26-margin-35", "Expected estimate variablesVersion.");
+assert(savedEstimate.variablesSnapshot?.variablesVersion === "baseline-2026-08-26-margin-35", "Expected variablesSnapshot.");
 assert(savedEstimate.calculationContract?.traceVersion === "normalized-formula-trace-v1", "Expected trace metadata.");
 assert(savedEstimate.calculationContract?.trace?.some((row) => row.formulaId === "FINAL-014"), "Expected frozen formula trace.");
 assert(savedEstimate.calculationTimestamp, "Expected calculationTimestamp.");

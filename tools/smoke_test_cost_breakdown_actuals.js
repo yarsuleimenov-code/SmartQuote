@@ -136,9 +136,9 @@ const contract = context.window.CalculationContract;
 const renderer = context.window.CostBreakdownV3;
 const quotedNetRevenue = financialOutput.brokerFee.netOrderRevenueAfterBrokerFee;
 
-assert(result.totals.finalPrice === 1470, "Production customer price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Route Economics v1 shadow price must remain unchanged.");
-assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Route Economics v2 shadow price must remain unchanged.");
+assert(result.totals.finalPrice === 1510, "Production customer price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV1Price === 1780, "Route Economics v1 shadow price must match the approved 35% margin baseline.");
+assert(result.routeEconomicsAudit.routeEconomicsV2Price === 1640, "Route Economics v2 shadow price must match the approved 35% margin baseline.");
 assert(result.totals.routeEconomicsActivationMode === "SHADOW", "Route Economics must remain SHADOW.");
 
 const noActualSections = renderer.renderFinancialSections(financialOutput, null);
@@ -164,7 +164,7 @@ assert(favorableSections.totalComparisonCards.includes("FAVORABLE"), "Complete f
 assert(favorableSections.stageComparisonRows.includes("Pickup"), "Stage comparison should include Pickup.");
 assert(favorableSections.actualRevenueRows.includes("Invoiced Revenue"), "Actual revenue should render invoiced revenue.");
 assert(favorableSections.actualRevenueRows.includes("Collected Revenue"), "Actual revenue should render collected revenue separately.");
-assert(favorableSections.actualRevenueRows.includes("$1,470.00"), "Invoiced revenue should not be hidden.");
+assert(favorableSections.actualRevenueRows.includes("$1,510.00"), "Invoiced revenue should not be hidden.");
 assert(favorableSections.actualRevenueRows.includes(renderer.formatCurrency(quotedNetRevenue)), "Collected/net revenue should come from collected revenue fixture.");
 assert(favorableSections.actualStageDetails.includes("Fuel Cost"), "Actual stage details should render source fields.");
 assert(favorableSections.actualOrderLevelRows.includes("Damage Cost"), "Actual order-level costs should remain separate.");

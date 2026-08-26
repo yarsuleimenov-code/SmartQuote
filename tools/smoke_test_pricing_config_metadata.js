@@ -52,3 +52,42 @@ console.log(JSON.stringify({
   freeFloorCount: context.window.CalculatorVariables.settings.freeFloorCount,
   coiFee: context.window.CalculatorVariables.settings.coiFee,
 }));
+
+const legacyStorage = new Map([
+  ["zaberman-pricing-config", JSON.stringify({
+    variablesVersion: "baseline-2026-06-02",
+    updatedAt: "2026-06-26T00:00:00.000+05:00",
+    updatedBy: "System",
+    settings: { marginRate: 0.3 },
+  })],
+  ["currentVariables", JSON.stringify({
+    variablesVersion: "baseline-2026-06-02",
+    settings: { marginRate: 0.3 },
+  })],
+  ["variablesVersions", JSON.stringify([{ variablesVersion: "baseline-2026-06-02" }])],
+]);
+const legacyContext = {
+  window: {
+    localStorage: {
+      getItem(key) { return legacyStorage.has(key) ? legacyStorage.get(key) : null; },
+      setItem(key, value) { legacyStorage.set(key, String(value)); },
+      removeItem(key) { legacyStorage.delete(key); },
+    },
+  },
+};
+
+vm.runInNewContext(fs.readFileSync(path.join(root, "js", "variables.js"), "utf8"), legacyContext);
+vm.runInNewContext(fs.readFileSync(path.join(root, "js", "pricingConfig.js"), "utf8"), legacyContext);
+
+const migratedConfig = JSON.parse(legacyStorage.get("zaberman-pricing-config"));
+const migratedSnapshot = JSON.parse(legacyStorage.get("currentVariables"));
+const migratedVersions = JSON.parse(legacyStorage.get("variablesVersions"));
+if (legacyContext.window.CalculatorVariables.settings.marginRate !== 0.35 || migratedConfig.settings.marginRate !== 0.35) {
+  throw new Error("Legacy 30% baseline must migrate to the approved 35% margin rate.");
+}
+if (migratedSnapshot.variablesVersion !== "baseline-2026-08-26-margin-35" || migratedSnapshot.settings.marginRate !== 0.35) {
+  throw new Error("Legacy currentVariables snapshot must migrate to the approved baseline.");
+}
+if (!migratedVersions.some((record) => record.variablesVersion === "baseline-2026-08-26-margin-35")) {
+  throw new Error("Migrated variablesVersions must include the approved baseline record.");
+}

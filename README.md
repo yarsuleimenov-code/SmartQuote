@@ -40,7 +40,7 @@ Active formula version:
 - Production pricing is active for customer price.
 - Route Economics v1 and v2 are `SHADOW COMPARISON` only.
 - CEO Preview Route Economics is an audit/shadow Cost Breakdown layer only. It does not change production quote price, estimate generation price, or customer-facing estimate document price.
-- Confirmed control values: Production `1470`, Route Economics v1 `1720`, Route Economics v2 `1580`, `routeEconomicsActivationMode = SHADOW`.
+- Confirmed control values with approved global `35%` markup: Production `1510`, Route Economics v1 `1780`, Route Economics v2 `1640`, `routeEconomicsActivationMode = SHADOW`.
 - Other TO-BE formula outputs remain audit-only until a single Formula ID block is approved, implemented, and UAT-tested.
 
 Current limitations:

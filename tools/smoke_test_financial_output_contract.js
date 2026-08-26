@@ -87,7 +87,7 @@ function assertCommonContract(result) {
   assert(!("priceBeforeBrokerFee" in order.sellSide), "Sell side must not expose ambiguous priceBeforeBrokerFee.");
   assert(result.totals.routeEconomicsActivationMode === "SHADOW", "Route Economics must remain in SHADOW.");
 
-  assert(order.profitability.markupPercent !== 0.3, "30% markup must not be reported as 30% gross margin.");
+  assert(order.profitability.markupPercent !== 0.35, "35% markup must not be reported as 35% gross margin.");
   assert(order.buySide.hardCostFloor <= order.buySide.fullyAllocatedCostFloor, "Order hard floor must be <= fully allocated floor.");
   Object.values(stages).forEach((stage) => {
     assert(stage.hardCostFloor <= stage.fullyAllocatedCostFloor, `${stage.stage} hard floor must be <= fully allocated floor.`);
@@ -160,11 +160,11 @@ const baseline = calculate();
 const baselineResult = baseline.result;
 const baselineFinancial = assertCommonContract(baselineResult);
 
-assert(baselineResult.totals.finalPrice === 1470, "Production customer price must remain unchanged.");
-assert(baselineResult.routeEconomicsAudit.currentPrice === 1470, "Production shadow price must remain unchanged.");
-assert(baselineResult.routeEconomicsAudit.candidatePrice === 1720, "Route Economics v1 shadow price must remain unchanged.");
-assert(baselineResult.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Route Economics v1 shadow price must remain unchanged.");
-assert(baselineResult.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Route Economics v2 shadow price must remain unchanged.");
+assert(baselineResult.totals.finalPrice === 1510, "Production customer price must match the approved 35% margin baseline.");
+assert(baselineResult.routeEconomicsAudit.currentPrice === 1510, "Production shadow price must match the approved 35% margin baseline.");
+assert(baselineResult.routeEconomicsAudit.candidatePrice === 1780, "Route Economics v1 shadow price must match the approved 35% margin baseline.");
+assert(baselineResult.routeEconomicsAudit.routeEconomicsV1Price === 1780, "Route Economics v1 shadow price must match the approved 35% margin baseline.");
+assert(baselineResult.routeEconomicsAudit.routeEconomicsV2Price === 1640, "Route Economics v2 shadow price must match the approved 35% margin baseline.");
 
 const v1Operational = routeOperationalComponents(baselineResult.routeEconomicsAudit.routeEconomicsV1);
 const v2Operational = routeOperationalComponents(baselineResult.routeEconomicsAudit.routeEconomicsV2);

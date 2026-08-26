@@ -76,13 +76,13 @@ assert(!pricingConfig.validateRouteEconomics(badAllocation).valid, "GT-RE-04 inv
 
 const baselineCandidate = baseline.routeEconomicsAudit.candidateRouteEconomics;
 const baselineV2 = baseline.routeEconomicsAudit.routeEconomicsV2;
-assert(baseline.totals.finalPrice === 1470, "SHADOW mode must keep current production price.");
+assert(baseline.totals.finalPrice === 1510, "SHADOW mode must keep current production price.");
 assert(baseline.routeEconomics === null, "SHADOW mode must not expose candidate as active route economics.");
 assert(baseline.routeEconomicsAudit.activationMode === "SHADOW", "Expected shadow audit mode.");
-assert(baseline.routeEconomicsAudit.currentPrice === 1470, "Expected current production price in shadow audit.");
-assert(baseline.routeEconomicsAudit.candidatePrice === 1720, "Expected candidate price in shadow audit.");
-assert(baseline.routeEconomicsAudit.routeEconomicsV1Price === 1720, "Expected v1 shadow price.");
-assert(baseline.routeEconomicsAudit.routeEconomicsV2Price === 1580, "Expected v2 shadow price.");
+assert(baseline.routeEconomicsAudit.currentPrice === 1510, "Expected current production price in shadow audit.");
+assert(baseline.routeEconomicsAudit.candidatePrice === 1780, "Expected candidate price in shadow audit.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV1Price === 1780, "Expected v1 shadow price.");
+assert(baseline.routeEconomicsAudit.routeEconomicsV2Price === 1640, "Expected v2 shadow price.");
 assert(baselineCandidate.routePairId === "ny-ca", "Expected quote to match NY-CA Route Pair candidate.");
 assert(baselineCandidate.routeDirectionId === "ny-ca-outbound", "Expected quote to match outbound direction candidate.");
 approx(baselineCandidate.plannedCommercialCapacity, 1485, 0.000001, "Baseline candidate planned commercial capacity");
@@ -173,14 +173,14 @@ const offConfig = clone(pricingConfig.readRouteEconomics());
 offConfig.routeEconomicsActivationMode = "OFF";
 pricingConfig.saveRouteEconomics(offConfig);
 const offResult = context.window.PricingCalculator.calculateQuote(quote);
-assert(offResult.totals.finalPrice === 1470, "OFF mode should use production price.");
+assert(offResult.totals.finalPrice === 1510, "OFF mode should use production price.");
 assert(offResult.routeEconomicsAudit.candidatePrice === null, "OFF mode should not calculate candidate price.");
 
 const invalidResidualConfig = clone(routeEconomics);
 invalidResidualConfig.routePairs[0].targetMarginRate = -0.01;
 pricingConfig.saveRouteEconomics(invalidResidualConfig);
 const invalidResidualResult = context.window.PricingCalculator.calculateQuote(quote);
-assert(invalidResidualResult.totals.finalPrice === 1470, "Invalid v2 residual must keep production customer price.");
+assert(invalidResidualResult.totals.finalPrice === 1510, "Invalid v2 residual must keep production customer price.");
 assert(invalidResidualResult.routeEconomicsAudit.routeEconomicsV2Price === null, "Invalid v2 residual should not produce a v2 price.");
 assert(
   invalidResidualResult.routeEconomicsAudit.routeEconomicsV2.financialValidationError?.code === "ROUTE_PAIR_NEGATIVE_RESIDUAL_REVENUE",

@@ -185,12 +185,12 @@ if (nameOnlyResult.totals.finalPrice !== 0 || nameOnlyResult.totals.operationalC
   throw new Error(`Expected name-only item quote to be zero, got ${nameOnlyResult.totals.finalPrice}.`);
 }
 
-if (excelTableResult.totals.finalPrice !== 1140) {
-  throw new Error(`Expected shadow-mode table benchmark to keep production price 1140, got ${excelTableResult.totals.finalPrice}.`);
+if (excelTableResult.totals.finalPrice !== 1180) {
+  throw new Error(`Expected approved 35% margin table benchmark price 1180, got ${excelTableResult.totals.finalPrice}.`);
 }
 
-if (onePersonBookshelfResult.totals.finalPrice !== 320) {
-  throw new Error(`Expected shadow-mode one-person bookshelf benchmark to keep production price 320, got ${onePersonBookshelfResult.totals.finalPrice}.`);
+if (onePersonBookshelfResult.totals.finalPrice !== 340) {
+  throw new Error(`Expected approved 35% margin one-person bookshelf benchmark price 340, got ${onePersonBookshelfResult.totals.finalPrice}.`);
 }
 
 if (quickTwoPersonBookshelfResult.crew.pickup !== 2 || quickTwoPersonBookshelfResult.crew.delivery !== 2) {
@@ -209,8 +209,8 @@ if (onePersonBookshelfResult.items[0].effectiveVolume !== 17) {
   throw new Error(`Expected fractional effective volume to round up to 17 cu ft, got ${onePersonBookshelfResult.items[0].effectiveVolume}.`);
 }
 
-if (caSouthNorthBedResult.totals.finalPrice !== 850) {
-  throw new Error(`Expected CA South -> CA North bed benchmark to stay 850, got ${caSouthNorthBedResult.totals.finalPrice}.`);
+if (caSouthNorthBedResult.totals.finalPrice !== 880) {
+  throw new Error(`Expected approved 35% margin CA South -> CA North bed benchmark price 880, got ${caSouthNorthBedResult.totals.finalPrice}.`);
 }
 
 if (caSouthNorthBedResult.totals.packaging <= 0 || caSouthNorthBedResult.totals.additionalCharges !== 0) {

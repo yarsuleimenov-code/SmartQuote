@@ -149,6 +149,8 @@ CalculatorVariables runtime
 PricingCalculator.calculateQuote()
 ```
 
+Approved global production `marginRate`: `35%` markup on the approved cost base. This is a pricing variable change; the formula version remains unchanged.
+
 Current Route Economics MVP:
 
 ```text
@@ -189,9 +191,9 @@ CEO Preview is not a fourth activation state in pricing. It is a Cost Breakdown 
 Confirmed current control values:
 
 ```text
-Production price: 1470
-Route Economics v1: 1720
-Route Economics v2: 1580
+Production price: 1510
+Route Economics v1: 1780
+Route Economics v2: 1640
 routeEconomicsActivationMode: SHADOW
 ```
 

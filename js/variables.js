@@ -164,16 +164,16 @@
 
   window.CalculatorVariables = {
     formulaVersion: "route-pair-revenue-allocation-v1",
-    variablesVersion: "baseline-2026-06-02",
-    updatedAt: "2026-06-26T00:00:00.000+05:00",
-    updatedBy: "System",
-    changeNotes: "Formula Sprint FVP update: Full Coverage fixed fee is applied once per order.",
+    variablesVersion: "baseline-2026-08-26-margin-35",
+    updatedAt: "2026-08-26T00:00:00.000+05:00",
+    updatedBy: "CEO approval",
+    changeNotes: "Approved global production marginRate increased from 30% to 35% for SmartQuote testing and calculations.",
     settings: {
       insuranceRate: 0.025,
       insuranceFixedFee: 15,
       repairCostPerCuFt: 0.1832,
       repairCostPerLb: 0.043,
-      marginRate: 0.3,
+      marginRate: 0.35,
       brokerFeeRate: 0.04,
       brokerCommissionRate: 0.04,
       directFixedFee: 300,

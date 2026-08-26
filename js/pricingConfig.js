@@ -13,6 +13,7 @@
     calculationLogs: "calculationLogs",
   };
   const baseline = cloneData(window.CalculatorVariables || {});
+  const legacyVariablesVersions = new Set(["baseline-2026-06-02"]);
   const vehiclesSeedVersion = "business-seed-2026-06-29-v4";
   const routeEconomicsSeedVersion = "route-economics-seed-2026-07-06-v1";
 
@@ -57,6 +58,18 @@
     if (!canUseLocalStorage() || window.localStorage.getItem(storageName)) return false;
     window.localStorage.setItem(storageName, JSON.stringify(value));
     return true;
+  }
+
+  function migrateSavedBaselineConfigIfNeeded() {
+    const saved = readSavedConfig();
+    if (!legacyVariablesVersions.has(saved.variablesVersion)) return false;
+    if (Number(saved.settings?.marginRate) !== 0.3) return false;
+    saved.variablesVersion = baseline.variablesVersion;
+    saved.updatedAt = baseline.updatedAt;
+    saved.updatedBy = baseline.updatedBy;
+    saved.changeNotes = baseline.changeNotes;
+    saved.settings.marginRate = baseline.settings?.marginRate;
+    return writeSavedConfig(saved);
   }
 
   function vehicleIdFromName(name) {
@@ -441,6 +454,14 @@
     migrateRouteEconomicsSeedIfNeeded();
     applyRouteEconomicsToRuntime();
     const currentSnapshot = snapshot();
+    const storedSnapshot = readJson(storageKeys.currentVariables, null);
+    if (legacyVariablesVersions.has(storedSnapshot?.variablesVersion)) {
+      window.localStorage.setItem(storageKeys.currentVariables, JSON.stringify(currentSnapshot));
+      const versions = readJson(storageKeys.variablesVersions, []);
+      if (Array.isArray(versions) && !versions.some((record) => record?.variablesVersion === currentSnapshot.variablesVersion)) {
+        window.localStorage.setItem(storageKeys.variablesVersions, JSON.stringify([baselineRecord(), ...versions]));
+      }
+    }
     writeJsonIfMissing(storageKeys.currentVariables, currentSnapshot);
     writeJsonIfMissing(storageKeys.variablesVersions, [baselineRecord()]);
     writeJsonIfMissing(storageKeys.fuelPrices, defaultFuelPrices());
@@ -564,6 +585,7 @@
     snapshot,
   };
 
+  migrateSavedBaselineConfigIfNeeded();
   applySavedConfig();
   initializeStorageStructure();
   applyVehiclesToRuntime();
