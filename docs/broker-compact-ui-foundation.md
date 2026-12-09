@@ -1,40 +1,30 @@
-# Broker Compact UI Foundation
+# SmartQuote Compact Desktop UI
 
 Status: CURRENT domain source. Owner: Broker Product / Frontend.
 
 ## Scope
 
-This foundation defines the accepted UI model for Broker Calculator working pages:
+This reference covers the existing SmartQuote desktop screens. The supplied compact Quote Draft reference sets the visual density and hierarchy. [Shared CSS](../assets/prototype-baseline.css) provides the common palette, typography and controls. Keep each page's workflow, including the planning map, financial review tabs and catalog filters. The Estimate Document uses the shared style for its screen frame and actions and keeps its print layout.
 
-- Quick Quote — implemented reference;
-- Full Quote;
-- My Drafts;
-- My Estimates;
-- Cost Breakdown.
-
-Estimate Document is excluded. It is a customer-facing document and must retain document-oriented density and presentation.
-
-For a local Broker UI task, read this document and the affected HTML/JS files. Do not load `current-state.md`, pricing architecture, or historical UI audits unless the task changes cross-domain state or business behavior.
+The Operational Tower sidebar continues to use the existing registry and runtime. Its module order, links, labels, status and active state are controlled there. Refer to the [Navigation Foundation](./operational-tower-navigation-foundation.md) for that behavior.
 
 ## Accepted Layout and Density
 
 - Compact page header; no large informational intro-card.
-- Desktop workspace: main content plus a `360px` sticky summary.
+- Use an approximately `310px` sticky summary on Quote Draft. Other screens use a rail only when it supports their workflow.
 - One level of white surface containers on the page background.
-- Section gap: `12px`.
-- Section padding: `12–16px`.
-- Controls: `36px` high.
-- Border radius: `7–8px`.
+- Use a light neutral canvas, white surfaces, thin borders and a restrained teal action color. Keep warning and status colors meaningful.
+- Use about `12px` between sections, `12–16px` for normal panels, and `32px` for standard controls.
+- Use small corner radii, 5px for controls and 7px for panels. Use the shared font stack and visible keyboard focus.
 - Section headings: `14–16px`.
 - Labels: `12px`, semi-bold, readable contrast, normal casing.
 - Repeating entities use compact rows rather than cards inside cards.
-- One add button in the section header.
+- Use one primary add action in the section header. A secondary text action can remain below a long editable table.
 - Warnings are inline; a single warning line does not receive a large card.
 - Secondary explanations and detail groups are collapsible.
 - One visually primary CTA for the current workflow stage.
-- Below `1280px`, the workspace becomes one column and sticky summary positioning is disabled.
 
-The implemented Quick Quote classes `.qq-field`, `.qq-control`, `.qq-surface`, its two-column workspace grid, compact item-row renderer, and sticky summary are the accepted implementation reference. They define the pattern, not a requirement to copy page-local CSS. Before migrating another page, extract or reuse shared styling through the smallest maintainable mechanism available.
+Use consistent table headers, filters, button hierarchy, selected tabs, and compact empty/error states. Scroll wide tables inside their panel. Preserve existing read-only, disabled, loading, and error feedback. Use the same desktop visual language for the Moving Quote prototype and other screen-specific forms.
 
 ## CTA Rules
 
@@ -54,12 +44,14 @@ Accepted broker-facing term: **Generate Estimate**. Do not expose **Snapshot** a
 
 ```text
 Compact Header
-Form Sections
+Route / customer fields
+Access Conditions table
+Editable Items table with compact per-item details
 Sticky Calculation Summary
-Inline Validation
+Expandable quote options and audit details
 ```
 
-Keep required inputs immediately scannable. Place optional and advanced inputs in clearly named collapsible groups without changing pricing behavior.
+Keep required inputs immediately scannable. Apply a common header to item units, dimensions, packaging and computed values. Keep protection, storage, handling and item actions near each row. Preserve input bindings, warning focus, pricing behavior and estimate/storage contracts.
 
 ### My Drafts
 
@@ -122,8 +114,6 @@ Do not use:
 - long pages with no grouping of secondary information;
 - copied inline CSS on every migrated page.
 
-## Migration and QA
+## Desktop QA
 
-Migrate one page at a time. Preserve page URLs, business logic, pricing, storage, data models, and workflow contracts. Browser QA is required for each migrated page at desktop and below the `1280px` breakpoint, including primary interaction, console errors, overflow, focus states, and sticky-to-stacked behavior.
-
-Quick Quote P0 is the accepted visual and interaction baseline; its current pricing, storage, transfer logic, and compact item-row behavior must remain unchanged unless separately approved.
+Verify changes at 1366 × 768, 1440 × 900 and 1920 × 1080. Desktop review covers control readability, wide-table scrolling confined to panels, focus, active navigation, primary workflows and console errors. The product scope for this visual standard is desktop and laptop use.

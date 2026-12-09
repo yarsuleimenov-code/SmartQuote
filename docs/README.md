@@ -19,7 +19,7 @@ AGENTS.md -> docs/README.md -> docs/current-state.md -> one domain context -> ta
 | [Current State](./current-state.md) | Cross-domain status, boundaries, known defects | Implemented modules, immutable contracts, integrations, security boundary, backlog | CURRENT |
 | [Architecture](./architecture.md) | Cross-cutting technical design | Browser-local architecture and target boundaries | REFERENCE |
 | [Navigation Foundation](./operational-tower-navigation-foundation.md) | Sidebar, access visibility, routes, drawer | Registry, public/admin model, navigation statuses, QA | CURRENT |
-| [Broker Compact UI Foundation](./broker-compact-ui-foundation.md) | Broker Calculator UI work | Compact layout, CTA hierarchy, page patterns | CURRENT |
+| [SmartQuote Compact Desktop UI](./broker-compact-ui-foundation.md) | Visual and interaction work across existing screens | Shared compact styles, Quote Draft layout, domain patterns and desktop QA | CURRENT |
 | [My Bonus](./cost-summary-discovery-and-plan.md) | Broker bonus prototype | Implemented wireframe boundary, synthetic rules, open decisions | CURRENT |
 | [Broker Product Pipeline](./broker-product-pipeline.md) | Product priorities | Broker workflow roadmap and sequencing | REFERENCE |
 | [Economics Review](./economics-review.md) | CEO period economics UI | Current read-only review scope, invariants, tests | CURRENT |

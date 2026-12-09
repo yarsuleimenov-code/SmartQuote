@@ -12,24 +12,78 @@
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
   <style>
-    .bq-field { display:block; color:#475569; font-size:12px; font-weight:600; }
-    .bq-control { width:100%; height:36px; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; }
-    .bq-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
-    #itemsBody input, #itemsBody select { min-height:36px; border-radius:7px; }
-    .bq-workspace, .bq-workspace > *, .bq-surface { min-width:0; }
-    @media (max-width:1279px) { .bq-workspace { grid-template-columns:1fr !important; } .bq-summary { position:static !important; } }
-    @media (max-width:639px) {
-      main { min-width:0; }
-      main > header { align-items:flex-start; flex-wrap:wrap; gap:8px; padding:8px 12px; }
-      main > header > div:last-child { flex-wrap:wrap; justify-content:flex-end; }
-      main > div { padding:12px !important; }
-      .bq-route-grid, .bq-customer-grid { grid-template-columns:minmax(0,1fr); }
-      .bq-route-grid > *, .bq-customer-grid > * { grid-column:1 / -1; }
-      .bq-route-grid > .bq-route-icon { display:none; }
-      .bq-access-grid { grid-template-columns:minmax(0,1fr); }
-      .bq-access-grid > div + div { border-left:0; border-top:1px solid #e2e8f0; padding-left:0; padding-top:12px; }
+    .bq-workspace { grid-template-columns: minmax(0, 1fr) 310px; }
+    .bq-workspace, .bq-workspace > *, .bq-surface { min-width: 0; }
+    .bq-field { display: grid; align-content: start; gap: 4px; min-width: 0; font-size: 12px; font-weight: 600; }
+    .bq-control { width: 100%; min-width: 0; padding: 4px 7px; }
+    .bq-surface { border: 1px solid var(--sq-line); border-radius: var(--sq-panel-radius); background: #fff; }
+    .bq-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 42px; padding: 6px 12px; flex-wrap: wrap; }
+    .bq-heading h2 { font-size: 15px; font-weight: 700; }
+    .bq-route-fields { display: grid; gap: 8px; padding: 0 12px 10px; }
+    .bq-route-grid { display: grid; grid-template-columns: 100px minmax(105px, 1fr) 100px minmax(105px, 1fr); gap: 8px; }
+    .bq-customer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .bq-route-metrics { display: flex; gap: 5px 10px; flex-wrap: wrap; font-size: 12px; color: var(--sq-muted); align-items: center; }
+    .bq-route-metrics b { color: var(--sq-ink); font-weight: 650; }
+    .bq-route-zone { color: var(--sq-muted); font-size: 11px; font-weight: 400; }
+    .bq-access-scroll, .bq-items-scroll { overflow-x: auto; }
+    .bq-access-table { width: 100%; min-width: 680px; font-size: 12px; }
+    .bq-access-table :is(th, td) { padding: 5px 6px; white-space: nowrap; text-align: left; }
+    .bq-access-table :is(th, td):first-child { padding-left: 12px; }
+    .bq-access-table :is(th, td):last-child { padding-right: 12px; }
+    .bq-access-table tbody tr + tr { border-top: 1px solid var(--sq-line); }
+    .bq-access-checks { display: flex; flex-wrap: wrap; gap: 4px 7px; min-width: 143px; }
+    .bq-check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 11px; line-height: 1.25; }
+    .bq-access-table .bq-direct { display: flex; align-items: center; gap: 5px; }
+    .bq-access-table .bq-direct input[type="date"] { min-width: 116px; }
+    .bq-access-table input[type="number"] { max-width: 52px; }
+    .bq-items-table { width: 100%; min-width: 700px; table-layout: fixed; }
+    .bq-items-table thead th { white-space: normal; text-align: left; line-height: 1.2; padding: 6px 3px; }
+    .bq-items-table :is(th, td):first-child { padding-left: 8px; }
+    .bq-items-table :is(th, td):last-child { padding-right: 8px; }
+    .bq-item-main td { padding: 4px 3px; vertical-align: middle; font-size: 12px; }
+    .bq-item-main input, .bq-item-main select { width: 100%; padding: 3px 5px; }
+    .bq-item-main input[type="number"] { appearance: textfield; font-variant-numeric: tabular-nums; }
+    .bq-item-main input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+    .bq-item-number { color: var(--sq-muted); font-variant-numeric: tabular-nums; font-size: 11px; }
+    .bq-computed { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .bq-items-table thead .bq-computed { text-align: right; }
+    .bq-item-detail { border-bottom: 1px solid var(--sq-line); }
+    .bq-item-detail td { padding: 1px 8px 5px; }
+    .bq-item-secondary { display: grid; grid-template-columns: 90px 66px 58px 111px minmax(90px,1fr) 75px; align-items: end; gap: 7px; }
+    .bq-item-secondary .bq-field { font-size: 11px; gap: 3px; }
+    #itemsBody .bq-item-secondary :is(input:not([type="checkbox"]), select) { font-size: 12px; min-height: 28px; height: 28px; padding: 3px 5px; }
+    .bq-item-help { margin: 1px 0 2px; font-size: 11px; color: var(--sq-muted); }
+    .bq-item-tail { display: flex; align-items: center; font-size: 11px; min-height: 22px; }
+    .bq-items-table .bq-actions-cell { text-align: center; }
+    body main .bq-actions-trigger.sq-button { width: 30px; padding-inline: 0; font-size: 16px; }
+    .bq-actions-menu { min-width: 112px; padding: 4px; border: 1px solid var(--sq-line); border-radius: var(--sq-control-radius); background: #fff; color: var(--sq-ink); }
+    @supports (position-area: block-end) {
+      .bq-actions-menu {
+        inset: auto;
+        margin: 4px 0;
+        position-area: block-end span-inline-start;
+        position-try-fallbacks: flip-block;
+        position-visibility: anchors-visible;
+        justify-self: end;
+      }
     }
-  </style>
+    .bq-actions-menu button { display: block; width: 100%; padding: 5px 8px; border-radius: 3px; text-align: left; font-size: 12px; }
+    .bq-actions-menu button:hover { background: var(--sq-soft); }
+    .bq-computed-ref { min-height: 28px; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+    .bq-summary { top: 66px; }
+    .bq-summary h2#finalPrice { font-size: 30px; }
+    .bq-summary details { padding-block: 7px; }
+    .bq-summary details > summary { min-height: 22px; }
+    .bq-summary details > div:first-of-type { margin-top: 6px; }
+    .bq-notes { padding: 0 12px 12px; }
+    .bq-access-notice { margin: 0 10px 6px; padding: 5px 7px; font-size: 12px; }
+    .bq-items-footer { padding: 4px 8px; text-align: right; }
+    .bq-items-footer button { min-height: 26px; font-size: 12px; padding-inline: 5px; }
+    @media (max-width: 1279px) {
+      .bq-workspace { grid-template-columns: 1fr; }
+      .bq-summary { position: static; }
+    }
+    </style>
 </head>
 
 <body class="bg-slate-100 text-slate-700">
@@ -48,153 +102,88 @@
           <button id="loadDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-slate-800">Load</button>
           <button id="clearDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-red-700">Clear</button>
           <button id="saveDraft" class="h-9 px-4 rounded-lg border border-slate-300 bg-white text-sm text-slate-700 hover:bg-slate-50">Save Draft</button>
-          <a href="estimate-document.html" data-generate-estimate class="h-9 px-4 rounded-lg bg-teal-500 text-white text-sm font-semibold flex items-center hover:bg-teal-600">Generate Estimate</a>
+          <a href="estimate-document.html" data-generate-estimate class="sq-button sq-button-primary">Generate Estimate</a>
         </div>
       </header>
 
       <div class="p-5">
         <div class="bq-workspace grid grid-cols-[minmax(0,1fr)_360px] gap-3 items-start">
           <div class="space-y-3 min-w-0">
-            <section class="bq-surface p-4">
-              <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-bold text-slate-900">Route, Customer and Address</h2>
-                <span id="routeStatus" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Checking</span>
-              </div>
-
-              <div class="bq-route-grid grid grid-cols-12 gap-3">
-                <label class="col-span-3 text-sm">
-                  <span class="text-xs text-slate-400">Pickup ZIP</span>
-                  <input id="pickupZip" data-recalculate class="bq-control font-bold" />
-                  <span class="text-xs text-slate-400 mt-1 block">Zone: <b id="pickupZone" class="text-slate-700">-</b></span>
-                </label>
-
-                <div class="bq-route-icon col-span-2 flex items-center justify-center pt-4">
-                  <i data-lucide="truck" class="w-7 h-7 text-teal-600"></i>
-                </div>
-
-                <label class="col-span-3 text-sm">
-                  <span class="text-xs text-slate-400">Delivery ZIP</span>
-                  <input id="deliveryZip" data-recalculate class="bq-control font-bold" />
-                  <span class="text-xs text-slate-400 mt-1 block">Zone: <b id="deliveryZone" class="text-slate-700">-</b></span>
-                </label>
-
-                <div class="col-span-4 grid grid-cols-2 gap-3">
-                  <div class="bg-slate-50 rounded-lg border border-slate-200 p-3">
-                    <p class="text-xs text-slate-400">Distance</p>
-                    <p id="routeDistance" class="text-lg font-bold text-slate-800">-</p>
-                  </div>
-                  <div class="bg-slate-50 rounded-lg border border-slate-200 p-3">
-                    <p class="text-xs text-slate-400">Vehicle Fit</p>
-                    <p id="vehicleFit" class="text-lg font-bold text-slate-800">-</p>
-                  </div>
+            <section class="bq-surface" aria-labelledby="bqRouteHeading">
+              <div class="bq-heading">
+                <h2 id="bqRouteHeading">Route, Customer and Address</h2>
+                <div class="bq-route-metrics">
+                  <span>Distance <b id="routeDistance">–</b></span>
+                  <span>Vehicle Fit <b id="vehicleFit">–</b></span>
+                  <span id="routeStatus" class="sq-status bg-slate-100 text-slate-600">Checking</span>
                 </div>
               </div>
-
-              <div class="bq-customer-grid grid grid-cols-12 gap-3 mt-3 text-sm">
-                <label class="col-span-3">
-                  <span class="text-xs text-slate-400">Lead Name</span>
-                  <input id="leadName" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-                <label class="col-span-3">
-                  <span class="text-xs text-slate-400">Customer Name</span>
-                  <input id="customerName" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-                <label class="col-span-3">
-                  <span class="text-xs text-slate-400">Phone</span>
-                  <input id="customerPhone" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-                <label class="col-span-3">
-                  <span class="text-xs text-slate-400">Email</span>
-                  <input id="customerEmail" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-                <label class="col-span-6">
-                  <span class="text-xs text-slate-400">Pickup Address</span>
-                  <input id="pickupAddress" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-                <label class="col-span-6">
-                  <span class="text-xs text-slate-400">Delivery Address</span>
-                  <input id="deliveryAddress" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" />
-                </label>
-              </div>
-
-              <details id="accessConditions" class="mt-3 border-t border-slate-200">
-                <summary class="cursor-pointer select-none py-3 text-sm font-bold text-slate-800">Access Conditions</summary>
-                <div class="bq-access-grid grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-sm">
-                  <div>
-                    <h4 class="font-semibold text-slate-800 mb-3">Pickup</h4>
-                    <div class="grid grid-cols-2 gap-3">
-                      <label class="col-span-2">
-                        <span class="text-xs text-slate-400">Address Type</span>
-                        <select id="pickupAddressType" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2">
-                          <option>House</option><option>Apartments</option><option>Business</option><option>Warehouse</option><option>Auction</option>
-                        </select>
-                      </label>
-                      <label><span class="text-xs text-slate-400">Floor</span><input id="pickupFloor" data-recalculate type="number" min="1" class="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="pickupElevatorAvailable" data-recalculate type="checkbox" class="accent-teal-500" />Elevator available</label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="pickupCoi" data-recalculate type="checkbox" class="accent-teal-500" />COI</label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="pickupStairs" data-recalculate type="checkbox" class="accent-teal-500" />Stairs</label>
-                      <label class="col-span-2">
-                        <span class="text-xs text-slate-400">Pickup Crew</span>
-                        <select id="pickupCrew" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2">
-                          <option value="">Auto</option><option value="1">1 person</option><option value="2">2 people</option><option value="3">3 people</option>
-                        </select>
-                      </label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="pickupDirect" data-recalculate type="checkbox" class="accent-teal-500" />Direct Pickup</label>
-                      <label><span class="text-xs text-slate-400">Direct Pickup Date</span><input id="pickupDirectDate" data-recalculate type="date" class="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-                    </div>
-                  </div>
-
-                  <div class="border-l border-slate-200 pl-4">
-                    <h4 class="font-semibold text-slate-800 mb-3">Delivery</h4>
-                    <div class="grid grid-cols-2 gap-3">
-                      <label class="col-span-2">
-                        <span class="text-xs text-slate-400">Address Type</span>
-                        <select id="deliveryAddressType" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2">
-                          <option>House</option><option>Apartments</option><option>Business</option><option>Warehouse</option><option>Auction</option>
-                        </select>
-                      </label>
-                      <label><span class="text-xs text-slate-400">Floor</span><input id="deliveryFloor" data-recalculate type="number" min="1" class="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="deliveryElevatorAvailable" data-recalculate type="checkbox" class="accent-teal-500" />Elevator available</label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="deliveryCoi" data-recalculate type="checkbox" class="accent-teal-500" />COI</label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="deliveryStairs" data-recalculate type="checkbox" class="accent-teal-500" />Stairs</label>
-                      <label class="col-span-2">
-                        <span class="text-xs text-slate-400">Delivery Crew</span>
-                        <select id="deliveryCrew" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2">
-                          <option value="">Auto</option><option value="1">1 person</option><option value="2">2 people</option><option value="3">3 people</option>
-                        </select>
-                      </label>
-                      <label class="flex items-center gap-2 bg-slate-50 rounded-lg p-3"><input id="deliveryDirect" data-recalculate type="checkbox" class="accent-teal-500" />Direct Delivery</label>
-                      <label><span class="text-xs text-slate-400">Direct Delivery Date</span><input id="deliveryDirectDate" data-recalculate type="date" class="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-                    </div>
-                  </div>
+              <div class="bq-route-fields">
+                <div class="bq-route-grid">
+                  <label class="bq-field"><span>Pickup ZIP</span><input id="pickupZip" data-recalculate class="bq-control" /><span class="bq-route-zone">Zone: <b id="pickupZone">–</b></span></label>
+                  <label class="bq-field"><span>Pickup Address</span><input id="pickupAddress" data-recalculate class="bq-control" /></label>
+                  <label class="bq-field"><span>Delivery ZIP</span><input id="deliveryZip" data-recalculate class="bq-control" /><span class="bq-route-zone">Zone: <b id="deliveryZone">–</b></span></label>
+                  <label class="bq-field"><span>Delivery Address</span><input id="deliveryAddress" data-recalculate class="bq-control" /></label>
                 </div>
-              </details>
+                <div class="bq-customer-grid">
+                  <label class="bq-field"><span>Lead Name</span><input id="leadName" data-recalculate class="bq-control" /></label>
+                  <label class="bq-field"><span>Customer Name</span><input id="customerName" data-recalculate class="bq-control" /></label>
+                  <label class="bq-field"><span>Phone</span><input id="customerPhone" data-recalculate class="bq-control" /></label>
+                  <label class="bq-field"><span>Email</span><input id="customerEmail" data-recalculate class="bq-control" /></label>
+                </div>
+              </div>
             </section>
 
-            <section class="bq-surface p-4">
-              <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-bold text-slate-900">Items</h2>
-                <button id="addItem" data-add-item type="button" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
+            <details id="accessConditions" class="bq-surface" open>
+              <summary class="bq-heading sq-disclosure">Access Conditions</summary>
+              <div class="bq-access-scroll" data-sq-table-scroll>
+                <table class="bq-access-table" aria-label="Access Conditions">
+                  <thead><tr><th scope="col">Stop</th><th scope="col">Address Type</th><th scope="col">Floor</th><th scope="col">Crew</th><th scope="col">Access</th><th scope="col">Direct / Date</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Pickup</th>
+                      <td><select id="pickupAddressType" data-recalculate class="bq-control" aria-label="Pickup address type"><option>House</option><option>Apartments</option><option>Business</option><option>Warehouse</option><option>Auction</option></select></td>
+                      <td><input id="pickupFloor" data-recalculate type="number" min="1" class="bq-control" aria-label="Pickup floor" /></td>
+                      <td><select id="pickupCrew" data-recalculate class="bq-control" aria-label="Pickup crew"><option value="">Auto</option><option value="1">1 person</option><option value="2">2 people</option><option value="3">3 people</option></select></td>
+                      <td><div class="bq-access-checks"><label class="bq-check"><input id="pickupElevatorAvailable" data-recalculate type="checkbox" aria-label="Pickup elevator available" />Elevator available</label><label class="bq-check"><input id="pickupCoi" data-recalculate type="checkbox" aria-label="Pickup COI" />COI</label><label class="bq-check"><input id="pickupStairs" data-recalculate type="checkbox" aria-label="Pickup stairs" />Stairs</label></div></td>
+                      <td><div class="bq-direct"><input id="pickupDirect" data-recalculate type="checkbox" aria-label="Direct Pickup" /><input id="pickupDirectDate" data-recalculate type="date" class="bq-control" aria-label="Direct Pickup Date" /></div></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Delivery</th>
+                      <td><select id="deliveryAddressType" data-recalculate class="bq-control" aria-label="Delivery address type"><option>House</option><option>Apartments</option><option>Business</option><option>Warehouse</option><option>Auction</option></select></td>
+                      <td><input id="deliveryFloor" data-recalculate type="number" min="1" class="bq-control" aria-label="Delivery floor" /></td>
+                      <td><select id="deliveryCrew" data-recalculate class="bq-control" aria-label="Delivery crew"><option value="">Auto</option><option value="1">1 person</option><option value="2">2 people</option><option value="3">3 people</option></select></td>
+                      <td><div class="bq-access-checks"><label class="bq-check"><input id="deliveryElevatorAvailable" data-recalculate type="checkbox" aria-label="Delivery elevator available" />Elevator available</label><label class="bq-check"><input id="deliveryCoi" data-recalculate type="checkbox" aria-label="Delivery COI" />COI</label><label class="bq-check"><input id="deliveryStairs" data-recalculate type="checkbox" aria-label="Delivery stairs" />Stairs</label></div></td>
+                      <td><div class="bq-direct"><input id="deliveryDirect" data-recalculate type="checkbox" aria-label="Direct Delivery" /><input id="deliveryDirectDate" data-recalculate type="date" class="bq-control" aria-label="Direct Delivery Date" /></div></td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
+            </details>
+            <p id="directRecommendation" class="hidden bq-access-notice rounded border border-amber-200 bg-amber-50 text-amber-800">
+              250+ cu ft detected. Review whether Direct Pickup or Direct Delivery is needed. Direct is manual and is not applied automatically.
+            </p>
 
-              <div class="overflow-x-auto border-y border-slate-200">
-                <table class="w-full text-sm min-w-[980px]">
+            <section class="bq-surface" aria-labelledby="bqItemsHeading">
+              <div class="bq-heading">
+                <h2 id="bqItemsHeading">Items</h2>
+                <button id="addItem" data-add-item type="button" class="sq-button sq-button-primary">Add item</button>
+              </div>
+              <div class="bq-items-scroll" data-sq-table-scroll>
+                <table class="bq-items-table" aria-label="Quote items">
+                  <colgroup><col style="width:29px"><col><col style="width:53px"><col span="3" style="width:54px"><col style="width:55px"><col style="width:42px"><col style="width:120px"><col span="2" style="width:61px"><col style="width:56px"></colgroup>
+                  <thead><tr><th scope="col">#</th><th scope="col">Item name</th><th scope="col">Unit</th><th scope="col"><abbr title="Length">L</abbr></th><th scope="col"><abbr title="Width">W</abbr></th><th scope="col"><abbr title="Height">H</abbr></th><th scope="col">Wt (lb)</th><th scope="col">Qty</th><th scope="col">Packaging</th><th scope="col" class="bq-computed">Eff. vol</th><th scope="col" class="bq-computed">Total wt</th><th scope="col" class="bq-actions-cell">Actions</th></tr></thead>
                   <tbody id="itemsBody"></tbody>
                 </table>
               </div>
-              <div class="mt-3 flex justify-end">
-                <button id="addItemBottom" data-add-item type="button" class="h-9 px-3 rounded-lg bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">Add item</button>
-              </div>
+              <div class="bq-items-footer"><button id="addItemBottom" data-add-item type="button" class="text-teal-700 hover:underline">Add another item</button></div>
             </section>
 
-            <section class="bq-surface p-4">
-              <h2 class="text-sm font-bold text-slate-900 mb-3">Quote Options</h2>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <details id="bqQuoteOptions" class="bq-surface">
+              <summary class="bq-heading sq-disclosure">Quote Options</summary>
+              <div class="bq-notes grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                 <input id="exclusiveDelivery" type="checkbox" class="hidden" />
                 <input id="priorityDate" type="checkbox" class="hidden" />
-                <div id="directRecommendation" class="md:col-span-3 hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                  250+ cu ft detected. Review whether Direct Pickup or Direct Delivery is needed. Direct is manual and is not applied automatically.
-                </div>
                 <div class="md:col-span-3 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2">
                   <div class="grid grid-cols-12 gap-3 items-end">
                     <div class="col-span-4">
@@ -237,7 +226,7 @@
                   <textarea id="notes" data-recalculate class="mt-1 w-full border rounded-lg px-3 py-2" rows="3"></textarea>
                 </label>
               </div>
-            </section>
+            </details>
           </div>
 
           <div class="space-y-3">
@@ -246,7 +235,6 @@
                 <div class="flex items-center justify-between">
                   <div>
                     <h3 class="font-bold text-slate-800">Estimate Summary</h3>
-                    <p class="text-xs text-slate-500 mt-1">Live pricing breakdown</p>
                   </div>
                 </div>
               </div>
@@ -256,7 +244,6 @@
                 <div class="flex items-end justify-between mt-2">
                   <h2 id="finalPrice" class="text-4xl font-bold text-slate-900">$0</h2>
                   <div class="text-right text-sm">
-                    <p id="effectiveCostSummary" class="text-teal-700 font-semibold">Effective $/cu ft $0</p>
                     <p class="text-slate-400">Rounded up to $10</p>
                   </div>
                 </div>
@@ -264,9 +251,7 @@
 
               <div class="p-4 space-y-3">
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-slate-400 mb-3">Broker Summary</p>
                   <div class="space-y-2 text-sm">
-                    <div class="flex justify-between"><span>Total Price</span><span id="summaryFinalPrice" class="font-semibold">$0</span></div>
                     <div class="flex justify-between"><span>Total Volume</span><span id="summaryTotalVolume" class="font-semibold">0 cu ft</span></div>
                     <div class="flex justify-between"><span>Total Weight</span><span id="summaryTotalWeight" class="font-semibold">0 lb</span></div>
                     <div class="flex justify-between"><span>Effective $/cu ft</span><span id="effectiveCostPerCuFt" class="font-semibold">$0</span></div>
@@ -314,16 +299,15 @@
 
               <div class="border-t border-slate-200 p-4 space-y-2 bg-slate-50">
                 <button id="sendToSheet" class="w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Save to Google Sheets</button>
-                <a href="estimate-document.html" data-generate-estimate class="block text-center w-full py-2 text-sm text-slate-600 hover:text-slate-900">Generate Estimate</a>
                 <a href="breakdown.html" class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Open Cost Breakdown</a>
                 <a href="ebol.html" class="block text-center w-full py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Preview eBOL</a>
               </div>
             </section>
 
-            <section data-admin-only class="bg-white rounded-lg border border-slate-200 p-5">
-              <h3 class="font-bold text-slate-800 mb-3">Google Sheet Payload</h3>
-              <pre id="payloadPreview" class="max-h-80 overflow-auto rounded-lg bg-slate-950 text-slate-100 text-xs p-4"></pre>
-            </section>
+            <details data-admin-only class="bq-surface">
+              <summary class="bq-heading sq-disclosure">Google Sheet Payload</summary>
+              <div class="bq-notes"><pre id="payloadPreview" class="max-h-80 overflow-auto rounded-lg bg-slate-50 text-slate-700 text-xs p-3"></pre></div>
+            </details>
           </div>
         </div>
       </div>

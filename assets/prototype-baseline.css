@@ -1,1 +1,191 @@
-/* Shared prototype overlay removed: it obscured page-level controls. */
+/* Compact desktop defaults. The host pages retain their own workflow layouts. */
+:root {
+  --sq-canvas: #f1f2f7;
+  --sq-panel: #fff;
+  --sq-ink: #182832;
+  --sq-muted: #4d626f;
+  --sq-line: #d9e3e9;
+  --sq-field-line: #c2d0d9;
+  --sq-soft: #f6f9fb;
+  --sq-table-head: #eaf1f5;
+  --sq-accent: #08786c;
+  --sq-accent-hover: #06665c;
+  --sq-accent-soft: #e8f7f3;
+  --sq-focus: #126b9d;
+  --sq-panel-radius: 7px;
+  --sq-control-radius: 5px;
+  --sq-control-size: 32px;
+  --sq-panel-space: 12px;
+  --sq-font: "Segoe UI", system-ui, sans-serif;
+}
+
+/* Keep the customer-facing print template independent of the workspace chrome. */
+@media screen {
+  body:has(main) {
+    background: var(--sq-canvas);
+    color: var(--sq-ink);
+    font: 14px/1.4 var(--sq-font);
+  }
+
+  body #sidebar footer.zot-utility { display: block; height: auto; }
+
+  body main { min-width: 0; }
+
+  body main > header:is([class], .topbar) {
+    min-height: 54px;
+    height: auto;
+    padding: 6px 16px;
+    border-color: var(--sq-line);
+    background: var(--sq-panel);
+  }
+
+  body main :is(h1, main > header h2) { color: var(--sq-ink); font-size: 18px; line-height: 1.25; font-weight: 700; }
+  body main :is(h2, h3):is(.text-2xl, .text-3xl) { font-size: 16px; }
+  body main :is(.text-slate-400, .text-gray-400) { color: var(--sq-muted); }
+  body main header > div > p:first-child { line-height: 1.3; }
+
+  body main :is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-lg) { border-radius: var(--sq-panel-radius); }
+  body main :is(.shadow, .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: none; }
+  body main :is(.bg-gradient-to-br, .bg-gradient-to-r, .bg-gradient-to-b) { background-image: none; }
+  body main :is(.border-slate-100, .border-slate-200) { border-color: var(--sq-line); }
+  body main :is(section, article, aside, div)[class~="bg-white"] { background-color: var(--sq-panel); }
+  body main :is(section, article, aside, div):is(.p-5, .p-6, .p-7, .p-8) { padding: var(--sq-panel-space); }
+  body main > :is(div, section):is(.p-5, .p-6, .p-7, .p-8, .p-4) { padding: 12px 16px 20px; }
+  body main :is(.gap-5, .gap-6, .gap-8) { gap: 12px; }
+  body main :is(.mb-5, .mb-6, .mb-8) { margin-bottom: 12px; }
+  body main :is(.mt-5, .mt-6, .mt-8) { margin-top: 12px; }
+
+  :is(body main, body dialog, body [role="dialog"]) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"]), select, textarea) {
+    min-width: 0;
+    min-height: var(--sq-control-size);
+    border: 1px solid var(--sq-field-line);
+    border-radius: var(--sq-control-radius);
+    background-color: #fff;
+    color: var(--sq-ink);
+    font: 13px/1.35 var(--sq-font);
+  }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select, textarea)[disabled] { background-color: var(--sq-soft); }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select, textarea):is(.border-red-400, .border-red-500, [aria-invalid="true"]) { border-color: #be4445; }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select, textarea):is(.border-amber-300, .border-amber-400) { border-color: #b77c2b; background-color: #fffaf0; }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select, textarea):is(.px-3, .px-4, .px-5) { padding-inline: 8px; }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select, textarea):is(.py-2, .py-2\.5, .py-3) { padding-block: 4px; }
+  :is(body main, body dialog, body [role="dialog"]) :is(input, select):is(.h-9, .h-10, .h-11) { height: var(--sq-control-size); }
+  :is(main, dialog, [role="dialog"]) input:is([type="radio"], [type="checkbox"]) { accent-color: var(--sq-accent); }
+  :is(main, dialog, [role="dialog"]) :is(button, a, summary, input, select, textarea):focus-visible { outline: 2px solid var(--sq-focus); outline-offset: 2px; }
+
+  :is(main, dialog, [role="dialog"]) .sq-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: var(--sq-control-size); padding: 4px 10px; border: 1px solid var(--sq-field-line);
+    border-radius: var(--sq-control-radius); background: var(--sq-panel); color: var(--sq-ink);
+    font: 600 13px/1.25 var(--sq-font); text-decoration: none; white-space: nowrap;
+  }
+  :is(main, dialog, [role="dialog"]) .sq-button:hover { background: var(--sq-soft); }
+  :is(body main, body dialog, body [role="dialog"]) :is(button, a):is(.rounded-lg, .rounded-xl, .rounded-md) { border-radius: var(--sq-control-radius); }
+  :is(body main, body dialog, body [role="dialog"]) :is(button, a):is(.h-9, .h-10, .h-11, .py-3, .py-2\.5) { min-height: var(--sq-control-size); height: auto; padding-block: 5px; }
+  :is(body main, body dialog, body [role="dialog"]) :is(button, a):is(.sq-button-primary, .bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-blue-600) {
+    border-color: var(--sq-accent); background: var(--sq-accent); color: #fff;
+  }
+  :is(body main, body dialog, body [role="dialog"]) :is(button, a):is(.sq-button-primary, .bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-blue-600):hover { background: var(--sq-accent-hover); }
+  :is(main, dialog, [role="dialog"]) button:disabled { cursor: not-allowed; }
+
+  body main table { font-variant-numeric: tabular-nums; }
+  body main table thead { color: var(--sq-ink); background: var(--sq-table-head); text-transform: none; letter-spacing: normal; }
+  body main table thead th { font-size: 12px; font-weight: 650; }
+  body main table :is(th, td):is(.py-3, .py-4, .p-3, .p-4) { padding-block: 6px; }
+  body main table :is(th, td):is(.px-4, .px-5, .px-6) { padding-inline: 8px; }
+  body main .sq-status,
+  body main span.rounded-full:is([class*="bg-slate-"], [class*="bg-red-"], [class*="bg-green-"], [class*="bg-amber-"], [class*="bg-teal-"], [class*="bg-blue-"]) {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 6px;
+    border-radius: 4px; font-size: 11px; font-weight: 650; line-height: 1.35;
+  }
+  body main :is(.sq-disclosure, details > summary) { color: var(--sq-ink); }
+  body main details > summary { cursor: pointer; }
+  main .sq-disclosure { font-size: 14px; font-weight: 650; cursor: pointer; list-style: none; }
+  main .sq-disclosure::-webkit-details-marker { display: none; }
+  main .sq-disclosure::after { content: ""; margin-inline-start: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  main details[open] > .sq-disclosure::after { transform: translateY(2px) rotate(225deg); }
+
+  body :is(dialog, [role="dialog"]):is(.rounded-lg, .rounded-xl, .rounded-2xl, .shadow-xl, .shadow-2xl) {
+    border: 1px solid var(--sq-line); border-radius: var(--sq-panel-radius); box-shadow: 0 4px 14px #1b2b3826;
+  }
+  dialog::backdrop { background: #18283252; }
+  body dialog :is(header, footer):is(.p-4, .p-5, .px-5, .py-4) { padding: 9px 12px; }
+  body main :is(.er-tab, .oe-tab, button[role="tab"], .vp-tab) { min-height: 34px; font-size: 12px; padding: 6px 9px; }
+  body main :is(.er-tab, .oe-tab, button[role="tab"], .vp-tab)[aria-selected="true"] { color: var(--sq-accent); border-color: var(--sq-accent); }
+
+  /* Review screens use flat metric strips and keep their domain-specific sections. */
+  body main :is(.at-page, .er-page, .bonus-page) { gap: 10px; padding: 12px 16px 20px; }
+  body main :is(.at-surface, .er-surface, .bonus-surface) { border-color: var(--sq-line); border-radius: var(--sq-panel-radius); }
+  body main :is(.at-surface, .er-surface.p-4) { padding: 10px 12px; }
+  body main nav.at-surface { padding-block: 0; }
+  body main :is(.at-table, .bonus-table, .er-table) :is(th, td) { padding: 6px 8px; }
+  body main :is(.at-table, .bonus-table, .er-table) th { background: var(--sq-table-head); color: var(--sq-ink); font-size: 12px; font-weight: 650; }
+  body main .bonus-metric { padding: 8px 10px; }
+  body main :is(.bonus-metric, .er-metric) :is(strong, b) { font-size: 16px; }
+  body main :is(.bonus-empty, .vn-empty, .vn-loading) { padding: 16px 12px; min-height: 0; }
+  body main .bonus-period-control { width: min(240px, 100%); }
+
+  /* Reference directories retain table scrolling and put filters above the data. */
+  body:has(.vn-main) {
+    --sq-page: var(--sq-canvas);
+    --sq-text: var(--sq-ink);
+    --sq-border: var(--sq-line);
+    --sq-border-strong: var(--sq-field-line);
+    --sq-teal-dark: var(--sq-accent);
+    --sq-teal-soft: var(--sq-accent-soft);
+    --sq-radius: var(--sq-panel-radius);
+    --sq-control-height: var(--sq-control-size);
+  }
+  body main :is(.vn-toolbar, .cd-toolbar) { padding: 8px; gap: 8px; }
+  body main .vn-main, body main.vn-main { max-width: none; }
+  body main .vn-workspace { min-height: 0; }
+  body main .vn-result-row { padding: 7px 10px; }
+  body main .vn-item-attributes > div { padding: 5px 7px; border-radius: var(--sq-control-radius); }
+  body main :is(.vn-offer-table, .cd-table) :is(th, td) { padding: 6px 8px; }
+  body main :is(.vn-offer-table, .cd-table) th { background: var(--sq-table-head); text-transform: none; letter-spacing: 0; }
+  body main :is(.vn-status, .cd-branch) { border-radius: 4px; }
+  body main :is(#catalogEmpty, #vpEmpty) { padding: 20px 12px; }
+  body main :is(#catalogNotice, #retryCatalog) { padding: 6px 9px; }
+  body main :has(> label > #catalogSearch) { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); padding: 8px 10px; gap: 7px; }
+  body main :has(> label > #catalogSearch) > label { min-width: 0; grid-column: auto; }
+  body main .catalog-control { width: 100%; height: var(--sq-control-size); padding: 4px 7px; }
+
+  /* Match dispatch controls without changing map, timeline or status semantics. */
+  body :is(.orders-shell, .dispatch-shell) {
+    --zot-blue: var(--sq-accent);
+    --zot-blue-soft: var(--sq-accent-soft);
+    --zot-text: var(--sq-ink);
+    --zot-muted: var(--sq-muted);
+    --zot-border: var(--sq-line);
+    --zot-subtle: var(--sq-soft);
+    font-family: var(--sq-font);
+  }
+  body main :is(.orders-header, .dispatch-header) { min-height: 48px; padding: 6px 12px; }
+  body main :is(.orders-context, .context-bar) { min-height: 57px; height: auto; padding-block: 6px; }
+  body main :is(.orders-shell .btn, .dispatch-shell .btn, .route-tabs button, .orders-shell select) { border-radius: var(--sq-control-radius); box-shadow: none; }
+  body main :is(.orders-shell, .dispatch-shell) .btn { min-height: var(--sq-control-size); padding-block: 4px; }
+  body main :is(.orders-shell, .dispatch-shell) .btn.primary { color: #fff; background: var(--sq-accent); border-color: var(--sq-accent); }
+  body main .orders-workspace { grid-template-columns: minmax(156px, 195px) minmax(0, 1fr); }
+  body main.orders-shell .table-wrap table { min-width: 1000px; }
+  body main.orders-shell .table-wrap th { height: 32px; background: var(--sq-table-head); color: var(--sq-ink); font-size: 11px; text-transform: none; letter-spacing: normal; }
+  body main.orders-shell .table-wrap :is(td, th) { padding-block: 5px; }
+  body main.orders-shell .table-wrap td:nth-child(4) { min-width: 180px; }
+  body main.orders-shell .table-wrap td:nth-child(7) { min-width: 112px; }
+  body main:is(.orders-shell, .dispatch-shell) .search input { min-height: 0; border-color: transparent; background: transparent; }
+  body main:is(.orders-shell, .dispatch-shell) .search:focus-within { outline: 2px solid var(--sq-focus); outline-offset: 1px; }
+  body main:is(.orders-shell, .dispatch-shell) .search input:focus-visible { outline: none; }
+  body main:is(.orders-shell, .dispatch-shell) .source { border-radius: 3px; }
+  body main .planning-view { grid-template-columns: minmax(252px, .84fr) minmax(320px, 1.3fr) minmax(330px, 1fr); }
+  body main :is(.route-card.selected, .workflow span.active) { background: var(--sq-accent-soft); }
+  body main .route-tabs button.active { color: var(--sq-accent); border-color: var(--sq-accent); }
+  body main .map-legend, body .compare-modal { box-shadow: none; border: 1px solid var(--sq-line); }
+
+  /* Document toolbar and screen frame only. Existing print rules own the paper. */
+  body main:has(> .document) > .document {
+    font-family: Arial, Helvetica, sans-serif;
+    border: 1px solid var(--sq-line);
+    box-shadow: none;
+    margin-top: 12px;
+  }
+  body main:has(> .document) .document :is(h1, h2, h3, th, td) { font-family: inherit; }
+}

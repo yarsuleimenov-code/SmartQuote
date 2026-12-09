@@ -198,10 +198,6 @@
       return "Basic Liability";
     }
 
-    function protectionButton(plan, selected, label) {
-      return `<button type="button" data-action="set-protection" data-protection="${plan}" class="rounded-md border px-3 py-2 text-xs font-semibold ${selected === plan ? "border-teal-500 bg-teal-50 text-teal-700" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"}">${label}</button>`;
-    }
-
     function protectionHelpText(protectionPlan) {
       if (protectionPlan === "FVP") return "Requires declared value.";
       if (protectionPlan === "DV") return "Future pricing; confirm value separately.";
@@ -345,112 +341,55 @@
         const protectionHelp = protectionHelpText(protectionPlan);
         const packagingOptions = brokerPackagingOptions();
         const groupBg = index % 2 === 0 ? "bg-white" : "bg-slate-50/70";
-        const detailBg = index % 2 === 0 ? "bg-slate-50/70" : "bg-slate-100/70";
         return `
-          <tr data-item-index="${index}" class="border-t-8 border-t-slate-100 ${groupBg}">
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Item</span>
-                <span class="mt-1 flex items-center gap-2">
-                  <span class="inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-slate-100 px-2 text-xs font-semibold text-slate-500">${String(index + 1).padStart(2, "0")}</span>
-                  <input data-field="name" placeholder="Item name" class="w-56 border rounded-lg px-2 py-2" value="${escapeHtml(item.name)}" />
-                </span>
-              </label>
-              <div class="mt-2 inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
-                <button type="button" data-action="set-unit" data-unit="in" class="rounded-md px-2 py-1 ${unitMode === "in" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}">In</button>
-                <button type="button" data-action="set-unit" data-unit="ft" class="rounded-md px-2 py-1 ${unitMode === "ft" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}">Ft</button>
+          <tr data-item-index="${index}" class="bq-item-main ${groupBg}">
+            <td class="bq-item-number">${String(index + 1).padStart(2, "0")}</td>
+            <td><input data-field="name" aria-label="Item name" placeholder="Item name" value="${escapeHtml(item.name)}" /></td>
+            <td>
+              <select data-field="unitMode" aria-label="Dimension units">${itemSelect(unitMode, ["in", "ft"])}</select>
+            </td>
+            <td><input data-field="length" data-dimension-unit="${unitMode}" type="number" aria-label="Length" value="${displayDimension(item.length, unitMode)}" /></td>
+            <td><input data-field="width" data-dimension-unit="${unitMode}" type="number" aria-label="Width" value="${displayDimension(item.width, unitMode)}" /></td>
+            <td><input data-field="height" data-dimension-unit="${unitMode}" type="number" aria-label="Height" value="${displayDimension(item.height, unitMode)}" /></td>
+            <td><input data-field="weight" type="number" aria-label="Item weight in pounds" value="${item.weight || 0}" /></td>
+            <td><input data-field="qty" type="number" min="1" aria-label="Quantity" value="${item.qty || 1}" /></td>
+            <td><select data-field="packaging" aria-label="Packaging">${itemSelect(item.packaging, packagingOptions)}</select></td>
+            <td class="bq-computed" data-computed="effectiveVolume">${computed.effectiveVolume || 0}</td>
+            <td class="bq-computed" data-computed="totalWeight">${computed.totalWeight || 0}</td>
+            <td class="bq-actions-cell">
+              <button type="button" class="sq-button bq-actions-trigger" popovertarget="bq-actions-${index}" aria-label="Actions for item ${index + 1}">⋯</button>
+              <div id="bq-actions-${index}" class="bq-actions-menu" popover>
+                <button type="button" data-action="duplicate-item">Copy</button>
+                <button type="button" data-action="clear-item">Clear</button>
+                <button type="button" data-action="delete-item" class="text-red-700">Delete</button>
               </div>
             </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Length</span>
-                <input data-field="length" data-dimension="true" type="number" placeholder="L" class="mt-1 w-20 border rounded-lg px-2 py-2" value="${displayDimension(item.length, unitMode)}" />
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Width</span>
-                <input data-field="width" data-dimension="true" type="number" placeholder="W" class="mt-1 w-20 border rounded-lg px-2 py-2" value="${displayDimension(item.width, unitMode)}" />
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Height</span>
-                <input data-field="height" data-dimension="true" type="number" placeholder="H" class="mt-1 w-20 border rounded-lg px-2 py-2" value="${displayDimension(item.height, unitMode)}" />
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Item weight</span>
-                <input data-field="weight" type="number" placeholder="lb" class="mt-1 w-20 border rounded-lg px-2 py-2" value="${item.weight || 0}" />
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Qty</span>
-                <input data-field="qty" type="number" min="1" placeholder="Qty" class="mt-1 w-16 border rounded-lg px-2 py-2" value="${item.qty || 1}" />
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <label class="block">
-                <span class="text-xs text-slate-400">Packaging</span>
-                <select data-field="packaging" class="mt-1 w-40 border rounded-lg px-2 py-2">${itemSelect(item.packaging, packagingOptions)}</select>
-              </label>
-            </td>
-            <td class="px-3 pt-3">
-              <span class="block text-xs text-slate-400">Eff. volume</span>
-              <span class="mt-1 block px-2 py-2 font-semibold text-slate-800" data-computed="effectiveVolume">${computed.effectiveVolume || 0}</span>
-            </td>
-            <td class="px-3 pt-3">
-              <span class="block text-xs text-slate-400">Total weight</span>
-              <span class="mt-1 block px-2 py-2 text-slate-800" data-computed="totalWeight">${computed.totalWeight || 0}</span>
-            </td>
           </tr>
-          <tr data-item-index="${index}" class="${detailBg}">
-            <td colspan="9" class="px-3 pb-2">
-              <div class="grid grid-cols-12 gap-3 items-end text-sm rounded-lg border border-slate-200/80 bg-white/70 p-2">
-                <div class="col-span-2">
-                  <span class="text-xs text-slate-400">Protection Plan</span>
-                  <div class="mt-1 flex gap-2">
-                    ${protectionButton("RV", protectionPlan, "RV")}
-                    ${protectionButton("FVP", protectionPlan, "FVP")}
-                    ${protectionButton("DV", protectionPlan, "DV")}
+          <tr data-item-index="${index}" class="bq-item-detail ${groupBg}">
+            <td colspan="12">
+              <div class="bq-item-secondary">
+                <label class="bq-field">
+                  <span>Protection Plan</span>
+                  <select data-field="protectionPlan">${itemSelect(protectionPlan, ["RV", "FVP", "DV"])}</select>
+                </label>
+                <label class="bq-field">
+                  <span>${protectionPlan === "FVP" ? "Value ($) *" : "Value ($)"}</span>
+                  <input data-field="declaredValue" type="number" min="0" aria-label="Declared Value" class="${protectionPlan === "FVP" && !number(item.declaredValue) ? "border-amber-300 bg-amber-50" : ""}" value="${item.declaredValue || 0}" />
+                </label>
+                <label class="bq-field"><span>Storage</span><input data-field="storageDays" type="number" aria-label="Storage days" value="${item.storageDays || 0}" /></label>
+                <div class="bq-field">
+                  <span>Handling</span>
+                  <div class="bq-access-checks">
+                    <label class="bq-check"><input data-field="fragile" type="checkbox"${item.fragile ? " checked" : ""} />Fragile</label>
+                    <label class="bq-check"><input data-field="nonStackable" type="checkbox" aria-label="Non-stackable"${item.nonStackable ? " checked" : ""} />N-stack</label>
                   </div>
-                  ${protectionHelp ? `<p class="mt-1 text-[11px] text-slate-400">${protectionHelp}</p>` : ""}
                 </div>
-                <label class="col-span-1">
-                  <span class="text-xs text-slate-400">${protectionPlan === "FVP" ? "Declared Value *" : "Declared Value"}</span>
-                  <input data-field="declaredValue" type="number" min="0" class="mt-1 w-full border rounded-lg px-2 py-2 ${protectionPlan === "FVP" && !number(item.declaredValue) ? "border-amber-300 bg-amber-50" : ""}" value="${item.declaredValue || 0}" />
-                </label>
-                <label class="col-span-1">
-                  <span class="text-xs text-slate-400">Storage</span>
-                  <input data-field="storageDays" type="number" class="mt-1 w-full border rounded-lg px-2 py-2" value="${item.storageDays || 0}" />
-                </label>
-                <label class="col-span-1 flex min-w-[96px] items-center gap-2 whitespace-nowrap bg-white border border-slate-200 rounded-lg px-3 py-2"><input data-field="fragile" type="checkbox" class="accent-teal-500"${item.fragile ? " checked" : ""} />Fragile</label>
-                <label class="col-span-1 flex min-w-[96px] items-center gap-2 whitespace-nowrap bg-white border border-slate-200 rounded-lg px-3 py-2"><input data-field="nonStackable" type="checkbox" class="accent-teal-500"${item.nonStackable ? " checked" : ""} />N-stack</label>
-                <label class="col-span-3">
-                  <span class="text-xs text-slate-400">Comment</span>
-                  <input data-field="comment" class="mt-1 w-full border rounded-lg px-2 py-2 bg-white" value="${escapeHtml(item.comment)}" />
-                </label>
-                <label class="col-span-2">
-                  <span class="text-xs text-slate-400">Item Ref. Price</span>
-                  <span data-computed="itemReferencePrice" class="mt-1 flex h-[38px] items-center rounded-lg border border-slate-200 bg-slate-50 px-2 font-semibold text-slate-700">${currency(computed.itemReferencePrice || 0)}</span>
-                </label>
+                <label class="bq-field"><span>Comment</span><input data-field="comment" value="${escapeHtml(item.comment)}" /></label>
+                <div class="bq-field"><span>Ref. price</span><span data-computed="itemReferencePrice" class="bq-computed-ref">${currency(computed.itemReferencePrice || 0)}</span></div>
               </div>
-            </td>
-          </tr>
-          <tr data-item-index="${index}" class="border-b-2 border-b-slate-200 ${detailBg}">
-            <td colspan="9" class="px-3 pb-3">
-              <div class="flex items-center justify-between gap-4 rounded-lg bg-white/60 px-3 py-2 text-xs">
-                <div class="text-slate-500">
-                  Warning:
-                  <span data-computed="warning" class="${computed.warning && computed.warning !== "OK" ? "text-amber-700" : "text-green-700"}">${computed.warning || "OK"}</span>
-                </div>
-                <div class="flex justify-end gap-3 font-medium">
-                  <button data-action="duplicate-item" class="text-teal-700 hover:text-teal-900 hover:underline">Copy</button>
-                  <button data-action="clear-item" class="text-amber-700 hover:text-amber-900 hover:underline">Clear</button>
-                  <button data-action="delete-item" class="text-slate-500 hover:text-red-700 hover:underline">Delete</button>
-                </div>
+              ${protectionHelp ? `<p class="bq-item-help">${protectionHelp}</p>` : ""}
+              <div class="bq-item-tail">
+                <span>Status: <span data-computed="warning" class="${computed.warning && computed.warning !== "OK" ? "text-amber-700" : "text-green-700"}">${computed.warning || "OK"}</span></span>
               </div>
             </td>
           </tr>
@@ -471,10 +410,8 @@
         ? `P ${result.crew.pickup} / D ${result.crew.delivery}`
         : "0";
       byId("finalPrice").textContent = currency(result.totals.finalPrice);
-      byId("summaryFinalPrice").textContent = currency(result.totals.finalPrice);
       byId("summaryTotalVolume").textContent = `${result.totals.totalVolume.toFixed(1)} cu ft`;
       byId("summaryTotalWeight").textContent = `${result.totals.totalWeight.toFixed(0)} lb`;
-      byId("effectiveCostSummary").textContent = `Effective $/cu ft ${currency(result.totals.effectiveCostPerCuFt)}`;
       byId("effectiveCostPerCuFt").textContent = result.totals.totalVolume > 0 ? currency(result.totals.effectiveCostPerCuFt) : "N/A";
       byId("summaryExtraLaborHours").textContent = `${result.totals.extraLaborHours || 0}`;
       byId("summaryExtraLaborCost").textContent = currency(result.totals.extraLaborCost);
@@ -556,10 +493,14 @@
       const field = control.dataset.field;
       if (control.type === "checkbox") {
         item[field] = control.checked;
-      } else if (control.dataset.dimension === "true") {
-        item[field] = normalizedDimension(control.value, itemUnitMode(item));
+      } else if (control.dataset.dimensionUnit) {
+        item[field] = normalizedDimension(control.value, control.dataset.dimensionUnit);
       } else if (["weight", "qty", "declaredValue", "storageDays"].includes(field)) {
         item[field] = number(control.value);
+      } else if (field === "protectionPlan") {
+        item.protectionPlan = control.value;
+        item.insurance = legacyInsuranceFromProtection(item.protectionPlan);
+        item.protectionLegacyType = item.insurance;
       } else {
         item[field] = control.value;
         if (field === "insurance") {
@@ -602,42 +543,53 @@
         element.addEventListener("input", recalculate);
         element.addEventListener("change", recalculate);
       });
-      byId("itemsBody").addEventListener("input", (event) => {
+      const itemsBody = byId("itemsBody");
+      const itemDisplayFields = 'select[data-field="unitMode"], select[data-field="protectionPlan"]';
+      itemsBody.addEventListener("input", (event) => {
+        if (event.target.matches(itemDisplayFields)) return;
         updateItemFromControl(event.target);
         recalculate();
       });
-      byId("itemsBody").addEventListener("change", (event) => {
-        updateItemFromControl(event.target);
-        recalculate();
+      itemsBody.addEventListener("change", (event) => {
+        const control = event.target;
+        const renderItems = control.matches(itemDisplayFields);
+        const focusedRow = renderItems && document.activeElement === control
+          ? control.closest("[data-item-index]")
+          : null;
+        updateItemFromControl(control);
+        recalculate({ renderItems });
+        if (focusedRow) {
+          itemsBody.querySelector(`[data-item-index="${focusedRow.dataset.itemIndex}"] [data-field="${control.dataset.field}"]`)
+            ?.focus({ preventScroll: true });
+        }
       });
-      byId("itemsBody").addEventListener("click", (event) => {
-        if (!event.target.dataset.action) return;
-        const row = event.target.closest("[data-item-index]");
+      itemsBody.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const row = button.closest("[data-item-index]");
         if (!row) return;
         const itemIndex = Number(row.dataset.itemIndex);
         const item = quote.items[itemIndex];
-        if (event.target.dataset.action === "duplicate-item" && item) {
+        if (button.dataset.action === "duplicate-item" && item) {
           quote.items.splice(quote.items.indexOf(item) + 1, 0, { ...item, id: createId(), name: item.name ? `${item.name} copy` : "" });
-        } else if (event.target.dataset.action === "clear-item") {
+        } else if (button.dataset.action === "clear-item") {
           quote.items[itemIndex] = createEmptyItem(item?.id);
-        } else if (event.target.dataset.action === "delete-item" && quote.items.length === 1) {
+        } else if (button.dataset.action === "delete-item" && quote.items.length === 1) {
           quote.items = [createEmptyItem(item?.id)];
-        } else if (event.target.dataset.action === "delete-item") {
+        } else if (button.dataset.action === "delete-item") {
           quote.items.splice(itemIndex, 1);
-        } else if (event.target.dataset.action === "set-unit" && item) {
-          item.unitMode = event.target.dataset.unit === "ft" ? "ft" : "in";
-        } else if (event.target.dataset.action === "set-protection" && item) {
-          item.protectionPlan = event.target.dataset.protection;
-          item.insurance = legacyInsuranceFromProtection(item.protectionPlan);
-          item.protectionLegacyType = item.insurance;
         }
         recalculate({ renderItems: true });
+        const nextIndex = Math.min(itemIndex, quote.items.length - 1);
+        itemsBody.querySelector(`[popovertarget="bq-actions-${nextIndex}"]`)?.focus({ preventScroll: true });
       });
       byId("warningCenter").addEventListener("click", (event) => {
         const button = event.target.closest("[data-warning-focus]");
         if (!button) return;
         const target = warningFocusTarget(button.dataset.warningFocus);
         if (!target) return;
+        const disclosure = target.closest("details");
+        if (disclosure) disclosure.open = true;
         target.scrollIntoView({ behavior: "smooth", block: "center" });
         window.setTimeout(() => target.focus(), 250);
       });
