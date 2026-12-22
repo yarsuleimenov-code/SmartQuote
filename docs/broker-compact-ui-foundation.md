@@ -82,6 +82,8 @@ The primary row action continues the quote. Secondary actions remain compact and
 
 ### My Estimates
 
+**Quotes** opens by default. For **Crates** or **Moving**, use **Continue** in My Drafts and **Generate Estimate** in the calculator. Generation saves the current draft and opens a new read-only version in the matching list. Preview retains the original results even after editing or deleting the draft. Crates show geometry and handling only. Moving includes the charge breakdown. Both lists are browser-local and separate from Quote estimates and backups.
+
 ```text
 Compact Header
 Filters

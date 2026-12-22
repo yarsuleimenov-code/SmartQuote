@@ -220,19 +220,40 @@
   }
 
   for (const [type, form] of toolForms) {
-    form.querySelector("[data-save-tool-draft]").addEventListener("click", () => {
+    function saveDraft(generate = false) {
       refreshToolResult(type);
+      const summary = toolSummary(type);
+      if (generate && !form.reportValidity()) return;
+      if (generate && summary.result === "—") {
+        draftStatus(form, "Check the calculation before generating an estimate.");
+        return;
+      }
       const fields = Object.fromEntries(toolFields(form).map((field) => [
         field.name, field.type === "checkbox" ? field.checked : field.value,
       ]));
       fields.draftName = fields.draftName.trim();
       try {
-        const draft = window.ToolDraftStorage.save(type, form.dataset.draftId, fields, toolSummary(type));
+        const draft = window.ToolDraftStorage.save(type, form.dataset.draftId, fields, summary);
         form.dataset.draftId = draft.id;
         rememberToolDraft(type, draft.id);
         draftStatus(form, "Draft saved in this browser.");
+        return draft;
       } catch (error) {
         draftStatus(form, error.message === "This draft no longer exists." ? error.message : "Could not save the draft in this browser.");
+      }
+    }
+    form.querySelector("[data-save-tool-draft]").addEventListener("click", () => saveDraft());
+    form.querySelector("[data-generate-tool-estimate]").addEventListener("click", () => {
+      const draft = saveDraft(true);
+      if (!draft) return;
+      const panel = document.getElementById("broker-panel-" + type);
+      const lines = Array.from(panel.querySelectorAll(".broker-lines > div"), (row) =>
+        [row.querySelector("dt").textContent, row.querySelector("dd").textContent]);
+      try {
+        const estimate = window.ToolEstimateStorage.generate(type, draft, lines);
+        location.assign("estimates.html?" + new URLSearchParams({ tab: type, estimate: estimate.id }));
+      } catch {
+        draftStatus(form, "Draft saved. Could not save the estimate in this browser.");
       }
     });
     form.addEventListener("input", () => draftStatus(form, ""));

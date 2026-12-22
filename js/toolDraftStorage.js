@@ -9,12 +9,32 @@
     return keys[type];
   }
 
-  function list(type) {
-    const records = JSON.parse(localStorage.getItem(storageKey(type)) ?? "[]");
+  function readRecords(key) {
+    const records = JSON.parse(localStorage.getItem(key) ?? "[]");
     if (!Array.isArray(records) || records.some((record) => !record || typeof record.id !== "string" || typeof record.updatedAt !== "string" || !record.fields || typeof record.fields !== "object")) {
       throw new Error("Invalid draft data.");
     }
     return records.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  function list(type) {
+    return readRecords(storageKey(type));
+  }
+
+  function estimateKey(type) {
+    if (!Object.hasOwn(keys, type)) throw new Error("Unknown estimate type.");
+    return "smartquote-" + type + "-estimates-v1";
+  }
+
+  function generate(type, draft, lines) {
+    const key = estimateKey(type);
+    const records = readRecords(key);
+    const estimate = {
+      id: crypto.randomUUID(), draftId: draft.id, updatedAt: new Date().toISOString(),
+      fields: draft.fields, summary: draft.summary, lines,
+    };
+    localStorage.setItem(key, JSON.stringify([estimate, ...records]));
+    return estimate;
   }
 
   function load(type, id) {
@@ -37,4 +57,5 @@
   }
 
   window.ToolDraftStorage = { list, load, save, remove };
+  window.ToolEstimateStorage = { generate, list: (type) => readRecords(estimateKey(type)) };
 })();
