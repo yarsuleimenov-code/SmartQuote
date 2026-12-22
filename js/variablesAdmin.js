@@ -177,6 +177,10 @@
     const records = (window.OperationalMasterdata?.variables || []).filter((record) => record.visibleInVariables !== false);
     if (!root) return;
     updateTopbar(vars);
+    if (window.mountEngineSettings) {
+      window.mountEngineSettings(root, vars, records, { escapeHtml, humanize, formatValue, displayUnit, renderPickupTimeCurveMatrix });
+      return;
+    }
     root.innerHTML = `${renderHeader(vars, records)}${renderFilters()}${renderPickupTimeCurveMatrix(vars)}<div id="variablesSections"></div>`;
     const sectionsRoot = document.getElementById("variablesSections");
     const render = () => {

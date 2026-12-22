@@ -71,7 +71,20 @@
   function renderModules(modules, active, expandedId) {
     return modules.map((module) => {
       const expanded = module.id === expandedId;
-      const items = module.items.map((item) => renderItem(item, active.item?.id === item.id)).join("");
+      const renderEntry = (item) => {
+        if (item.id !== "variables") return renderItem(item, active.item?.id === item.id);
+        const selected = new URLSearchParams(window.location?.search).get("block");
+        const block = Object.hasOwn(NAV.engineBlocks, selected) ? selected : "all";
+        return Object.entries(NAV.engineBlocks).map(([key, label]) => renderItem({
+          ...item, label, navigationStatus: "active",
+          target: { href: key === "all" ? "variables.html" : "variables.html?block=" + key }
+        }, active.item?.id === item.id && key === block)).join("");
+      };
+      const tools = module.id === "engine" ? module.items.filter(item => item.id !== "variables") : [];
+      const items = tools.length
+        ? module.items.filter(item => item.id === "variables").map(renderEntry).join("") +
+          `<li><details ${tools.some(item => item.id === active.item?.id) ? "open" : ""}><summary class="zot-page" style="cursor:pointer">Additional tools</summary><ul>${tools.map(renderEntry).join("")}</ul></details></li>`
+        : module.items.map(renderEntry).join("");
       return `<section class="zot-module" data-module="${escapeHtml(module.id)}"><button class="zot-module__toggle" type="button" data-module-toggle="${escapeHtml(module.id)}" aria-expanded="${expanded}" aria-controls="zot-items-${escapeHtml(module.id)}"><i data-lucide="${escapeHtml(module.icon)}" class="zot-module__icon" aria-hidden="true"></i><span class="zot-module__label">${escapeHtml(module.label)}</span><i data-lucide="chevron-right" class="zot-module__chevron" aria-hidden="true"></i></button><ul id="zot-items-${escapeHtml(module.id)}" class="zot-pages"${expanded ? "" : " hidden"}>${items}</ul></section>`;
     }).join("");
   }
@@ -97,6 +110,8 @@
       .zot-module__toggle[aria-expanded="true"] .zot-module__chevron { transform: rotate(90deg); }
       .zot-pages { margin: 3px 0 6px; padding: 0; list-style: none; }
       .zot-pages[hidden] { display: none; }
+      .zot-pages summary::after { content: "+"; margin-left: auto; }
+      .zot-pages details[open] summary::after { content: "−"; }
       .zot-page { min-height: 32px; margin: 1px 0 1px 25px; padding: 6px 7px 6px 12px; display: flex; align-items: center; gap: 6px; border-radius: 5px; color: #cdd9e0; text-decoration: none; font-size: 11.5px; line-height: 1.25; }
       .zot-page:hover { color: #fff; background: rgba(255,255,255,.07); }
       .zot-page--active { position: relative; color: #fff; background: var(--zot-navy-active); font-weight: 700; }

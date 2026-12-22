@@ -28,6 +28,12 @@
   });
 
   window.OperationalTowerNavigation = {
+    engineBlocks: {
+      all: "All settings", vehicles: "Vehicles & Fuel", routes: "Routes & Coverage",
+      labor: "Labor & Time", items: "Items & Handling", access: "Access & Services",
+      packaging: "Packaging & Protection", crate: "Crate Calculator",
+      pricing: "Pricing & Fees", warnings: "Warnings & Approval"
+    },
     version: 1,
     storageKey: "zot-nav:v1:expanded-module",
     modules: [

@@ -1,5 +1,5 @@
 (function () {
-  const navigationVersion = "20260820-contact-directory";
+  const navigationVersion = "engine-settings-v1";
 
   function versioned(src) {
     return `${src}?v=${navigationVersion}`;
