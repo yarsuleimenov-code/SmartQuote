@@ -1,0 +1,40 @@
+(function () {
+  const keys = Object.freeze({
+    crate: "smartquote-crate-drafts-v1",
+    moving: "smartquote-moving-drafts-v1",
+  });
+
+  function storageKey(type) {
+    if (!Object.hasOwn(keys, type)) throw new Error("Unknown draft type.");
+    return keys[type];
+  }
+
+  function list(type) {
+    const records = JSON.parse(localStorage.getItem(storageKey(type)) ?? "[]");
+    if (!Array.isArray(records) || records.some((record) => !record || typeof record.id !== "string" || typeof record.updatedAt !== "string" || !record.fields || typeof record.fields !== "object")) {
+      throw new Error("Invalid draft data.");
+    }
+    return records.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  function load(type, id) {
+    return list(type).find((record) => record.id === id) ?? null;
+  }
+
+  function save(type, id, fields, summary) {
+    const records = list(type);
+    const index = id ? records.findIndex((record) => record.id === id) : -1;
+    if (id && index < 0) throw new Error("This draft no longer exists.");
+    const record = { id: id || crypto.randomUUID(), fields, summary, updatedAt: new Date().toISOString() };
+    if (index < 0) records.unshift(record);
+    else records[index] = record;
+    localStorage.setItem(storageKey(type), JSON.stringify(records));
+    return record;
+  }
+
+  function remove(type, id) {
+    localStorage.setItem(storageKey(type), JSON.stringify(list(type).filter((record) => record.id !== id)));
+  }
+
+  window.ToolDraftStorage = { list, load, save, remove };
+})();

@@ -69,6 +69,8 @@ Keep required inputs immediately scannable. Apply a common header to item units,
 
 ### My Drafts
 
+**Quotes**, **Crates**, and **Moving** have separate lists. Save a crate or moving draft from its calculator, then use **Continue** in its list to reopen the inputs. **New calculation** starts a separate draft. Crate and moving drafts use browser-local storage and are independent of Quote drafts and their backup.
+
 ```text
 Compact Header
 Search / Filters Toolbar

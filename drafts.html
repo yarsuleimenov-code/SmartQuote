@@ -12,6 +12,7 @@
 
   <link rel="stylesheet" href="assets/prototype-baseline.css" />
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
+  <link rel="stylesheet" href="assets/broker-modes.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
   <style>
     .draft-control { height:36px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; }
@@ -39,11 +40,18 @@
           Zaberman LLC > Broker Calculator
         </p>
 
-        <div class="flex items-center gap-2"><h1 class="text-lg font-bold text-slate-900">My Drafts</h1><span class="text-sm text-slate-500"><b id="draftCount">0</b> drafts</span></div>
+        <div class="flex items-center flex-wrap gap-2">
+          <h1 class="text-lg font-bold text-slate-900">My Drafts</h1>
+          <div id="draft-tabs" class="broker-segments" role="tablist" aria-label="Draft type">
+            <button type="button" id="draft-tab-quote" role="tab" aria-controls="draft-panel-quote" aria-selected="true">Quotes</button>
+            <button type="button" id="draft-tab-crate" role="tab" aria-controls="draft-panel-crate" aria-selected="false" tabindex="-1">Crates</button>
+            <button type="button" id="draft-tab-moving" role="tab" aria-controls="draft-panel-moving" aria-selected="false" tabindex="-1">Moving</button>
+          </div>
+        </div>
       </div>
 
       <div class="flex items-center gap-3">
-        <a href="index.html" class="h-9 px-4 rounded-lg bg-teal-500 text-white text-sm font-semibold flex items-center hover:bg-teal-600">
+        <a id="draft-new" href="index.html" class="h-9 px-4 rounded-lg bg-teal-500 text-white text-sm font-semibold flex items-center hover:bg-teal-600">
           New Quote
         </a>
       </div>
@@ -51,7 +59,9 @@
     </header>
 
     <!-- PAGE -->
-    <div class="p-5 space-y-3">
+    <div id="draft-panel-quote" class="p-5 space-y-3" role="tabpanel" aria-labelledby="draft-tab-quote">
+
+      <p class="text-sm text-slate-500"><b id="draftCount">0</b> quote drafts</p>
 
       <div id="storageBackupRoot"></div>
 
@@ -226,6 +236,8 @@
 
     </div>
 
+    <section id="draft-panel-crate" class="p-5" role="tabpanel" aria-labelledby="draft-tab-crate" hidden></section>
+    <section id="draft-panel-moving" class="p-5" role="tabpanel" aria-labelledby="draft-tab-moving" hidden></section>
   </main>
 
 </div>
@@ -250,6 +262,8 @@
 <script src="js/storage.js"></script>
 <script src="js/storageBackup.js"></script>
 <script src="js/drafts.js"></script>
+<script src="js/toolDraftStorage.js"></script>
+<script src="js/draftModes.js"></script>
 <script src="sidebar.js"></script>
 </body>
 </html>

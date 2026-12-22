@@ -25,7 +25,7 @@
   background: var(--sq-panel);
   color: var(--sq-accent);
 }
-[id^="broker-panel-"][hidden], #broker-quote-actions[hidden], .broker-tool [hidden] { display: none; }
+[id^="broker-panel-"][hidden], #broker-quote-actions[hidden], .broker-tool [hidden], [id^="draft-panel-"][hidden] { display: none; }
 .broker-load-message, .broker-quick > .p-5, .broker-tool { padding: 12px 16px 20px; }
 .broker-quick > header { position: static; z-index: auto; }
 .broker-tool {
@@ -38,6 +38,8 @@
 .broker-card h2 { color: var(--sq-ink); font-size: 15px; font-weight: 700; }
 .broker-card p { color: var(--sq-muted); font-size: 12px; line-height: 1.45; }
 .broker-card .sq-button { justify-self: start; }
+.broker-draft-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-tool-draft-status]:empty { display: none; }
 .broker-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .broker-dimensions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .broker-fields label { display: grid; gap: 4px; color: var(--sq-ink); font-size: 12px; font-weight: 600; }

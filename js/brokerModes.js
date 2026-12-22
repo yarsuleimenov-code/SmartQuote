@@ -6,6 +6,7 @@
   const quickPanel = document.getElementById("broker-panel-quick");
   const movingForm = document.getElementById("broker-moving-form");
   const crateForm = document.getElementById("broker-crate-form");
+  const toolForms = new Map([["crate", crateForm], ["moving", movingForm]]);
   const amount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   const movingRates = Object.freeze({ minimum: 300, mile: 2, hour: 150, shared: 3.5, dedicated: 5.5 });
@@ -55,6 +56,9 @@
       const url = new URL(window.location.href);
       if (selected === tabs[0]) url.searchParams.delete("view");
       else url.searchParams.set("view", keyFor(selected));
+      const draftId = toolForms.get(keyFor(selected))?.dataset.draftId;
+      if (draftId) url.searchParams.set("toolDraftId", draftId);
+      else url.searchParams.delete("toolDraftId");
       if (url.href !== window.location.href) history.pushState(null, "", url);
       window.scrollTo(0, 0);
     }
@@ -75,17 +79,14 @@
     tab.focus();
   });
   tabs.forEach((tab) => tab.addEventListener("click", () => showMode(keyFor(tab), true)));
-  const modeFromUrl = () => showMode(new URLSearchParams(window.location.search).get("view"), false);
-  window.addEventListener("popstate", modeFromUrl);
-  modeFromUrl();
-
   const crateSummary = document.getElementById("broker-crate-summary");
   const crateVolume = document.getElementById("broker-crate-volume");
   const crateArea = document.getElementById("broker-crate-area");
   const crateHandling = document.getElementById("broker-crate-handling");
 
-  crateForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function renderCratePreview() {
+    resetCratePreview();
+    if (!crateForm.checkValidity()) return;
     const { fragile, heavy } = crateForm.elements;
     const [l, w, h] = ["length", "width", "height"].map((name) => crateForm.elements.namedItem(name).valueAsNumber);
     const volume = l * w * h / 1728;
@@ -99,13 +100,19 @@
     crateArea.textContent = amount.format(area) + " sq ft";
     const flags = [fragile.checked && "Fragile", heavy.checked && "Extra heavy"].filter(Boolean);
     crateHandling.textContent = flags.length ? flags.join(", ") : "Standard";
+  }
+  crateForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderCratePreview();
   });
   function resetCratePreview() {
     crateSummary.textContent = "Enter the dimensions to preview the crate.";
     [crateVolume, crateArea, crateHandling].forEach((output) => { output.textContent = "—"; });
   }
   crateForm.addEventListener("reset", resetCratePreview);
-  crateForm.addEventListener("input", resetCratePreview);
+  crateForm.addEventListener("input", (event) => {
+    if (event.target.name !== "draftName") resetCratePreview();
+  });
 
   function showMovingField(selector, field, visible) {
     movingForm.querySelector(selector).hidden = !visible;
@@ -155,4 +162,94 @@
   movingForm.addEventListener("submit", (event) => event.preventDefault());
   movingForm.addEventListener("input", renderMovingEstimate);
   renderMovingEstimate();
+
+  function refreshToolResult(type) {
+    if (type === "crate") renderCratePreview();
+    else renderMovingEstimate();
+  }
+
+  function draftStatus(form, message) {
+    form.querySelector("[data-tool-draft-status]").textContent = message;
+  }
+
+  function toolFields(form) {
+    return Array.from(form.elements).filter((field) => field.name);
+  }
+
+  function rememberToolDraft(type, id) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("view") !== type) return;
+    if (id) url.searchParams.set("toolDraftId", id);
+    else url.searchParams.delete("toolDraftId");
+    history.replaceState(null, "", url);
+  }
+
+  function toolSummary(type) {
+    if (type === "crate") return {
+      details: crateVolume.textContent === "—" ? "Dimensions incomplete" : crateSummary.textContent,
+      result: crateVolume.textContent,
+    };
+    const { moveType, hours } = movingForm.elements;
+    const mode = moveType.selectedOptions[0].textContent;
+    return {
+      details: hours.value ? mode + " · " + hours.value + " h" : mode,
+      result: document.getElementById("broker-moving-total").textContent,
+    };
+  }
+
+  function openToolDraft(type, id) {
+    const form = toolForms.get(type);
+    if (!form || !id || form.dataset.draftId === id) return;
+    try {
+      const draft = window.ToolDraftStorage.load(type, id);
+      if (!draft) {
+        draftStatus(form, "Draft not found in this browser.");
+        return;
+      }
+      for (const field of toolFields(form)) {
+        const value = draft.fields[field.name];
+        if (field.type === "checkbox" && typeof value === "boolean") field.checked = value;
+        else if (typeof value === "string") field.value = value;
+      }
+      form.dataset.draftId = draft.id;
+      refreshToolResult(type);
+      draftStatus(form, "Draft loaded.");
+    } catch {
+      draftStatus(form, "Could not load drafts from browser storage.");
+    }
+  }
+
+  for (const [type, form] of toolForms) {
+    form.querySelector("[data-save-tool-draft]").addEventListener("click", () => {
+      refreshToolResult(type);
+      const fields = Object.fromEntries(toolFields(form).map((field) => [
+        field.name, field.type === "checkbox" ? field.checked : field.value,
+      ]));
+      fields.draftName = fields.draftName.trim();
+      try {
+        const draft = window.ToolDraftStorage.save(type, form.dataset.draftId, fields, toolSummary(type));
+        form.dataset.draftId = draft.id;
+        rememberToolDraft(type, draft.id);
+        draftStatus(form, "Draft saved in this browser.");
+      } catch (error) {
+        draftStatus(form, error.message === "This draft no longer exists." ? error.message : "Could not save the draft in this browser.");
+      }
+    });
+    form.addEventListener("input", () => draftStatus(form, ""));
+    form.addEventListener("reset", () => {
+      delete form.dataset.draftId;
+      rememberToolDraft(type, null);
+      draftStatus(form, "");
+      if (type === "moving") queueMicrotask(renderMovingEstimate);
+    });
+  }
+
+  function modeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get("view");
+    showMode(type, false);
+    openToolDraft(type, params.get("toolDraftId"));
+  }
+  window.addEventListener("popstate", modeFromUrl);
+  modeFromUrl();
 })();
