@@ -29,11 +29,12 @@
 
   window.OperationalTowerNavigation = {
     engineBlocks: {
-      all: "All settings", vehicles: "Vehicles & Fuel", routes: "Routes & Coverage",
-      labor: "Labor & Time", items: "Items & Handling", access: "Access & Services",
+      all: "All settings", vehicles: "Transport & Coverage",
+      labor: "Labor & Time", items: "Items & Services",
       packaging: "Packaging & Protection", crate: "Crate Calculator",
-      pricing: "Pricing & Fees", warnings: "Warnings & Approval"
+      pricing: "Pricing & Approval"
     },
+    engineAliases: { routes: "vehicles", access: "items", warnings: "pricing" },
     version: 1,
     storageKey: "zot-nav:v1:expanded-module",
     modules: [

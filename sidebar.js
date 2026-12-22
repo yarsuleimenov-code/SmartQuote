@@ -1,5 +1,5 @@
 (function () {
-  const navigationVersion = "engine-settings-v1";
+  const navigationVersion = "engine-settings-v2";
 
   function versioned(src) {
     return `${src}?v=${navigationVersion}`;

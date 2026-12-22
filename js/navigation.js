@@ -74,7 +74,7 @@
       const renderEntry = (item) => {
         if (item.id !== "variables") return renderItem(item, active.item?.id === item.id);
         const selected = new URLSearchParams(window.location?.search).get("block");
-        const block = Object.hasOwn(NAV.engineBlocks, selected) ? selected : "all";
+        const block = NAV.engineAliases?.[selected] || (Object.hasOwn(NAV.engineBlocks, selected) ? selected : "all");
         return Object.entries(NAV.engineBlocks).map(([key, label]) => renderItem({
           ...item, label, navigationStatus: "active",
           target: { href: key === "all" ? "variables.html" : "variables.html?block=" + key }
@@ -83,7 +83,7 @@
       const tools = module.id === "engine" ? module.items.filter(item => item.id !== "variables") : [];
       const items = tools.length
         ? module.items.filter(item => item.id === "variables").map(renderEntry).join("") +
-          `<li><details ${tools.some(item => item.id === active.item?.id) ? "open" : ""}><summary class="zot-page" style="cursor:pointer">Additional tools</summary><ul>${tools.map(renderEntry).join("")}</ul></details></li>`
+          `<li style="border-top:1px solid #ffffff24;margin-top:8px;padding-top:6px"><details ${tools.some(item => item.id === active.item?.id) ? "open" : ""}><summary class="zot-page" style="cursor:pointer">Additional tools</summary><ul>${tools.map(renderEntry).join("")}</ul></details></li>`
         : module.items.map(renderEntry).join("");
       return `<section class="zot-module" data-module="${escapeHtml(module.id)}"><button class="zot-module__toggle" type="button" data-module-toggle="${escapeHtml(module.id)}" aria-expanded="${expanded}" aria-controls="zot-items-${escapeHtml(module.id)}"><i data-lucide="${escapeHtml(module.icon)}" class="zot-module__icon" aria-hidden="true"></i><span class="zot-module__label">${escapeHtml(module.label)}</span><i data-lucide="chevron-right" class="zot-module__chevron" aria-hidden="true"></i></button><ul id="zot-items-${escapeHtml(module.id)}" class="zot-pages"${expanded ? "" : " hidden"}>${items}</ul></section>`;
     }).join("");

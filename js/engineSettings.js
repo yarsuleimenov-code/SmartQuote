@@ -145,23 +145,31 @@ function displayFields(r){
 for(const r of rows)[r.active,r.unit]=displayFields(r);
 const sections=[
  ['All settings',0,'Browse every pricing parameter and reference table.',[5,4,0,1,2,3]],
- ['Vehicles & Fuel',4,'Check capacity, mileage and regional fuel costs together.',[5,4]],
- ['Routes & Coverage',6,'Trace a ZIP code to its subzone, zone and warehouse.',[0,1,2,3]],
- ['Labor & Time',2,'Compare pickup, delivery and interstate labor costs.',[]],
- ['Items & Handling',1,'Review weight limits, crew requirements and volume adjustments.',[]],
- ['Access & Services',5,'Check address charges and service options.',[]],
- ['Packaging & Protection',5,'Compare packing, storage, repair and protection charges.',[]],
- ['Crate Calculator',9,'Review labor, materials, allowances and gross margin in one place.',[]],
- ['Pricing & Fees',7,'Compare payouts, markup and broker charges by billing base.',[]],
- ['Warnings & Approval',8,'Review deviation limits and approval conditions.',[]]
+ ['Vehicles & Fuel',4,'Capacity, mileage and fuel prices',[5,4]],
+ ['Routes & Coverage',6,'Warehouses, zones, ZIP codes and direct pickup',[0,1,2,3]],
+ ['Labor & Time',2,'Loading, unloading and driver pay',[]],
+ ['Items & Handling',1,'Weight limits, crew size and handling rules',[]],
+ ['Access & Services',5,'Stairs, long carry, insurance certificates and delivery',[]],
+ ['Packaging & Protection',5,'Packing, storage, repairs and insurance',[]],
+ ['Crate Calculator',9,'Materials, labor, allowances and gross margin',[]],
+ ['Pricing & Fees',7,'Markup, commissions and management fees',[]],
+ ['Warnings & Approval',8,'Deviation limits and approval rules',[]]
 ];
 const at=r=>r.g===4?([40,41].includes(r.id)?2:r.id===29?5:1):[0,4,3,3,1,6,5,8,9,7,10][r.g];
 const names=['','Item limits & adjustments','Loading & unloading','Labor & travel pay','Vehicle & service settings','Packing, storage & protection','Address charges','Fees & pricing','Review thresholds','Crate cost inputs','Communications'];
 const aliases={1:'gas diesel gasoline fuel',2:'zip mileage geography direct pickup',3:'payroll driving crew loading unloading',4:'freight bulky heavy fragile',5:'stairs coi exclusive delivery access',6:'insurance packaging damage',7:'wood box crate crating screws',8:'margin markup broker dispatcher commission',9:'thresholds limits review'};
-const routes=Object.keys(window.OperationalTowerNavigation.engineBlocks);
+// Keep individual calculation owners, including separate vehicle, pickup and delivery scenarios.
+const {engineBlocks,engineAliases}=window.OperationalTowerNavigation;
+const routes=['all','vehicles','routes','labor','items','access','packaging','crate','pricing','warnings'];
+const parent=i=>routes.indexOf(engineAliases[routes[i]]||routes[i]);
+const areas=routes.map((_,i)=>i).filter(i=>parent(i)===i);
+const sectionName=i=>engineBlocks[routes[parent(i)]];
 const params=new URLSearchParams(location.search);
-const areaIndex=Math.max(0,routes.indexOf(params.get('block')));
+const requested=Math.max(0,routes.indexOf(params.get('block')));
+const areaIndex=parent(requested);
 let mode=Number(params.get('view'))||0;
+let selectedRef=location.hash.slice(1)||(requested===2?'warehouses':'');
+const slug=name=>name.toLowerCase().replaceAll(' ','-');
 const esc=helpers.escapeHtml;
 const scope=$('sourceChoice');
 $('q').value=params.get('q')||'';
@@ -207,7 +215,8 @@ function showRuntime(r){
  if(!panel.open)panel.showModal(); panel.scrollTop=0;
 }
 function directory(title,cols,items,source='SmartQuote AS-IS'){
- return '<section><div class="dirhead"><h2>'+title+' <small>'+esc(source)+'</small></h2></div><div class="scroll"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
+ const anchor=title==='Packaging'?' id="packaging"':title==='Protection Plans'?' id="protection-plans"':'';
+ return '<section'+anchor+'><div class="dirhead"><h2>'+title+' <small>'+esc(source)+'</small></h2></div><div class="scroll"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';
 }
 function itemCatalog(){
  return '<section><div class="dirhead"><h2>Items <small>SmartQuote</small></h2><button id="loadItems">Browse items</button><a class="link" href="item-catalog.html">Open Item Catalog →</a></div><div id="itemPreview" aria-live="polite"></div></section>';
@@ -255,18 +264,40 @@ function smartCatalogs(){
  ].filter(([, , , data])=>data.length);
 }
 function home(){
- return '<div class="hub">'+sections.slice(1).map(([title,ic,description,dirs],j)=>{
- const i=j+1;
- return '<a href="variables.html?block='+routes[i]+'">'+icon(ic)+'<div><b>'+title+'</b><p>'+description+'</p><small>'+rows.filter(r=>at(r)===i).length+' mapped settings'+(dirs.length?' · '+dirs.length+' directories':'')+'</small></div>'+icon(11)+'</a>';
- }).join('')+'</div>';
+ const sectionsTable=areas.slice(1).map(area=>{
+  const title=sectionName(area);
+  const description=({1:'Fleet, fuel, warehouses, zones, ZIP and direct pickup',4:'Item limits, handling, access charges and delivery',8:'Markup, commissions, fees and review thresholds'})[area]||sections[area][2];
+  const smart=runtime.filter(row=>parent(row.area)===area).length;
+  const zion=rows.filter(row=>parent(at(row))===area).length;
+  return `<a href="variables.html?block=${routes[area]}">
+   <b>${title}</b><span>${description}</span><span>${smart||'—'}</span><span>${zion}</span>${icon(11)}
+  </a>`;
+ }).join('');
+ const directories=[5,4,0,1,2,3].map(i=>
+  `<button data-ref="${i}">${refNames[i]}<span>${refs[i].data.length.toLocaleString('en-US')}</span>${icon(11)}</button>`
+ ).join('');
+ return `<section class="hub">
+  <div class="dirhead"><h2>Settings by section</h2><span>Read only</span></div>
+  <div class="hub-labels"><span>Section</span><span>Includes</span><span>SmartQuote</span><span>Zion</span></div>
+  ${sectionsTable}
+  <div class="totals"><span>Parameters</span><span></span><b>${runtime.length}</b><b>${rows.length}</b></div>
+ </section>
+ <section class="quick">
+  <div class="dirhead"><h2>References</h2><span>Records</span></div>
+  <h3>Zion · 21 Dec 2026</h3>${directories}
+  <h3>SmartQuote</h3>
+  <a href="variables.html?block=items&view=2">Items${icon(11)}</a>
+  <a href="variables.html?block=packaging&view=2#packaging">Packaging${icon(11)}</a>
+  <a href="variables.html?block=packaging&view=2#protection-plans">Protection Plans${icon(11)}</a>
+ </section>`;
 }
 
 const queryText=()=>norm($('q').value);
 function relevant(r){
  const q=queryText();
- if(!q)return areaIndex===0||at(r)===areaIndex;
+ if(!q)return areaIndex===0||parent(at(r))===areaIndex;
  if(/^#?\d+$/.test(q))return r.id===+q.replace('#','');
- return norm([r.name,r.key,r.note,r.val,r.unit,r.sub,groups[r.g],r.check,sections[at(r)][0],aliases[at(r)]].join(' ')).includes(q);
+ return norm([r.name,r.key,r.note,r.val,r.unit,r.sub,groups[r.g],r.check,sectionName(at(r)),sections[at(r)][0],aliases[at(r)]].join(' ')).includes(q);
 }
 function found(){return scope.value==="sq"?[]:rows.filter(relevant)}
 const refNames=['Warehouses','Delivery Zones','Delivery Subzones','ZIP Coverage','Fuel Prices','Vehicles'];
@@ -315,47 +346,58 @@ function updateTrip(){
  update()
 }
 function render(){
- const q=queryText(),context=sections[q?0:areaIndex],all=!areaIndex&&!q;
+ const q=queryText(),all=!areaIndex&&!q;
  const a=found(),sq=scope.value!=='zion',zion=scope.value!=='sq';
- const list=sq?runtime.filter(r=>q?norm([r.id,r.key,r.name,r.note,sections[r.area][0]].join(' ')).includes(q):all||r.area===areaIndex):[];
- const dirs=zion?context[3].map(i=>[i,refMatches(i)]).filter(([,r])=>r.length):[];
- const catalogs=sq?smartCatalogs().filter(([i,n,,data])=>q?norm(n).includes(q)||(!/^#?\d+$/.test(q)&&Array.isArray(data)&&data.some(r=>norm(r.join(' ')).includes(q))):all||i===areaIndex):[];
+ const inSection=i=>all||parent(i)===areaIndex;
+ const list=sq?runtime.filter(r=>q?norm([r.id,r.key,r.name,r.note,sectionName(r.area),sections[r.area][0]].join(' ')).includes(q):inSection(r.area)):[];
+ const dirs=zion?sections[0][3].filter(i=>q||inSection(refArea(i))).map(i=>[i,refMatches(i)]).filter(([,r])=>r.length):[];
+ const catalogs=sq?smartCatalogs().filter(([i,n,,data])=>q?norm(n).includes(q)||(!/^#?\d+$/.test(q)&&Array.isArray(data)&&data.some(r=>norm(r.join(' ')).includes(q))):inSection(i)):[];
  const curve=sq&&list.some(r=>r.key==='loadingFormulaA'||r.key==='loadingVolumeThresholdCuFt');
- const can=[true,!!(a.length+list.length),!!(dirs.length+catalogs.length),!!a.length||curve];
- if(!can[mode])mode=0;
- $('heading').textContent=q?'Search results':context[0];
- $('desc').textContent=q?'Across all blocks in the selected source.':context[2];
- const opts=['Overview','Variables','References','Calculations'];
- $('modes').innerHTML=opts.map((n,i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'" '+(!can[i]?'disabled':'')+'>'+n+'</button>').join('');
+ const can=[false,!!(a.length+list.length),!!(dirs.length+catalogs.length),a.some(r=>cases[r.g])||curve];
+ const landing=all&&scope.value==='both'&&!params.has('view');
+ if(q||landing)mode=0;
+ else if(!can[mode])mode=Math.max(1,can.indexOf(true));
+ $('heading').textContent=q?'Search results':sectionName(areaIndex);
+ const opts=['','Parameters','References','Calculations'];
+ $('modes').hidden=!mode;
+ $('modes').innerHTML=opts.map((n,i)=>can[i]?'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+n+'</button>':'').join('');
  const count=(n,label)=>n?n+' '+label+(n===1?'':'s'):'';
  const directoryNames=new Set([...dirs.map(([i])=>refs[i].name),...catalogs.map(([,name])=>name==='Fuel prices'?'Fuel':name)]);
  const counts=[count(list.length,'SmartQuote variable'),count(a.length,'Zion parameter'),count(directoryNames.size,'reference')].filter(Boolean);
- $('summary').innerHTML='<span>'+counts.join(' · ')+'</span>'+(q?'<button id="cancelSearch" class="link">Clear search</button>':'<span class="hint">Read only · Examples do not change quotes</span>');
- const landing=all&&mode===0&&scope.value==='both';
+
+ $('summary').innerHTML=landing?'':'<span>'+counts.join(' · ')+'</span>'+(q?'<button id="cancelSearch" class="link">Clear search</button>':'<span class="hint">Read only</span>');
+ $('heading').parentElement.hidden=landing;
  $('home').innerHTML=landing?home():'';
- const showRefs=[0,2].includes(mode)&&!landing;
- $('directories').innerHTML=showRefs&&dirs.length?'<h3>Zion directories · 21 Dec 2026</h3>'+dirs.map(([i,data])=>preview(i,data)).join(''):'';
+ const showRefs=mode===2||!!q;
+ const choices=[...directoryNames];
+ const currentRef=choices.find(n=>slug(n)===selectedRef)||choices[0];
+ const tabs=mode===2&&choices.length>1?'<div class="ref-tabs broker-segments" role="group" aria-label="Reference table">'+choices.map(n=>'<button data-directory="'+slug(n)+'" aria-pressed="'+(n===currentRef)+'">'+n+'</button>').join('')+'</div>':'';
+ $('refTabs').innerHTML=tabs;
+ const visibleDirs=showRefs?dirs.filter(([i])=>q||refs[i].name===currentRef):[];
+ $('directories').innerHTML=visibleDirs.length?'<h3>Zion directories · 21 Dec 2026</h3>'+visibleDirs.map(([i,data])=>preview(i,data)).join(''):'';
  updateTrip();
  let active='';
  if(showRefs)for(const [,name,cols,data] of catalogs){
+  if(!q&&(name==='Fuel prices'?'Fuel':name)!==currentRef)continue;
   active+=cols?directory(name,cols,q&&!norm(name).includes(q)?data.filter(r=>norm(r.join(' ')).includes(q)):data):itemCatalog();
  }
- if(active&&dirs.length&&!q&&mode===0&&list.length<=3)active='<details class="source-fold"><summary>SmartQuote AS-IS references ('+catalogs.length+')</summary>'+active+'</details>';
- if(curve&&(mode===3||mode===0&&!landing))active+=helpers.renderPickupTimeCurveMatrix(vars);
+ if(curve&&mode===3)active+=helpers.renderPickupTimeCurveMatrix(vars);
  if(!landing&&mode<2){
   const variables=runtimeTable(list);
-  active+=a.length&&!q&&mode===0&&list.length>3?'<details class="source-fold"><summary>SmartQuote AS-IS · '+list.length+' variables</summary>'+variables+'</details>':variables;
+  active+=a.length&&!q&&list.length>3?'<details class="source-fold"><summary>SmartQuote AS-IS · '+list.length+' variables</summary>'+variables+'</details>':variables;
  }
- const tools={1:[['references.html#vehiclesReferenceRoot','Vehicle editor']],2:[['coverage-zips.html','SmartQuote ZIP coverage'],['references.html','Route distances']],3:[['formulas.html','Formula library']],8:[['pricing-rules.html','Pricing rules']]};
- const shortLinks=!q&&sq&&tools[areaIndex]&&mode!==1?'<div class="source-tools">'+tools[areaIndex].map(([href,label])=>'<a href="'+href+'">'+label+' →</a>').join('')+'</div>':'';
- $('runtime').innerHTML=shortLinks+active;
+ const tools={1:[['references.html#vehiclesReferenceRoot','Vehicle editor'],['coverage-zips.html','SmartQuote ZIP coverage'],['references.html','Route distances']],3:[['formulas.html','Formula library']],8:[['pricing-rules.html','Pricing rules']]};
+ const links=areaIndex===1?(mode===2?tools[1].filter((_,i)=>currentRef==='Vehicles'?i===0:currentRef==='ZIP'?i===1:['Delivery Zones','Delivery Subzones'].includes(currentRef)&&i===2):[]):tools[areaIndex];
+ const shortLinks=!q&&sq&&links?.length&&mode!==1?'<div class="source-tools">'+links.map(([href,label])=>'<a href="'+href+'">'+label+' →</a>').join('')+'</div>':'';
+ $('summary').insertAdjacentHTML('beforeend',shortLinks);
+ $('runtime').innerHTML=active;
  let html='';
  if(!landing&&a.length&&mode!==2)html+='<h3>Zion mapping · 21 Dec 2026</h3>';
   if(!landing&&mode!==2)for(const code of [...new Set(a.map(r=>at(r)*100+r.g))].sort((x,y)=>x-y)){
  const g=code%100,items=a.filter(r=>at(r)*100+r.g===code),hide=closed.has(code),owner=at(items[0]);
  const title=(q||!areaIndex?sections[owner][0]+' / ':'')+(g===4?({1:'Vehicle defaults',2:'Direct pickup',5:'Exclusive delivery'})[owner]:g===7?'Markup & commissions':names[g]);
  html+='<section><button class="group" data-group="'+code+'" aria-expanded="'+!hide+'">'+icon(g)+title+'<span class="count">'+items.length+'</span>'+icon(hide?13:12,'right')+'</button>';
- if(!hide&&mode!==1&&cases[g])html+=matrix(g,owner);
+ if(!hide&&mode===3&&cases[g])html+=matrix(g,owner);
  if(!hide&&mode!==3){
  html+='<div class="block"><div class="row labels"><div>Variable ID</div><div>Name</div><div>Active Value</div><div>Unit</div><div>Comment</div></div>';
  for(const s of new Set(items.map(r=>r.sub))){
@@ -370,8 +412,13 @@ function render(){
  $('list').innerHTML=html||($('directories').innerHTML||active||landing?'':'<div class="empty">No matches in this source. Try another source, a name, ZIP or variable ID.</div>');
 }
 function reset(){closed.clear();render();window.scrollTo(0,0)}
-scope.onchange=()=>{mode=0;reset()};
-$('q').oninput=()=>{mode=0;reset()};
+scope.onchange=reset;
+let previousMode=mode;
+$('q').oninput=()=>{
+ if(mode)previousMode=mode;
+ mode=queryText()?0:previousMode;
+ reset();
+};
 $('back').onclick=()=>{
  const previous=trail.pop();
  if(previous){
@@ -390,8 +437,12 @@ root.addEventListener('click',e=>{
  if(b.id==='loadItems')browseItems();
  if(b.dataset.runtime)showRuntime(runtime.find(r=>r.id===b.dataset.runtime));
  if(b.dataset.fields!==undefined)showFields(+b.dataset.fields);
- if(b.dataset.mode!==undefined){mode=+b.dataset.mode;closed.clear();render()}
- if(b.id==='cancelSearch'){$('q').value='';mode=0;reset()}
+ if(b.dataset.mode!==undefined||b.dataset.directory){
+  if(b.dataset.directory)selectedRef=b.dataset.directory;
+  else mode=+b.dataset.mode;
+  reset();
+ }
+ if(b.id==='cancelSearch'){$('q').value='';$('q').oninput()}
  if(group){if(closed.has(+group))closed.delete(+group);else closed.add(+group);render()}
  if(id)show(+id);
 });

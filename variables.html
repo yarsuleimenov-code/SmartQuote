@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=1280" />
   <title>Zaberman LLC Pricing Calculator | Engine</title>
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
@@ -10,52 +10,50 @@
   <link rel="stylesheet" href="assets/prototype-baseline.css" />
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
-  <link rel="stylesheet" href="assets/engineSettings.css" />
+  <link rel="stylesheet" href="assets/broker-modes.css" />
+  <link rel="stylesheet" href="assets/engineSettings.css?v=desktop-2" />
 </head>
 
 <body class="bg-slate-100 text-slate-700">
 <div class="min-h-screen flex">
   <div id="sidebar"></div>
 
-  <main class="ml-64 w-full">
-    <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-30">
-      <div>
-        <p class="text-xs text-slate-400">SmartQuote</p>
-        <h2 class="text-lg font-semibold text-slate-800">Engine</h2>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <span id="formulaVersionBadge" class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">Formula</span>
-        <span class="text-xs font-medium text-slate-500">Read only</span>
-      </div>
+  <main id="variablesRuntimeRoot" class="ml-64 w-full">
+    <header class="engine-header border-b sticky top-0 z-30">
+      <h2>Engine</h2>
+      <div id="modes" class="broker-segments" role="group" aria-label="Settings view"></div>
+      <input type="search" id="q" placeholder="Search by name, key, ID or ZIP" aria-label="Search all settings" />
+      <select id="sourceChoice" aria-label="Data source">
+        <option value="both">All sources</option>
+        <option value="zion">Zion mapping</option>
+        <option value="sq">SmartQuote AS-IS</option>
+      </select>
+      <button class="btn" id="back">← Back to settings</button>
     </header>
 
-    <div id="variablesRuntimeRoot">
       <div class="wrap" id="refs" hidden>
-      <button class="btn" id="back">← Back to settings</button><h1 id="refTitle"></h1><p id="intro"></p>
+      <h1 id="refTitle"></h1><p id="intro"></p>
       <div id="refCheck"></div>
       <div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="query" type="search" aria-label="Search directory"></label><select id="scope" aria-label="Group"></select><select id="extra" aria-label="Condition"></select><button class="btn" id="clear">Reset</button></div>
       <div class="bar"><span id="total"></span><span class="hint" id="info"></span></div>
       <section><div class="scroll"><table><thead id="cols"></thead><tbody id="records"></tbody></table></div><div class="pager" id="pages"></div></section>
       </div>
       <div class="wrap" id="coeff">
-      <div class="headline"><div><h1 id="heading"></h1><p id="desc"></p></div><select id="sourceChoice" aria-label="Data source"><option value="both">All sources</option><option value="zion">Zion mapping</option><option value="sq">SmartQuote AS-IS</option></select></div>
-      <div class="tools"><div id="modes" role="group" aria-label="Settings view"></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" id="q" placeholder="Search all settings, ZIP codes or IDs" aria-label="Search all settings"></div></div>
-      <div id="summary"></div><div id="home"></div><div id="runtime"></div><div id="directories"></div><div id="list"></div></div>
+      <div class="headline"><h1 id="heading"></h1><div id="summary" aria-live="polite"></div></div>
+      <div id="home"></div><div id="refTabs"></div><div id="runtime"></div><div id="directories"></div><div id="list"></div></div>
       <dialog id="panel" aria-labelledby="title"><div class="flex top"><span id="path"></span><button class="right" id="close" aria-label="Close">✕</button></div><div class="detail" id="card"></div></dialog>
-    </div>
   </main>
 </div>
 
 <script src="js/variables.js?v=formula-sprint-fvp-v1"></script>
 <script src="js/pricingConfig.js?v=formula-sprint-fvp-v1"></script>
 <script src="js/operationalMasterdata.js?v=operational-masterdata-v1"></script>
-<script src="js/navigationConfig.js?v=engine-settings-v1"></script>
+<script src="js/navigationConfig.js?v=engine-settings-v2"></script>
 <script src="js/engineSnapshot.js"></script>
 <script src="js/engineFields.js"></script>
 <script src="js/itemCatalogRepository.js"></script>
-<script src="js/engineSettings.js"></script>
+<script src="js/engineSettings.js?v=desktop-2"></script>
 <script src="js/variablesAdmin.js?v=engine-settings-v1"></script>
-<script src="sidebar.js"></script>
+<script src="sidebar.js?v=2"></script>
 </body>
 </html>
