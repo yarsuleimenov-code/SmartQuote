@@ -50,11 +50,6 @@
     return `${length} x ${width} x ${height} in`;
   }
 
-  function weightLabel(item) {
-    const weight = Number(item.totalWeight || 0) || Number(item.weight || 0) * Number(item.qty || 1);
-    return weight ? `${weight.toFixed(0)} lb` : "-";
-  }
-
   function itemNotes(item) {
     const notes = [];
     if (item.fragile) notes.push("Fragile");
@@ -94,7 +89,7 @@
 
     const visibleItems = (items || []).filter((item) => item.name);
     if (!visibleItems.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="muted" style="text-align: center;">No shipment items loaded.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="muted" style="text-align: center;">No shipment items loaded.</td></tr>`;
       return;
     }
 
@@ -103,7 +98,6 @@
         <td><strong>${escapeHtml(item.name)}</strong></td>
         <td>${escapeHtml(item.qty || 1)}</td>
         <td>${escapeHtml(dimensionsLabel(item))}</td>
-        <td>${escapeHtml(weightLabel(item))}</td>
         <td>${escapeHtml(item.packaging || "None")}</td>
         <td class="muted">${escapeHtml(itemNotes(item))}</td>
       </tr>
@@ -121,7 +115,7 @@
     const protectionPlan = selectedProtectionPlan(quote, result);
     const hasFullCoverage = protectionPlan === "FVP" && Number(totals.insurance) > 0;
 
-    document.title = `Zaberman LLC Delivery Estimate | ${snapshot.estimateId || quote.estimateId || "EST-NEW"}`;
+    document.title = `Zaberman LLC Transportation Estimate | ${snapshot.estimateId || quote.estimateId || "EST-NEW"}`;
     setText("estimateId", snapshot.estimateId || quote.estimateId || "EST-NEW");
     setText("createdDate", dateLabel(snapshot.createdAt) || "-");
     setText("validUntil", dateLabel(snapshot.validUntil) || "-");
@@ -131,7 +125,7 @@
     setText("customerEmail", valueOrDash(customer.email));
     setText("pickupAddress", valueOrDash(route.pickupAddress || route.pickupZip));
     setText("deliveryAddress", valueOrDash(route.deliveryAddress || route.deliveryZip));
-    setText("serviceType", options.deliveryType || "Consolidated Interstate Route");
+    setText("serviceType", valueOrDash(options.deliveryType));
     setText("transportationTotal", finalPrice);
     setText("fullCoverageStatus", hasFullCoverage ? "Included" : protectionPlan === "FVP" ? "Pending Declared Value" : "Not Included");
     setText("protectionSelection", protectionSelectionLabel(protectionPlan, totals));
