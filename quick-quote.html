@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/prototype-baseline.css" />
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
-  <style>
+  <style id="quickQuoteStyles">
     .qq-field { display:block; color:#475569; font-size:12px; font-weight:600; }
     .qq-control { width:100%; height:36px; margin-top:4px; border:1px solid #cbd5e1; border-radius:7px; background:#fff; padding:0 10px; color:#0f172a; }
     .qq-surface { border:1px solid #dbe3ec; border-radius:8px; background:#fff; }
@@ -23,7 +23,7 @@
   <div class="min-h-screen flex">
     <div id="sidebar"></div>
 
-    <main class="ml-64 w-full">
+    <main class="ml-64 w-full" data-quick-quote-page>
       <header class="min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-5 py-2 sticky top-0 z-30">
         <div>
           <p class="text-xs text-slate-400">Zaberman LLC / Broker Calculator</p>
@@ -160,7 +160,7 @@
 
         <section class="mt-3 bg-white rounded-lg border border-slate-200 overflow-hidden">
           <button
-            onclick="toggleQuickNotes()"
+            data-quick-notes-toggle
             class="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition"
           >
             <div class="flex items-center gap-2">
@@ -220,15 +220,6 @@
       </div>
     </main>
   </div>
-
-  <script>
-    function toggleQuickNotes() {
-      const content = document.getElementById("quickNotesContent");
-      const chevron = document.getElementById("quickNotesChevron");
-      content.classList.toggle("hidden");
-      chevron.classList.toggle("rotate-180");
-    }
-  </script>
 
   <script src="sidebar.js"></script>
   <script src="js/zoneZipMap.js"></script>

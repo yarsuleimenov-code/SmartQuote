@@ -40,6 +40,20 @@ Accepted broker-facing term: **Generate Estimate**. Do not expose **Snapshot** a
 
 ## Page Patterns
 
+### Broker Calculator modes
+
+The Broker Calculator has four modes in one workspace. **Quote Draft** opens by default. **Quick Quote** uses the existing calculation form and transfer workflow. The sidebar has one entry for the workspace.
+
+**Crate Calculator** previews outside crate geometry from dimensions in inches. Customer pricing is available through the link to the separate Zion calculator. **Moving** uses billable miles and total crew hours. The interstate modes also use the full shipment volume in cubic feet.
+
+| Moving component | Calculation |
+| --- | --- |
+| Dispatch | The larger of $300 or $2 × billable miles for each applicable leg |
+| Crew labor | Total billable crew hours × $150 |
+| Interstate linehaul | Shipment volume × $3.50 for a shared truck or × $5.50 for a dedicated truck |
+
+A direct local move has one truck dispatch. A local move via a warehouse has two billable legs. For an interstate move, include the direct pickup and delivery legs that belong to the estimate. A local direct move of 35 billable miles and four crew hours totals $900. Interstate with the same crew hours, legs of 35 and 200 miles, and 200 cu ft totals $2,000 shared or $2,400 dedicated.
+
 ### Full Quote
 
 ```text

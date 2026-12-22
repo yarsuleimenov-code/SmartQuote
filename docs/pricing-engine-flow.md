@@ -647,6 +647,8 @@ Packaging считается:
 
 Protection Plan is the current product term. Insurance-related field names may remain only for legacy compatibility.
 
+Quote Draft offers a protection rate per item: 0%, 2.5%, 5%, or 10%. The variable charge is the sum of each item's declared value multiplied by its selected rate. Positive rates retain the existing Full Coverage fixed fee once per order. The rate shown in the calculation trace is weighted by covered declared value when the rates differ. Drafts without an explicit rate continue to use their legacy coverage settings.
+
 Basic Liability:
 - включён по умолчанию.
 

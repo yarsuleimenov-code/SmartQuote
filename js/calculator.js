@@ -363,25 +363,33 @@
     return "OK";
   }
 
+  const protectionPlanRates = Object.freeze([0, 0.025, 0.05, 0.1]);
+
   function legacyInsuranceType(item) {
+    if (protectionPlanRates.includes(item.protectionPlanRate)) {
+      return item.protectionPlanRate > 0 ? "Full Coverage" : "Basic Liability";
+    }
     if (item.insurance === "Basic Liability" || item.insurance === "Full Coverage") return item.insurance;
     if (item.protectionPlan === "FVP") return "Full Coverage";
     return "Basic Liability";
   }
 
+  function protectionRateForItem(item) {
+    if (protectionPlanRates.includes(item.protectionPlanRate)) return item.protectionPlanRate;
+    return legacyInsuranceType(item) === "Full Coverage"
+      ? number(window.CalculatorVariables.protectionPlans["Full Coverage"]?.rate)
+      : 0;
+  }
+
   function calculateItem(item) {
     const settings = window.CalculatorVariables.settings;
     const packagingRates = window.CalculatorVariables.packagingRates;
-    const protectionPlans = window.CalculatorVariables.protectionPlans;
     const volume = itemVolume(item);
     const effectiveVolume = itemEffectiveVolume(item, volume);
     const totalWeight = number(item.weight) * number(item.qty, 1);
     const legacyInsurance = legacyInsuranceType(item);
-    const protection = protectionPlans[legacyInsurance] || protectionPlans["Basic Liability"];
     const packaging = (packagingRates[item.packaging] || 0) * number(item.qty, 1);
-    const insurance = legacyInsurance === "Full Coverage" && protection.rate > 0
-      ? number(item.declaredValue) * protection.rate
-      : 0;
+    const insurance = number(item.declaredValue) * protectionRateForItem(item);
     const storage = effectiveVolume * number(item.storageDays) * settings.storagePerCuFtPerDay;
     const warning = itemWarning(item, volume, totalWeight);
     const crewNeed = warning.includes("2 people") || warning.toLowerCase().includes("heavy") ? 2 : 1;
@@ -389,7 +397,9 @@
     return {
       ...item,
       insurance: legacyInsurance,
-      protectionPlan: item.protectionPlan || (legacyInsurance === "Full Coverage" ? "FVP" : "RV"),
+      protectionPlan: protectionPlanRates.includes(item.protectionPlanRate)
+        ? (legacyInsurance === "Full Coverage" ? "FVP" : "RV")
+        : item.protectionPlan || (legacyInsurance === "Full Coverage" ? "FVP" : "RV"),
       protectionLegacyType: legacyInsurance,
       volume: money(volume),
       effectiveVolume: money(effectiveVolume),
@@ -406,9 +416,12 @@
     const fullCoverage = window.CalculatorVariables.protectionPlans["Full Coverage"] || { rate: 0, fixedFee: 0 };
     const fvpItems = items.filter((item) => item.insurance === "Full Coverage");
     const declaredValue = fvpItems.reduce((sum, item) => sum + number(item.declaredValue), 0);
-    const rate = number(fullCoverage.rate);
     const fixedFee = fvpItems.length ? number(fullCoverage.fixedFee) : 0;
-    const variableCost = declaredValue * rate;
+    const variableCost = fvpItems.reduce((sum, item) => sum + number(item.declaredValue) * protectionRateForItem(item), 0);
+    const itemRates = new Set(fvpItems.map(protectionRateForItem));
+    const rate = itemRates.size > 1
+      ? (declaredValue > 0 ? variableCost / declaredValue : 0)
+      : (itemRates.values().next().value ?? number(fullCoverage.rate));
 
     return {
       itemCount: fvpItems.length,
@@ -943,5 +956,7 @@
 
   window.PricingCalculator = {
     calculateQuote,
+    protectionPlanRates,
+    protectionRateForItem,
   };
 })();

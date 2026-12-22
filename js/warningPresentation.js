@@ -306,7 +306,7 @@
           scope: "protection",
           target: `${itemTarget}:declaredValue`,
           title: `${itemName}: Declared Value required`,
-          message: "FVP requires an explicit Declared Value.",
+          message: "A protection rate above 0% requires a Declared Value.",
           actionLabel: "Enter Declared Value",
           blocksEstimate: true,
         }));

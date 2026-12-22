@@ -24,7 +24,7 @@ vm.createContext(context);
   vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: file });
 });
 
-function item({ id, protectionPlan, insurance, declaredValue, itemReferencePrice } = {}) {
+function item({ id, protectionPlan, protectionPlanRate, insurance, declaredValue, itemReferencePrice } = {}) {
   return {
     id: id || "fvp-item",
     name: "Protection test item",
@@ -36,6 +36,7 @@ function item({ id, protectionPlan, insurance, declaredValue, itemReferencePrice
     packaging: "None",
     insurance,
     protectionPlan,
+    protectionPlanRate,
     declaredValue,
     itemReferencePrice,
     storageDays: 0,
@@ -94,6 +95,23 @@ const legacy = context.window.PricingCalculator.calculateQuote(quote([
 assert(legacy.items[0].protectionPlan === "FVP", "FVP-008: legacy Full Coverage must map to FVP.");
 assert(legacy.totals.insurance === 40, "FVP-008: legacy Full Coverage must retain FVP pricing.");
 
+const explicitRates = [0, 0.025, 0.05, 0.1];
+assert(JSON.stringify(context.window.PricingCalculator.protectionPlanRates) === JSON.stringify(explicitRates), "Expected the Zion percentage options.");
+explicitRates.forEach((protectionPlanRate, index) => {
+  const priced = context.window.PricingCalculator.calculateQuote(quote([
+    item({ protectionPlanRate, declaredValue: 1000 }),
+  ]));
+  assert(priced.totals.insurance === [0, 40, 65, 115][index], "Expected the selected rate and applicable fixed fee.");
+});
+
+const mixedRateQuote = quote([
+  item({ id: "rate-5", protectionPlanRate: 0.05, declaredValue: 1000 }),
+  item({ id: "rate-10", protectionPlanRate: 0.1, declaredValue: 500 }),
+]);
+const mixedRates = context.window.PricingCalculator.calculateQuote(mixedRateQuote);
+assert(mixedRates.totals.fvpVariableCost === 100 && mixedRates.totals.insurance === 115, "Mixed rates must apply to each item's declared value with one fixed fee.");
+assert(mixedRates.calculationContract.protectionPricing.rate === 100 / 1500, "The summary rate must be weighted by covered declared value.");
+
 const contracted = context.window.PricingCalculator.calculateQuote(multiFvpQuote);
 const fvpTrace = contracted.calculationContract.trace.find((row) => row.formulaId === "TBE-FEE-002");
 assert(contracted.calculationContract.formulaVersion === "route-pair-revenue-allocation-v1", "Expected Route Economics formula version.");
@@ -109,6 +127,7 @@ const recalculated = context.window.PricingCalculator.calculateQuote(multiFvpQuo
 assert(frozenSnapshot.result.totals.insurance === 52.5, "FVP-007: frozen snapshot must retain original protection cost.");
 assert(frozenSnapshot.formulaVersion === "route-pair-revenue-allocation-v1", "FVP-007: frozen snapshot must retain active formula version.");
 assert(recalculated.totals.insurance === 165, "FVP-007: live draft may recalculate with changed runtime rates.");
+assert(context.window.PricingCalculator.calculateQuote(mixedRateQuote).totals.insurance === 115, "Explicit rates must survive changes to the legacy default.");
 
 console.log(JSON.stringify({
   status: "passed",

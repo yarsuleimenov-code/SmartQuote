@@ -35,7 +35,10 @@
   function findActiveEntry(modules, pathname) {
     const currentRoute = normalizeRoute(pathname);
     for (const module of modules) {
-      const item = module.items.find((candidate) => candidate.target?.href && normalizeRoute(candidate.target.href) === currentRoute);
+      const item = module.items.find((candidate) => candidate.target?.href && (
+        normalizeRoute(candidate.target.href) === currentRoute ||
+        (candidate.id === "quote-draft" && currentRoute === "quick-quote")
+      ));
       if (item) return { module, item, currentRoute };
     }
     return { module: null, item: null, currentRoute };

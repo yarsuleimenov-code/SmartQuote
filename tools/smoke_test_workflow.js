@@ -230,7 +230,7 @@ assert(quoteDraftUi.includes("renderWarningCenter"), "Expected Quote Draft UI to
 assert(quoteDraftUi.includes("enforcementEnabled"), "Expected warning enforcement to remain governed separately.");
 assert(warningPresentationJs.includes("blocksEstimate: true"), "Expected blocking intent in warning contract adapter.");
 assert(warningPresentationJs.includes("enforcementEnabled: false"), "Expected manager/blocking enforcement to remain disabled.");
-assert(quoteDraftUi.includes('itemSelect(protectionPlan, ["RV", "FVP", "DV"])'), "Expected RV, FVP, and DV in the Protection Plan select.");
+assert(quoteDraftUi.includes('data-field="protectionPlanRate"') && quoteDraftUi.includes("protectionRateOptions(protectionRate)"), "Expected selectable protection rates in Quote Draft.");
 assert(!quoteDraftUi.includes("RV standard included protection."), "Expected RV helper copy not to add height in compact item rows.");
 assert(quoteDraftUi.includes("Requires declared value."), "Expected compact FVP declared value helper.");
 assert(!quoteDraftHtml.includes(">Narrow<"), "Expected broker-facing Narrow control to be hidden.");

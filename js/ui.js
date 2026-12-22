@@ -187,21 +187,13 @@
       return mode === "ft" ? number(value) * 12 : number(value);
     }
 
-    function protectionPlanFromItem(item) {
-      if (["RV", "FVP", "DV"].includes(item.protectionPlan)) return item.protectionPlan;
-      if (item.insurance === "Full Coverage") return "FVP";
-      return "RV";
-    }
-
-    function legacyInsuranceFromProtection(plan) {
-      if (plan === "FVP") return "Full Coverage";
-      return "Basic Liability";
-    }
-
-    function protectionHelpText(protectionPlan) {
-      if (protectionPlan === "FVP") return "Requires declared value.";
-      if (protectionPlan === "DV") return "Future pricing; confirm value separately.";
-      return "";
+    function protectionRateOptions(selectedRate) {
+      const rates = window.PricingCalculator.protectionPlanRates;
+      const options = rates.includes(selectedRate) ? rates : [...rates, selectedRate];
+      const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 4 });
+      return options.map((rate) =>
+        `<option value="${rate}"${rate === selectedRate ? " selected" : ""}>${percent.format(rate)}</option>`
+      ).join("");
     }
 
     function warningStyle(severity) {
@@ -337,8 +329,8 @@
       tbody.innerHTML = quote.items.map((item, index) => {
         const computed = result.items.find((entry) => entry.id === item.id) || {};
         const unitMode = itemUnitMode(item);
-        const protectionPlan = protectionPlanFromItem(item);
-        const protectionHelp = protectionHelpText(protectionPlan);
+        const protectionRate = window.PricingCalculator.protectionRateForItem(item);
+        const hasProtection = protectionRate > 0;
         const packagingOptions = brokerPackagingOptions();
         const groupBg = index % 2 === 0 ? "bg-white" : "bg-slate-50/70";
         return `
@@ -369,12 +361,12 @@
             <td colspan="12">
               <div class="bq-item-secondary">
                 <label class="bq-field">
-                  <span>Protection Plan</span>
-                  <select data-field="protectionPlan">${itemSelect(protectionPlan, ["RV", "FVP", "DV"])}</select>
+                  <span>Protection Plan Rate</span>
+                  <select data-field="protectionPlanRate">${protectionRateOptions(protectionRate)}</select>
                 </label>
                 <label class="bq-field">
-                  <span>${protectionPlan === "FVP" ? "Value ($) *" : "Value ($)"}</span>
-                  <input data-field="declaredValue" type="number" min="0" aria-label="Declared Value" class="${protectionPlan === "FVP" && !number(item.declaredValue) ? "border-amber-300 bg-amber-50" : ""}" value="${item.declaredValue || 0}" />
+                  <span>${hasProtection ? "Value ($) *" : "Value ($)"}</span>
+                  <input data-field="declaredValue" type="number" min="0" aria-label="Declared Value" class="${hasProtection && !number(item.declaredValue) ? "border-amber-300 bg-amber-50" : ""}" value="${item.declaredValue || 0}" />
                 </label>
                 <label class="bq-field"><span>Storage</span><input data-field="storageDays" type="number" aria-label="Storage days" value="${item.storageDays || 0}" /></label>
                 <div class="bq-field">
@@ -387,7 +379,7 @@
                 <label class="bq-field"><span>Comment</span><input data-field="comment" value="${escapeHtml(item.comment)}" /></label>
                 <div class="bq-field"><span>Ref. price</span><span data-computed="itemReferencePrice" class="bq-computed-ref">${currency(computed.itemReferencePrice || 0)}</span></div>
               </div>
-              ${protectionHelp ? `<p class="bq-item-help">${protectionHelp}</p>` : ""}
+              ${hasProtection ? '<p class="bq-item-help">Requires declared value.</p>' : ""}
               <div class="bq-item-tail">
                 <span>Status: <span data-computed="warning" class="${computed.warning && computed.warning !== "OK" ? "text-amber-700" : "text-green-700"}">${computed.warning || "OK"}</span></span>
               </div>
@@ -497,16 +489,13 @@
         item[field] = normalizedDimension(control.value, control.dataset.dimensionUnit);
       } else if (["weight", "qty", "declaredValue", "storageDays"].includes(field)) {
         item[field] = number(control.value);
-      } else if (field === "protectionPlan") {
-        item.protectionPlan = control.value;
-        item.insurance = legacyInsuranceFromProtection(item.protectionPlan);
+      } else if (field === "protectionPlanRate") {
+        item.protectionPlanRate = number(control.value);
+        item.protectionPlan = item.protectionPlanRate > 0 ? "FVP" : "RV";
+        item.insurance = item.protectionPlanRate > 0 ? "Full Coverage" : "Basic Liability";
         item.protectionLegacyType = item.insurance;
       } else {
         item[field] = control.value;
-        if (field === "insurance") {
-          item.protectionPlan = protectionPlanFromItem(item);
-          item.protectionLegacyType = item.insurance;
-        }
       }
     }
 
@@ -544,7 +533,7 @@
         element.addEventListener("change", recalculate);
       });
       const itemsBody = byId("itemsBody");
-      const itemDisplayFields = 'select[data-field="unitMode"], select[data-field="protectionPlan"]';
+      const itemDisplayFields = 'select[data-field="unitMode"], select[data-field="protectionPlanRate"]';
       itemsBody.addEventListener("input", (event) => {
         if (event.target.matches(itemDisplayFields)) return;
         updateItemFromControl(event.target);

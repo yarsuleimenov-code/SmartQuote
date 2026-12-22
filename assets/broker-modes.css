@@ -1,0 +1,56 @@
+.broker-header { gap: 12px; flex-wrap: wrap; }
+.broker-header-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.broker-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--sq-soft);
+  border: 1px solid var(--sq-line);
+  border-radius: 7px;
+}
+.broker-segments button {
+  padding: 5px 10px;
+  min-height: 29px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--sq-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.broker-segments button:hover { color: var(--sq-ink); }
+.broker-segments button[aria-selected="true"] {
+  border-color: var(--sq-line);
+  background: var(--sq-panel);
+  color: var(--sq-accent);
+}
+[id^="broker-panel-"][hidden], #broker-quote-actions[hidden], .broker-tool [hidden] { display: none; }
+.broker-load-message, .broker-quick > .p-5, .broker-tool { padding: 12px 16px 20px; }
+.broker-quick > header { position: static; z-index: auto; }
+.broker-tool {
+  display: grid;
+  grid-template-columns: minmax(285px, 5fr) minmax(310px, 7fr);
+  align-items: start;
+  gap: 12px;
+}
+.broker-card { padding: 16px; display: grid; gap: 12px; }
+.broker-card h2 { color: var(--sq-ink); font-size: 15px; font-weight: 700; }
+.broker-card p { color: var(--sq-muted); font-size: 12px; line-height: 1.45; }
+.broker-card .sq-button { justify-self: start; }
+.broker-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.broker-dimensions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.broker-fields label { display: grid; gap: 4px; color: var(--sq-ink); font-size: 12px; font-weight: 600; }
+.broker-fields :is(input,select) { width: 100%; min-width: 0; }
+.broker-checks { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; }
+.broker-result-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.broker-lines > div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--sq-line); padding: 8px 0; font-size: 13px; }
+.broker-lines dd { font-weight: 600; text-align: right; }
+.broker-card .broker-price { font-size: 26px; color: var(--sq-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.broker-rate-details { border-top: 1px solid var(--sq-line); color: var(--sq-muted); font-size: 12px; padding-top: 8px; }
+.broker-rate-details summary { cursor: pointer; font-weight: 600; }
+.broker-rate-details ul { padding: 6px 0 0 16px; list-style: disc; }
+@media (max-width: 750px) {
+  .broker-tool { grid-template-columns: 1fr; }
+  .broker-header-title { align-items: flex-start; }
+}

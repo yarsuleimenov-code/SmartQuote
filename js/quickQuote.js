@@ -373,6 +373,14 @@
   }
 
   function bindEvents() {
+    const notesToggle = document.querySelector("[data-quick-notes-toggle]");
+    notesToggle.setAttribute("aria-controls", "quickNotesContent");
+    notesToggle.setAttribute("aria-expanded", "false");
+    notesToggle.addEventListener("click", () => {
+      const hidden = byId("quickNotesContent").classList.toggle("hidden");
+      byId("quickNotesChevron").classList.toggle("rotate-180", !hidden);
+      notesToggle.setAttribute("aria-expanded", String(!hidden));
+    });
     document.querySelectorAll("[data-quick-recalculate]").forEach((control) => {
       control.addEventListener("input", updateSummary);
       control.addEventListener("change", updateSummary);
@@ -420,9 +428,13 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  window.initQuickQuote = () => {
+    const items = byId("quickItems");
+    if (!items || items.dataset.initialized) return;
+    items.dataset.initialized = "true";
     renderItems();
     bindEvents();
     updateSummary();
-  });
+  };
+  document.addEventListener("DOMContentLoaded", window.initQuickQuote);
 })();

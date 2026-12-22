@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png" />
   <link rel="stylesheet" href="assets/prototype-baseline.css" />
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
+  <link rel="stylesheet" href="assets/broker-modes.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
   <style>
     .bq-workspace { grid-template-columns: minmax(0, 1fr) 310px; }
@@ -49,7 +50,7 @@
     .bq-items-table thead .bq-computed { text-align: right; }
     .bq-item-detail { border-bottom: 1px solid var(--sq-line); }
     .bq-item-detail td { padding: 1px 8px 5px; }
-    .bq-item-secondary { display: grid; grid-template-columns: 90px 66px 58px 111px minmax(90px,1fr) 75px; align-items: end; gap: 7px; }
+    .bq-item-secondary { display: grid; grid-template-columns: 116px 66px 58px 111px minmax(90px,1fr) 75px; align-items: end; gap: 7px; }
     .bq-item-secondary .bq-field { font-size: 11px; gap: 3px; }
     #itemsBody .bq-item-secondary :is(input:not([type="checkbox"]), select) { font-size: 12px; min-height: 28px; height: 28px; padding: 3px 5px; }
     .bq-item-help { margin: 1px 0 2px; font-size: 11px; color: var(--sq-muted); }
@@ -91,13 +92,18 @@
     <div id="sidebar"></div>
 
     <main class="ml-64 w-full">
-      <header class="min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-5 py-2 sticky top-0 z-30">
-        <div>
-          <p class="text-xs text-slate-400">Zaberman LLC / Broker Calculator</p>
-          <h1 class="text-lg font-bold text-slate-900">Quote Draft</h1>
+      <header class="broker-header min-h-16 bg-white border-b border-slate-200 flex items-center justify-between px-5 py-2 sticky top-0 z-30">
+        <div class="broker-header-title">
+          <h1 class="text-lg font-bold text-slate-900">Broker Calculator</h1>
+          <div class="broker-segments" role="tablist" aria-label="Calculator mode">
+            <button type="button" role="tab" id="broker-tab-quote" aria-controls="broker-panel-quote" aria-selected="true">Quote Draft</button>
+            <button type="button" role="tab" id="broker-tab-quick" aria-controls="broker-panel-quick" aria-selected="false" tabindex="-1">Quick Quote</button>
+            <button type="button" role="tab" id="broker-tab-crate" aria-controls="broker-panel-crate" aria-selected="false" tabindex="-1">Crate Calculator</button>
+            <button type="button" role="tab" id="broker-tab-moving" aria-controls="broker-panel-moving" aria-selected="false" tabindex="-1">Moving</button>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div id="broker-quote-actions" class="flex items-center gap-2">
           <span id="saveState" class="text-xs text-slate-500 font-semibold" aria-live="polite">Draft</span>
           <button id="loadDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-slate-800">Load</button>
           <button id="clearDraft" class="h-9 px-2 text-xs text-slate-500 hover:text-red-700">Clear</button>
@@ -106,7 +112,7 @@
         </div>
       </header>
 
-      <div class="p-5">
+      <div id="broker-panel-quote" class="p-5" role="tabpanel" aria-labelledby="broker-tab-quote">
         <div class="bq-workspace grid grid-cols-[minmax(0,1fr)_360px] gap-3 items-start">
           <div class="space-y-3 min-w-0">
             <section class="bq-surface" aria-labelledby="bqRouteHeading">
@@ -311,6 +317,77 @@
           </div>
         </div>
       </div>
+      <section id="broker-panel-quick" class="broker-quick" role="tabpanel" aria-labelledby="broker-tab-quick" hidden>
+        <p class="broker-load-message" role="status">Loading Quick Quote…</p>
+      </section>
+
+      <section id="broker-panel-crate" class="broker-tool" role="tabpanel" aria-labelledby="broker-tab-crate" hidden>
+        <form id="broker-crate-form" class="bq-surface broker-card">
+          <h2>Crate dimensions</h2>
+          <p>Enter outside dimensions, including room for packing.</p>
+          <div class="broker-fields broker-dimensions">
+            <label>Length (in)<input name="length" type="number" min="0.01" step="any" required></label>
+            <label>Width (in)<input name="width" type="number" min="0.01" step="any" required></label>
+            <label>Height (in)<input name="height" type="number" min="0.01" step="any" required></label>
+          </div>
+          <div class="broker-checks">
+            <label><input name="fragile" type="checkbox"> Fragile</label>
+            <label><input name="heavy" type="checkbox"> Extra heavy</label>
+          </div>
+          <button type="submit" class="sq-button sq-button-primary">Calculate dimensions</button>
+        </form>
+        <section class="bq-surface broker-card" aria-labelledby="broker-crate-heading">
+          <div class="broker-result-header">
+            <h2 id="broker-crate-heading">Crate preview</h2>
+            <button type="reset" form="broker-crate-form" class="sq-button">New calculation</button>
+          </div>
+          <p id="broker-crate-summary" aria-live="polite">Enter the dimensions to preview the crate.</p>
+          <dl class="broker-lines">
+            <div><dt>Outside volume</dt><dd id="broker-crate-volume">—</dd></div>
+            <div><dt>Outside surface area</dt><dd id="broker-crate-area">—</dd></div>
+            <div><dt>Handling</dt><dd id="broker-crate-handling">—</dd></div>
+          </dl>
+          <a href="https://zion.zaberman.com/CrateCalculator" target="_blank" rel="noopener noreferrer" class="sq-button">Get customer price in Zion</a>
+        </section>
+      </section>
+
+      <section id="broker-panel-moving" class="broker-tool" role="tabpanel" aria-labelledby="broker-tab-moving" hidden>
+        <form id="broker-moving-form" class="bq-surface broker-card">
+          <h2>Moving details</h2>
+          <div class="broker-fields">
+            <label>Move type
+              <select name="moveType">
+                <option value="local">Local direct</option>
+                <option value="warehouse">Local via warehouse</option>
+                <option value="shared">Interstate · Shared truck</option>
+                <option value="dedicated">Interstate · Dedicated truck</option>
+              </select>
+            </label>
+            <label>Crew time (hours)<input name="hours" type="number" min="0" step="any" required placeholder="e.g. 4.5"></label>
+            <label data-moving-pickup><span data-moving-pickup-label>Billable truck miles</span><input name="pickupMiles" type="number" min="0" step="any" required placeholder="e.g. 35"></label>
+            <label data-moving-delivery hidden>Delivery miles<input name="deliveryMiles" type="number" min="0" step="any" placeholder="e.g. 40"></label>
+            <label data-moving-volume hidden>Shipment volume (cu ft)<input name="volume" type="number" min="0.01" step="any" placeholder="e.g. 200"></label>
+          </div>
+          <div class="broker-checks" data-moving-options hidden>
+            <label><input name="directPickup" type="checkbox" checked> Direct pickup</label>
+            <label><input name="directDelivery" type="checkbox" checked> Direct delivery</label>
+          </div>
+          <p id="broker-moving-note">Enter total crew hours and billable truck miles for the local move.</p>
+        </form>
+        <section class="bq-surface broker-card" aria-labelledby="broker-moving-heading">
+          <h2 id="broker-moving-heading">Moving estimate</h2>
+          <p class="broker-price" id="broker-moving-total" aria-live="polite">—</p>
+          <dl class="broker-lines" id="broker-moving-lines"></dl>
+          <details class="broker-rate-details">
+            <summary>Rates used</summary>
+            <ul>
+              <li>Each included dispatch uses the greater of $300 or $2 × billable miles.</li>
+              <li>Crew time is $150 per hour.</li>
+              <li>Interstate linehaul is $3.50/cu ft shared or $5.50/cu ft dedicated.</li>
+            </ul>
+          </details>
+        </section>
+      </section>
     </main>
   </div>
 
@@ -330,6 +407,9 @@
   <script src="js/warningPresentation.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/itemCatalog.js"></script>
+  <script src="js/quickQuote.js"></script>
+  <script src="js/brokerModes.js"></script>
 </body>
 </html>
 

@@ -41,7 +41,6 @@
         roles: [],
         permissions: permissions(),
         items: [
-          page("quick-quote", "Quick Quote", "quick-quote.html", "active", "production", "broker-calculator", 10, allLegacyUsers),
           page("quote-draft", "Quote Draft", "index.html", "active", "production", "broker-calculator", 20, allLegacyUsers),
           page("drafts", "Drafts", "drafts.html", "active", "production", "broker-calculator", 30, allLegacyUsers),
           page("estimates", "Estimates", "estimates.html", "active", "production", "broker-calculator", 40, allLegacyUsers),
