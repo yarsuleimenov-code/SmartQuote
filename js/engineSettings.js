@@ -131,7 +131,7 @@ function displayFields(r){
  if(r.id===1)return ['AAA','URL'];
  if(r.id===47)return [v,'Vehicle name'];
 
- if(r.id===12)return [r.raw,'Per shipment · TBD'];
+ if(r.id===12)return [r.raw,'Unconfirmed'];
  if(r.id===5)return [r.raw,'USD · fixed'];
  if(r.id===19)return ['35','%'];
  if(v.includes('%'))return [v.replace('%',''),'%'];
@@ -156,8 +156,46 @@ const sections=[
  ['Warnings & Approval',8,'Deviation limits and approval rules',[]]
 ];
 const at=r=>r.g===4?([40,41].includes(r.id)?2:r.id===29?5:1):[0,4,3,3,1,6,5,8,9,7,10][r.g];
+// Area and formula group together identify each independent calculation.
+const groupOrder=[104,204,303,302,401,506,504,605,709,807,908];
 const names=['','Item limits & adjustments','Loading & unloading','Labor & travel pay','Vehicle & service settings','Packing, storage & protection','Address charges','Fees & pricing','Review thresholds','Crate cost inputs','Communications'];
-const aliases={1:'gas diesel gasoline fuel',2:'zip mileage geography direct pickup',3:'payroll driving crew loading unloading',4:'freight bulky heavy fragile',5:'stairs coi exclusive delivery access',6:'insurance packaging damage',7:'wood box crate crating screws',8:'margin markup broker dispatcher commission',9:'thresholds limits review'};
+const basis={
+ 1:'Fuel prices',2:'One item',3:'One mover per item',4:'Length + width + height',5:'Insurance',6:'Weight handled',
+ 7:'Pickup volume',8:'Pickup time curve',9:'Pickup',10:'One mover',11:'Pickup travel',12:'Shipment',13:'Completed shipment',
+ 14:'Warehouse volume',15:'Warehouse weight',16:'Truck loading volume',17:'Truck loading weight',18:'Shipment',19:'Stage cost',
+ 20:'Interstate travel',21:'Unloading volume',22:'Cargo volume',23:'Cargo weight',24:'Base unconfirmed',25:'Threshold volume',
+ 26:'Volume × days',27:'Pickup time curve',28:'Delivery',29:'Base unconfirmed',30:'Service location',31:'Billable floor',32:'Service location',
+ 33:'50 ft carried',34:'One mover',35:'Additional labor',36:'One item',37:'Vehicle capacity',38:'Price deviation',39:'Price deviation',
+ 40:'Pickup volume',41:'Dedicated vehicle',44:'Item weight',45:'Item weight',46:'Combined dimensions',47:'Interstate trips',
+ 48:'Base unconfirmed',49:'Base unconfirmed',50:'Base unconfirmed',51:'Item weight',52:'Shipping cost',53:'Interstate truck',
+ 54:'Pickup · base pending',55:'Delivery · base pending',56:'Crate order',57:'Base unconfirmed',58:'Crate selling price',
+ 59:'Standard crate',60:'Panel area',61:'Batten length',62:'Plywood area',63:'Screw weight',64:'Fragile item',65:'Lining area',
+ 66:'Wrap area',67:'Tape length',68:'Extra heavy item',69:'Lumber length',70:'Plywood area',71:'Each screw',72:'Materials',73:'Crate labor'
+};
+const terms={
+ 9:'loading time pickup minimum',28:'unloading time delivery minimum',47:'default truck vehicle',41:'direct pickup price fee',
+ 12:'dispatcher dispatch commission bonus payout',19:'profit margin markup mark up profitability price pricing',24:'broker commission bonus payout',
+ 38:'approval warning alert deviation',39:'approval authorization deviation review threshold limit',58:'profit profitability margin crate',
+ 10:'labor cost wages payroll',11:'wages mileage pay',20:'driver pay wages mileage cost per mile',34:'payroll wages hourly rate',
+ 37:'utilization capacity',30:'coi insurance',1:'gas diesel gasoline',54:'manager commission',55:'manager commission',53:'manager commission'
+};
+const highlights=[19,24,34,11,20,37,9,28,58,39];
+const priority=[19,58,34,10,11,20,35,9,28,21,6,7,25,8,27,14,15,16,17,73,59,64,68,61,62,60,63,65,66,67,69,70,71,72,56,57];
+const rank=id=>priority.includes(id)?priority.indexOf(id):priority.length;
+const category=r=>({19:'Pricing policy',58:'Pricing & margin',20:'Driver economics',21:'Unloading',6:'Handling by weight',
+ 14:'Warehouse handling',15:'Warehouse handling',16:'Truck loading',17:'Truck loading',26:'Storage',18:'Packaging',
+ 22:'Repairs',23:'Repairs',52:'Insurance',5:'Insurance',72:'Additional costs',56:'Additional costs',57:'Additional costs'})[r.id]||r.sub;
+const description=r=>({
+ 19:'Adds $35 per $100 of cost before fees. Use in live quotes is unconfirmed.',
+ 58:'Targets $30 of gross profit per $100 of crate sales.',
+ 12:'Dispatcher payment. Confirm whether the rate is fixed or a percentage.',
+ 38:'Upper limit for an informational notice. Baseline pending.',
+ 39:'Upper review limit. Action above this level is unconfirmed.',
+ 20:'Driver cost per interstate mile. Calculation inputs are unconfirmed.'
+})[r.id]||r.note;
+const displayName=r=>({38:'Notice threshold',39:'Review required limit'})[r.id]||r.name;
+const valueFor=r=>(r.val.startsWith('≈')?'≈ '+Number(r.active).toFixed(5):r.active)+(r.id===19?'<small class="target">Approved</small>':'');
+const parameterRow=(r,search=false)=>'<button data-id="'+r.id+'" class="row" aria-haspopup="dialog"><b>'+displayName(r)+(search?'<small class="trail">'+sectionName(at(r))+' / '+category(r)+'</small>':'')+'</b><em>'+valueFor(r)+'</em><span class="unit">'+r.unit+'</span><span>'+basis[r.id]+'</span><span class="comment">'+description(r)+'</span>'+icon(11)+'</button>';
 // Keep individual calculation owners, including separate vehicle, pickup and delivery scenarios.
 const {engineBlocks,engineAliases}=window.OperationalTowerNavigation;
 const routes=['all','vehicles','routes','labor','items','access','packaging','crate','pricing','warnings'];
@@ -205,12 +243,12 @@ const runtime=records.map(r=>{
  const note=({pickupCurveAnchorVolume:'Sample volume for the pickup loading curve.',pickupCurveAnchorMinutes:'Calculated time at the sample volume, before the minimum is applied.'})[r.presentation]||notes[key]||peer?.note||r.section;
  return {area,peer,key,id:r.id,name,value,unit,note};
 });
-const labelRow='<div class="row labels"><div>Variable ID</div><div>Name</div><div>Active Value</div><div>Unit</div><div>Comment</div></div>';
+const labelRow='<div class="row labels"><div>Parameter</div><div>Value</div><div>Unit</div><div>Applied to</div><div>Description</div></div>';
 function runtimeTable(list){
- return [...new Set(list.map(r=>r.area))].sort().map(i=>'<section><div class="dirhead">'+icon(sections[i][1])+'<h2>'+sections[i][0]+' <small>SmartQuote AS-IS</small></h2></div><div class="block">'+labelRow+list.filter(r=>r.area===i).map(r=>'<button class="row" data-runtime="'+r.id+'"><code>'+r.id+'</code><b>'+esc(r.name)+'</b><em>'+esc(r.value.replace(/^\$/,'').replace(/%$/,''))+'</em><span class="unit">'+esc(r.unit)+'</span><span class="comment">'+esc(r.note)+'</span>'+icon(11)+'</button>').join('')+'</div></section>').join('');
+ return [...new Set(list.map(r=>r.area))].sort().map(i=>'<section><div class="dirhead">'+icon(sections[i][1])+'<h2>'+sections[i][0]+' <small>SmartQuote AS-IS</small></h2></div><div class="block">'+labelRow+list.filter(r=>r.area===i).map(r=>'<button class="row" data-runtime="'+r.id+'"><b>'+esc(r.name)+'</b><em>'+esc(r.value.replace(/^\$/,'').replace(/%$/,''))+'</em><span class="unit">'+esc(r.unit)+'</span><span>'+esc(r.peer?basis[r.peer.id]:sections[r.area][0])+'</span><span class="comment">'+esc(r.note)+'</span>'+icon(11)+'</button>').join('')+'</div></section>').join('');
 }
 function showRuntime(r){
- $('path').textContent='SmartQuote AS-IS / '+sections[r.area][0];
+ $('path').textContent='SmartQuote AS-IS / '+sectionName(r.area);
  $('card').innerHTML='<h2 id="title">'+esc(r.name)+'</h2><div class="value">'+esc(r.value)+'</div><p>'+esc(r.note)+'</p><dl><dt>Variable ID</dt><dd>'+r.id+'</dd><dt>Key</dt><dd>'+esc(r.key)+'</dd><dt>Unit</dt><dd>'+esc(r.unit)+'</dd><dt>Source</dt><dd>SmartQuote / '+esc(vars.formulaVersion)+'</dd></dl>'+(r.peer?'<div class="links"><button data-id="'+r.peer.id+'">Compare with Zion #'+r.peer.id+'</button></div>':'');
  if(!panel.open)panel.showModal(); panel.scrollTop=0;
 }
@@ -267,21 +305,26 @@ function home(){
  const sectionsTable=areas.slice(1).map(area=>{
   const title=sectionName(area);
   const description=({1:'Fleet, fuel, warehouses, zones, ZIP and direct pickup',4:'Item limits, handling, access charges and delivery',8:'Markup, commissions, fees and review thresholds'})[area]||sections[area][2];
-  const smart=runtime.filter(row=>parent(row.area)===area).length;
+
   const zion=rows.filter(row=>parent(at(row))===area).length;
   return `<a href="variables.html?block=${routes[area]}">
-   <b>${title}</b><span>${description}</span><span>${smart||'—'}</span><span>${zion}</span>${icon(11)}
+   <b>${title}</b><span>${description}</span><span>${zion}</span>${icon(11)}
   </a>`;
  }).join('');
  const directories=[5,4,0,1,2,3].map(i=>
   `<button data-ref="${i}">${refNames[i]}<span>${refs[i].data.length.toLocaleString('en-US')}</span>${icon(11)}</button>`
  ).join('');
- return `<section class="hub">
+ return `<div><section class="key-rates">
+  <div class="dirhead"><h2>Key business parameters</h2><span>Zion snapshot · 21 Dec 2026 · Read only</span></div>
+  <div class="key-line key-label"><span>Parameter</span><span>Value</span><span>Unit</span><span>Applied to</span><span>Section</span></div>
+  ${highlights.map(byId).map(r=>`<button class="key-line" data-id="${r.id}" aria-haspopup="dialog"><b>${displayName(r)}</b><em>${valueFor(r)}</em><span>${r.unit}</span><span>${basis[r.id]}</span><span>${sectionName(at(r))}</span>${icon(11)}</button>`).join('')}
+  <p class="snapshot-note">Stage markup is an approved target. Open the parameter to compare it with the snapshot.</p>
+ </section><section class="hub">
   <div class="dirhead"><h2>Settings by section</h2><span>Read only</span></div>
-  <div class="hub-labels"><span>Section</span><span>Includes</span><span>SmartQuote</span><span>Zion</span></div>
+  <div class="hub-labels"><span>Section</span><span>Includes</span><span>Parameters</span></div>
   ${sectionsTable}
-  <div class="totals"><span>Parameters</span><span></span><b>${runtime.length}</b><b>${rows.length}</b></div>
- </section>
+  <div class="totals"><span>Parameters</span><span></span><b>${rows.length}</b></div>
+ </section></div>
  <section class="quick">
   <div class="dirhead"><h2>References</h2><span>Records</span></div>
   <h3>Zion · 21 Dec 2026</h3>${directories}
@@ -293,18 +336,27 @@ function home(){
 }
 
 const queryText=()=>norm($('q').value);
-function relevant(r){
- const q=queryText();
- if(!q)return areaIndex===0||parent(at(r))===areaIndex;
- if(/^#?\d+$/.test(q))return r.id===+q.replace('#','');
- return norm([r.name,r.key,r.note,r.val,r.unit,r.sub,groups[r.g],r.check,sectionName(at(r)),sections[at(r)][0],aliases[at(r)]].join(' ')).includes(q);
+function score(r,q){
+ if(/^#?\d+$/.test(q))return r.id===+q.replace('#','')?1:0;
+ const name=norm(displayName(r)),key=norm(r.key);
+ if(name===q||key===q||norm(r.name)===q)return 1;
+ if(name.includes(q)||norm(r.name).includes(q))return 2;
+ const words=q.split(/\s+/);
+ if(terms[r.id]&&words.every(word=>norm(r.name+' '+terms[r.id]).split(/\s+/).some(token=>token.startsWith(word))))return 3;
+ if(key.includes(q)||norm([r.id===19?'35%':r.val,r.unit,basis[r.id],description(r)].join(' ')).includes(q))return 4;
+ return 0;
 }
-function found(){return scope.value==="sq"?[]:rows.filter(relevant)}
+function found(){
+ if(scope.value==='sq')return [];
+ const q=queryText();
+ return q?rows.filter(r=>score(r,q)).sort((a,b)=>score(a,q)-score(b,q)||rank(a.id)-rank(b.id)):
+ rows.filter(r=>!areaIndex||parent(at(r))===areaIndex).sort((a,b)=>rank(a.id)-rank(b.id));
+}
 const refNames=['Warehouses','Delivery Zones','Delivery Subzones','ZIP Coverage','Fuel Prices','Vehicles'];
 const refArea=i=>i<4?2:1;
 const fieldList=i=>window.engineFields[refs[i].name];
 function showFields(i){
- $('path').textContent='Zion / '+sections[refArea(i)][0];
+ $('path').textContent='Zion / '+sectionName(refArea(i));
  $('card').innerHTML='<h2 id="title">'+refs[i].name+' fields</h2><p class="muted">Source labels and controls observed for the Supervisor role. This preview is read only.</p>'+
  fieldList(i).map(([label,name,unit,note,access])=>'<div class="mapping"><b>'+esc(name)+' · '+esc(unit)+'</b><p>'+esc(note)+'</p><span class="muted">'+esc(label)+' · '+esc(access)+'</span></div>').join('');
  panel.showModal();panel.scrollTop=0;
@@ -347,14 +399,17 @@ function updateTrip(){
 }
 function render(){
  const q=queryText(),all=!areaIndex&&!q;
- const a=found(),sq=scope.value!=='zion',zion=scope.value!=='sq';
+ const a=found(),sq=scope.value==='sq',zion=!sq;
  const inSection=i=>all||parent(i)===areaIndex;
- const list=sq?runtime.filter(r=>q?norm([r.id,r.key,r.name,r.note,sectionName(r.area),sections[r.area][0]].join(' ')).includes(q):inSection(r.area)):[];
+ const runtimeScore=r=>norm(r.name)===q||norm(r.id)===q||norm(r.key||'')===q?1:
+  norm(r.name).includes(q)?2:r.peer&&score(r.peer,q)?3:norm([r.id,r.key,r.note].join(' ')).includes(q)?4:0;
+ const list=sq?runtime.filter(r=>q?runtimeScore(r):inSection(r.area)):[];
+ if(q)list.sort((a,b)=>runtimeScore(a)-runtimeScore(b));
  const dirs=zion?sections[0][3].filter(i=>q||inSection(refArea(i))).map(i=>[i,refMatches(i)]).filter(([,r])=>r.length):[];
- const catalogs=sq?smartCatalogs().filter(([i,n,,data])=>q?norm(n).includes(q)||(!/^#?\d+$/.test(q)&&Array.isArray(data)&&data.some(r=>norm(r.join(' ')).includes(q))):inSection(i)):[];
+ const catalogs=smartCatalogs().filter(([i])=>sq||(!q&&(i===4||i===6))).filter(([i,n,,data])=>q?norm(n).includes(q)||(!/^#?\d+$/.test(q)&&Array.isArray(data)&&data.some(r=>norm(r.join(' ')).includes(q))):inSection(i));
  const curve=sq&&list.some(r=>r.key==='loadingFormulaA'||r.key==='loadingVolumeThresholdCuFt');
  const can=[false,!!(a.length+list.length),!!(dirs.length+catalogs.length),a.some(r=>cases[r.g])||curve];
- const landing=all&&scope.value==='both'&&!params.has('view');
+ const landing=all&&zion&&!params.has('view');
  if(q||landing)mode=0;
  else if(!can[mode])mode=Math.max(1,can.indexOf(true));
  $('heading').textContent=q?'Search results':sectionName(areaIndex);
@@ -382,27 +437,31 @@ function render(){
   active+=cols?directory(name,cols,q&&!norm(name).includes(q)?data.filter(r=>norm(r.join(' ')).includes(q)):data):itemCatalog();
  }
  if(curve&&mode===3)active+=helpers.renderPickupTimeCurveMatrix(vars);
- if(!landing&&mode<2){
-  const variables=runtimeTable(list);
-  active+=a.length&&!q&&list.length>3?'<details class="source-fold"><summary>SmartQuote AS-IS · '+list.length+' variables</summary>'+variables+'</details>':variables;
- }
+ if(!landing&&mode<2)active+=runtimeTable(list);
  const tools={1:[['references.html#vehiclesReferenceRoot','Vehicle editor'],['coverage-zips.html','SmartQuote ZIP coverage'],['references.html','Route distances']],3:[['formulas.html','Formula library']],8:[['pricing-rules.html','Pricing rules']]};
  const links=areaIndex===1?(mode===2?tools[1].filter((_,i)=>currentRef==='Vehicles'?i===0:currentRef==='ZIP'?i===1:['Delivery Zones','Delivery Subzones'].includes(currentRef)&&i===2):[]):tools[areaIndex];
  const shortLinks=!q&&sq&&links?.length&&mode!==1?'<div class="source-tools">'+links.map(([href,label])=>'<a href="'+href+'">'+label+' →</a>').join('')+'</div>':'';
  $('summary').insertAdjacentHTML('beforeend',shortLinks);
  $('runtime').innerHTML=active;
  let html='';
- if(!landing&&a.length&&mode!==2)html+='<h3>Zion mapping · 21 Dec 2026</h3>';
-  if(!landing&&mode!==2)for(const code of [...new Set(a.map(r=>at(r)*100+r.g))].sort((x,y)=>x-y)){
+ if(!landing&&a.length&&mode!==2)html+='<h3>Zion snapshot · 21 Dec 2026</h3>';
+ if(q&&zion){
+  const relatedCatalogs=smartCatalogs().filter(([i,n])=>(i===4||i===6)&&norm(n).includes(q));
+  if(a.length)html+='<section>'+labelRow+a.map(r=>parameterRow(r,true)).join('')+'</section>';
+  const matches=areas.slice(1).filter(i=>rows.some(r=>parent(at(r))===i&&norm([sectionName(i),sections[at(r)][0],category(r),groups[r.g]].join(' ')).includes(q)));
+  if(relatedCatalogs.length)html+='<div class="links">SmartQuote directories '+relatedCatalogs.map(([i,n])=>'<a href="variables.html?block='+routes[i]+'&view=2#'+slug(n)+'">'+n+'</a>').join('')+'</div>';
+  if(matches.length)html+='<div class="links">Related sections '+matches.map(i=>'<a href="variables.html?block='+routes[i]+'">'+sectionName(i)+'</a>').join('')+'</div>';
+ }
+  if(!q&&!landing&&mode!==2)for(const code of [...new Set(a.map(r=>at(r)*100+r.g))].sort((x,y)=>groupOrder.indexOf(x)-groupOrder.indexOf(y))){
  const g=code%100,items=a.filter(r=>at(r)*100+r.g===code),hide=closed.has(code),owner=at(items[0]);
  const title=(q||!areaIndex?sections[owner][0]+' / ':'')+(g===4?({1:'Vehicle defaults',2:'Direct pickup',5:'Exclusive delivery'})[owner]:g===7?'Markup & commissions':names[g]);
  html+='<section><button class="group" data-group="'+code+'" aria-expanded="'+!hide+'">'+icon(g)+title+'<span class="count">'+items.length+'</span>'+icon(hide?13:12,'right')+'</button>';
  if(!hide&&mode===3&&cases[g])html+=matrix(g,owner);
  if(!hide&&mode!==3){
- html+='<div class="block"><div class="row labels"><div>Variable ID</div><div>Name</div><div>Active Value</div><div>Unit</div><div>Comment</div></div>';
- for(const s of new Set(items.map(r=>r.sub))){
+ html+='<div class="block">'+labelRow;
+ for(const s of new Set(items.map(category))){
  html+='<h3>'+s+'</h3>';
- for(const r of items.filter(r=>r.sub===s))html+='<button data-id="'+r.id+'" class="row" aria-haspopup="dialog"><code>#'+r.id+'</code><b>'+r.name+'</b><em>'+r.active+(r.id===19?'<small class="target">Snapshot 30%</small>':'')+'</em><span class="unit">'+r.unit+'</span><span class="comment">'+r.note+'</span>'+icon(11)+'</button>';
+ for(const r of items.filter(r=>category(r)===s))html+=parameterRow(r);
  }
  html+='</div>';
  }
@@ -458,8 +517,9 @@ const models=[
 function show(id){
  const r=byId(id),model=models.find(m=>m[0].includes(id));
  const related=([ [24,12,13,54,55,53,5,19],[34,10,11,20,35],[9,28,7,25,8,27,21,6,40],[40,41,7],[36,3,2,45,44,51],[4,46],[47,37,1],[5,52,24] ].find(a=>a.includes(id))||rows.filter(t=>t.sub===r.sub).map(t=>t.id)).filter(i=>i!==id);
- $('path').textContent=sections[at(r)][0]+' / '+r.sub;
- $('card').innerHTML='<h2 id="title">'+r.name+'</h2><div class="value">'+(id===19?'35% · approved':r.val)+'</div><p>'+r.note+'</p>'+
+ $('path').textContent=sectionName(at(r))+' / '+category(r);
+ $('card').innerHTML='<h2 id="title">'+displayName(r)+'</h2><div class="value">'+(id===19?'35% · approved target':r.val)+'</div><p><b>Applied to</b> · '+basis[id]+'</p><p>'+description(r)+'</p>'+
+ (id===19?'<div class="calc"><b>Example · Before fees</b><p>$1,000 cost + $350 markup = $1,350 price</p><p>Gross margin before fees = $350 ÷ $1,350 = 25.93%</p><p>Snapshot · 30% on 21 Dec 2026</p></div>':'')+
  (r.check?'<p class="muted"><b>Review note</b> · '+r.check+'</p>':'')+
  (model?'<div class="calc"><b>Example · '+model[1]+'</b><p>'+model[2]+'</p>'+model[3].map(([name,x])=>'<label>'+name+'<input type="number" min="0" step="any" value="'+x+'"></label>').join('')+'<output></output><p class="muted">Illustrative calculation only. The Zion formula is unconfirmed. Changes apply only to this example.</p></div>':'')+
  usage(r)+
@@ -567,7 +627,7 @@ function refCard(r){
  comment='Usable volume: '+r[1]+' ft³ × '+r[2]+' = '+Number((r[1]*parseFloat(r[2])/100).toFixed(2))+' ft³. Zion displays '+r[3]+' ft³.';
  tip='The total price comes from Vehicles. Confirm which costs it includes.';link('Prices · '+r[9],4,r[9]);break;
  }
- $('path').textContent=sections[refArea(current)][0]+' / '+t.name;
+ $('path').textContent=sectionName(refArea(current))+' / '+t.name;
  $('card').innerHTML='<h2 id="title">'+values[0]+(current===4?' · '+r[0]:'')+'</h2><p>'+comment+'</p><dl class="refdl">'+pairs.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+(tip?'<div class="notice">'+tip+'</div>':'')+'<div class="links">'+links.join('')+'</div><p class="muted">Zion · '+t.name+' · 21.12.2026</p>';
  panel.showModal();panel.scrollTop=0;
 }

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/vendor/tailwind-3.4.17.min.css" />
   <script src="assets/vendor/lucide-0.468.0.js"></script>
   <link rel="stylesheet" href="assets/broker-modes.css" />
-  <link rel="stylesheet" href="assets/engineSettings.css?v=desktop-2" />
+  <link rel="stylesheet" href="assets/engineSettings.css?v=executive-1" />
 </head>
 
 <body class="bg-slate-100 text-slate-700">
@@ -22,10 +22,9 @@
     <header class="engine-header border-b sticky top-0 z-30">
       <h2>Engine</h2>
       <div id="modes" class="broker-segments" role="group" aria-label="Settings view"></div>
-      <input type="search" id="q" placeholder="Search by name, key, ID or ZIP" aria-label="Search all settings" />
+      <input type="search" id="q" placeholder="Search rates, fees, ID or ZIP" aria-label="Search all settings" />
       <select id="sourceChoice" aria-label="Data source">
-        <option value="both">All sources</option>
-        <option value="zion">Zion mapping</option>
+        <option value="zion">Zion · Business view</option>
         <option value="sq">SmartQuote AS-IS</option>
       </select>
       <button class="btn" id="back">← Back to settings</button>
@@ -52,7 +51,7 @@
 <script src="js/engineSnapshot.js"></script>
 <script src="js/engineFields.js"></script>
 <script src="js/itemCatalogRepository.js"></script>
-<script src="js/engineSettings.js?v=desktop-2"></script>
+<script src="js/engineSettings.js?v=executive-1"></script>
 <script src="js/variablesAdmin.js?v=engine-settings-v1"></script>
 <script src="sidebar.js?v=2"></script>
 </body>
